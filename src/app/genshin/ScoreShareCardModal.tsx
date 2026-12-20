@@ -791,7 +791,7 @@ export default function ScoreShareCardModal({
             onClick={onClose}
             aria-label="閉じる"
           >
-            ✕
+            ✕ <span>閉じる</span>
           </button>
         </div>
 
@@ -1073,6 +1073,13 @@ export default function ScoreShareCardModal({
             onClick={handleShareX}
           >
             X でシェア ↗
+          </button>
+          <button
+            type="button"
+            className="g-btn g-btn--mini g-card-modal__close-foot"
+            onClick={onClose}
+          >
+            ✕ カードを閉じる
           </button>
         </div>
       </div>
