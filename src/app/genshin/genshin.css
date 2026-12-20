@@ -324,17 +324,22 @@ body:has(.g-theme) .lab-footer a {
   color: #925c0b;
 }
 
+.g-theme .g-char-tabs {
+  padding: 4px 2px 6px;
+}
+
 .g-theme .g-char-tab {
   background: rgba(255, 255, 255, 0.72);
   border: 1.5px solid rgba(164, 184, 212, 0.38);
   color: var(--g-text);
   border-radius: 14px;
-  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
 .g-theme .g-char-tab:hover {
-  background: rgba(255, 255, 255, 0.95);
-  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.96);
+  border-color: var(--g-gold);
+  box-shadow: 0 4px 12px rgba(72, 112, 168, 0.12);
 }
 
 .g-theme .g-char-tab.is-active {
@@ -1425,6 +1430,7 @@ body:has(.g-theme) .lab-footer a {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  padding: 4px 0;
 }
 
 .g-party-pick-pill {
@@ -1439,13 +1445,13 @@ body:has(.g-theme) .lab-footer a {
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease, opacity 0.14s ease;
+  transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
 }
 
 .g-party-pick-pill:hover:not(:disabled) {
-  transform: translateY(-1px);
   background: #ffffff;
   border-color: var(--g-gold);
+  box-shadow: 0 3px 10px rgba(197, 155, 72, 0.18);
 }
 
 .g-party-pick-pill:disabled {
