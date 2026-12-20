@@ -200,7 +200,7 @@ body:has(.g-theme) .lab-footer a {
 }
 
 .g-theme .lab-hero__title {
-  font-family: var(--font-genshin-serif), var(--font-jp), serif;
+  font-family: var(--font-jp), -apple-system, BlinkMacSystemFont, sans-serif;
   color: #1e2a42;
   letter-spacing: 0.03em;
   margin: 0 0 10px;
@@ -307,7 +307,7 @@ body:has(.g-theme) .lab-footer a {
 
 /* プレイヤーバー＆キャラタブ */
 .g-theme .g-player-meta strong {
-  font-family: var(--font-genshin-serif), var(--font-jp), serif;
+  font-family: var(--font-jp), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 17px;
   color: #1e2a42;
 }
@@ -358,7 +358,7 @@ body:has(.g-theme) .lab-footer a {
 }
 
 .g-theme .g-panel-title {
-  font-family: var(--font-genshin-serif), var(--font-jp), serif;
+  font-family: var(--font-jp), -apple-system, BlinkMacSystemFont, sans-serif;
   color: #1f2b44;
   font-size: 17px;
 }
@@ -374,7 +374,7 @@ body:has(.g-theme) .lab-footer a {
 }
 
 .g-theme .g-char-hero__name {
-  font-family: var(--font-genshin-serif), var(--font-jp), serif;
+  font-family: var(--font-jp), -apple-system, BlinkMacSystemFont, sans-serif;
   color: #1e2a42;
 }
 
@@ -409,7 +409,7 @@ body:has(.g-theme) .lab-footer a {
 }
 
 .g-theme .g-weapon-card__name {
-  font-family: var(--font-genshin-serif), var(--font-jp), serif;
+  font-family: var(--font-jp), -apple-system, BlinkMacSystemFont, sans-serif;
   color: #1f2b44;
 }
 
@@ -657,7 +657,7 @@ body:has(.g-theme) .lab-footer a {
 
 .g-card-modal__title {
   margin: 2px 0 0;
-  font-family: var(--font-genshin-serif), var(--font-jp), serif;
+  font-family: var(--font-jp), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 20px;
   color: #1e2a42;
 }
@@ -1045,7 +1045,7 @@ body:has(.g-theme) .lab-footer a {
 
 .g-art-card__char-name {
   margin: 0;
-  font-family: var(--font-genshin-serif), var(--font-jp), serif;
+  font-family: var(--font-jp), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: clamp(28px, 3.2vw, 38px);
   line-height: 1.15;
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
@@ -1124,7 +1124,7 @@ body:has(.g-theme) .lab-footer a {
 }
 
 .g-art-card__player-top strong {
-  font-family: var(--font-genshin-serif), var(--font-jp), serif;
+  font-family: var(--font-jp), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 17px;
 }
 
@@ -1663,7 +1663,7 @@ body:has(.g-theme) .lab-footer a {
 
 .g-party-card__title {
   margin: 2px 0 6px;
-  font-family: var(--font-genshin-serif), var(--font-jp), serif;
+  font-family: var(--font-jp), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: clamp(22px, 2.6vw, 28px);
   line-height: 1.15;
 }
@@ -1702,7 +1702,7 @@ body:has(.g-theme) .lab-footer a {
 }
 
 .g-party-card__meta-right > strong {
-  font-family: var(--font-genshin-serif), var(--font-jp), serif;
+  font-family: var(--font-jp), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 16px;
 }
 
@@ -1893,7 +1893,7 @@ body:has(.g-theme) .lab-footer a {
 
 .g-party-slot-card__name {
   margin: 0;
-  font-family: var(--font-genshin-serif), var(--font-jp), serif;
+  font-family: var(--font-jp), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 19px;
   line-height: 1.15;
 }
@@ -2823,7 +2823,7 @@ body:has(.g-char-dock) .lab-footer {
 }
 
 .g-char-dock__name-row strong {
-  font-family: var(--font-genshin-serif), var(--font-jp), serif;
+  font-family: var(--font-jp), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 14.5px;
   white-space: nowrap;
   overflow: hidden;
@@ -2897,7 +2897,7 @@ body:has(.g-char-dock) .lab-footer {
 }
 
 .g-char-dock__drawer-head strong {
-  font-family: var(--font-genshin-serif), var(--font-jp), serif;
+  font-family: var(--font-jp), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 16px;
   color: #1e2a42;
 }
@@ -3062,7 +3062,7 @@ body:has(.g-char-dock) .lab-footer {
 
 .g-compact-head__title {
   margin: 0;
-  font-family: var(--font-genshin-serif), var(--font-jp), serif;
+  font-family: var(--font-jp), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: clamp(14px, 2vw, 18px);
   font-weight: 700;
   color: #1e2a42;

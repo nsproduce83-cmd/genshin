@@ -288,7 +288,7 @@ export default function PartyShareCardModal({
       ctx.fillText(`✦ GENSHIN PARTY BUILD CARD  •  ${basisLabel}`, 44, 58);
 
       ctx.fillStyle = textMain;
-      ctx.font = "700 30px 'Shippori Mincho', 'Noto Sans JP', serif";
+      ctx.font = "700 30px 'Noto Sans JP', sans-serif";
       ctx.fillText(truncateText(ctx, displayTitle, 440), 44, 94);
 
       // 元素共鳴バッジ（ヘッダー中央〜左）
@@ -321,7 +321,7 @@ export default function PartyShareCardModal({
       // ヘッダー右：プレイヤー名＆編成トータルスコア
       ctx.textAlign = "right";
       ctx.fillStyle = textMain;
-      ctx.font = "700 18px 'Shippori Mincho', 'Noto Sans JP', serif";
+      ctx.font = "700 18px 'Noto Sans JP', sans-serif";
       ctx.fillText(player.nickname, W - 44, 62);
 
       ctx.fillStyle = textMuted;
@@ -451,7 +451,7 @@ export default function PartyShareCardModal({
         // キャラ名＆Lv/凸
         ctx.textAlign = "left";
         ctx.fillStyle = textMain;
-        ctx.font = "700 22px 'Shippori Mincho', 'Noto Sans JP', serif";
+        ctx.font = "700 22px 'Noto Sans JP', sans-serif";
         ctx.fillText(truncateText(ctx, char.name, cardW - 28), x + 14, y + 244);
 
         ctx.fillStyle = textMuted;

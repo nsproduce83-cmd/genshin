@@ -472,7 +472,7 @@ export default function ScoreShareCardModal({
 
       // 左下：キャラ名・Lv・凸・天賦
       ctx.fillStyle = textMain;
-      ctx.font = "700 44px 'Shippori Mincho', 'Noto Sans JP', serif";
+      ctx.font = "700 44px 'Noto Sans JP', sans-serif";
       ctx.fillText(character.name, 44, 466);
 
       ctx.fillStyle = textMuted;
@@ -537,7 +537,7 @@ export default function ScoreShareCardModal({
       // プレイヤー情報（最上部右）
       ctx.textAlign = "right";
       ctx.fillStyle = textMain;
-      ctx.font = "700 20px 'Shippori Mincho', 'Noto Sans JP', serif";
+      ctx.font = "700 20px 'Noto Sans JP', sans-serif";
       ctx.fillText(player.nickname, W - 44, 62);
 
       ctx.fillStyle = textMuted;
