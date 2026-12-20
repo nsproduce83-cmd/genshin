@@ -530,6 +530,20 @@ export default function ScoreShareCardModal({
             ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
             ctx.lineWidth = 0.7;
             ctx.strokeRect(tx, ty, tileSize, tileSize);
+
+            // 一部のタイルだけ高輝度の鏡面光沢ハイライト（ビックリマン特有のキラ反射）
+            if (hash % 17 === 0) {
+              const g = ctx.createLinearGradient(tx, ty, tx + tileSize, ty + tileSize);
+              g.addColorStop(0, "rgba(255, 255, 255, 0.78)");
+              g.addColorStop(0.5, "rgba(255, 240, 160, 0.42)");
+              g.addColorStop(1, "rgba(255, 255, 255, 0.05)");
+              ctx.fillStyle = g;
+              ctx.fillRect(tx, ty, tileSize, tileSize);
+              drawSparkleStar(ctx, tx + tileSize * 0.5, ty + tileSize * 0.5, 9, "#ffffff", 0.92);
+            } else if (hash % 23 === 0) {
+              ctx.fillStyle = "rgba(255, 255, 255, 0.34)";
+              ctx.fillRect(tx, ty, tileSize, tileSize);
+            }
           }
         }
         ctx.restore();
@@ -1177,11 +1191,18 @@ export default function ScoreShareCardModal({
                 </div>
               )}
 
-              {/* SSランク：ビックリマン風 放射線ラメ＋プリズム角タイル敷き詰め */}
+              {/* SSランク：ビックリマン風 放射線ラメ＋プリズム角タイル敷き詰め＋一部キラキラ光沢 */}
               {activeRankTier === "ss" && (
                 <div className="g-bikkuri-layer">
                   <div className="g-bikkuri-sunburst" />
                   <div className="g-bikkuri-tiles" />
+                  <div className="g-bikkuri-shimmer-tiles" />
+                  <span className="g-bikkuri-spark is-1" />
+                  <span className="g-bikkuri-spark is-2" />
+                  <span className="g-bikkuri-spark is-3" />
+                  <span className="g-bikkuri-spark is-4" />
+                  <span className="g-bikkuri-spark is-5" />
+                  <span className="g-bikkuri-spark is-6" />
                 </div>
               )}
 
