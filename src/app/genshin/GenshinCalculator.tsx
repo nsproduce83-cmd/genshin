@@ -427,7 +427,7 @@ export default function GenshinCalculator() {
               className="g-btn g-btn--ghost"
               onClick={handleLoadDemo}
             >
-              サンプルデータで試す（雷電・胡桃・夜蘭・ベネット）
+              サンプルで試す（4キャラ編成）
             </button>
             <span className="g-search-hint">
               ※ゲーム内のプロフィール「キャラクター詳細を公開」が ON のキャラを取得します
@@ -958,7 +958,7 @@ export default function GenshinCalculator() {
                         className="g-btn g-btn--card-launch"
                         onClick={() => setIsShareCardOpen(true)}
                       >
-                        ✦ 名刺風スコアカードをチェック・保存
+                        ✦ スコアカードを作成・保存
                       </button>
                       <button
                         type="button"
