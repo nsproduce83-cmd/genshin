@@ -50,6 +50,12 @@ a {
   backdrop-filter: blur(12px);
   background-color: rgba(11, 17, 32, 0.82);
   border-bottom: 1px solid var(--border);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.lab-header.is-hidden {
+  transform: translateY(-105%);
 }
 
 .lab-header__inner {
