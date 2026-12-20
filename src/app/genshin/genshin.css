@@ -1,0 +1,580 @@
+/* =========================================================
+   Genshin Fantasy Light Theme (scoped to /genshin)
+   ========================================================= */
+
+/* /genshin 表示時のみ全体背景・ヘッダー・フッターを明るく幻想的に調和 */
+body:has(.g-theme) {
+  background-color: #f2f6fc;
+  color: #263147;
+}
+
+body:has(.g-theme) .lab-header {
+  background-color: rgba(252, 253, 255, 0.78);
+  border-bottom: 1px solid rgba(197, 160, 89, 0.28);
+  box-shadow: 0 4px 20px rgba(72, 112, 168, 0.06);
+}
+
+body:has(.g-theme) .lab-header__brand {
+  color: #24304a;
+}
+
+body:has(.g-theme) .lab-header__brand span {
+  background: linear-gradient(135deg, #c9a152 0%, #5ea8e6 100%);
+  color: #ffffff;
+}
+
+body:has(.g-theme) .lab-header__nav {
+  color: #53627c;
+}
+
+body:has(.g-theme) .lab-header__nav a:hover {
+  color: #1f2b44;
+}
+
+body:has(.g-theme) .lab-header__main-site {
+  border-color: rgba(197, 160, 89, 0.42);
+  background: rgba(255, 255, 255, 0.72);
+  color: #465572;
+}
+
+body:has(.g-theme) .lab-header__main-site:hover {
+  border-color: #c5a059;
+  background: #ffffff;
+  color: #1f2b44;
+}
+
+body:has(.g-theme) .lab-footer {
+  position: relative;
+  z-index: 1;
+  background: rgba(250, 251, 255, 0.72);
+  border-top: 1px solid rgba(197, 160, 89, 0.25);
+  color: #637089;
+}
+
+body:has(.g-theme) .lab-footer a {
+  color: #2e84cc;
+}
+
+/* テーマスコープ変数 */
+.g-theme {
+  --g-bg: #f2f6fc;
+  --g-surface: rgba(255, 255, 255, 0.78);
+  --g-surface-strong: rgba(255, 255, 255, 0.92);
+  --g-surface-soft: rgba(244, 248, 255, 0.84);
+  --g-gold: #c59b48;
+  --g-gold-light: #e5c985;
+  --g-gold-border: rgba(197, 155, 72, 0.32);
+  --g-border: rgba(139, 164, 198, 0.26);
+  --g-text: #253047;
+  --g-muted: #5d6c86;
+  --g-primary: #2f8ee0;
+  --elem-color: #2f8ee0;
+
+  position: relative;
+  min-height: calc(100vh - 140px);
+  overflow-x: clip;
+  background: linear-gradient(
+    165deg,
+    #e6f2ff 0%,
+    #f5f7fb 36%,
+    #fcf8ee 68%,
+    #eaf5f9 100%
+  );
+  color: var(--g-text);
+}
+
+/* 幻想的な空のオーラ・星屑背景 */
+.g-sky-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.g-sky-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(72px);
+  opacity: 0.65;
+}
+
+.g-sky-orb--1 {
+  top: -120px;
+  left: -80px;
+  width: 460px;
+  height: 460px;
+  background: radial-gradient(circle, rgba(135, 206, 250, 0.55) 0%, rgba(135, 206, 250, 0) 70%);
+}
+
+.g-sky-orb--2 {
+  top: 12%;
+  right: -100px;
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle, rgba(245, 217, 148, 0.45) 0%, rgba(245, 217, 148, 0) 70%);
+}
+
+.g-sky-orb--3 {
+  bottom: -140px;
+  left: 32%;
+  width: 540px;
+  height: 540px;
+  background: radial-gradient(circle, rgba(167, 235, 222, 0.42) 0%, rgba(167, 235, 222, 0) 70%);
+}
+
+.g-sky-stars {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(circle at 14% 20%, rgba(255, 255, 255, 0.95) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 28% 12%, rgba(212, 175, 90, 0.6) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 72% 16%, rgba(255, 255, 255, 0.95) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 86% 28%, rgba(125, 195, 245, 0.65) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 64% 48%, rgba(212, 175, 90, 0.45) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 18% 66%, rgba(255, 255, 255, 0.9) 0 1.8px, transparent 2.2px),
+    radial-gradient(circle at 82% 72%, rgba(255, 255, 255, 0.9) 0 2px, transparent 2.5px);
+}
+
+.g-theme .lab-main {
+  position: relative;
+  z-index: 1;
+  padding: 32px 0 80px;
+}
+
+/* パンくず */
+.g-theme .lab-breadcrumb {
+  color: var(--g-muted);
+  margin-bottom: 16px;
+}
+
+.g-theme .lab-breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid var(--g-gold-border);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.g-theme .lab-breadcrumb a:hover {
+  background: #ffffff;
+  border-color: var(--g-gold);
+  color: #9e7628;
+}
+
+/* ヒーロー（テイワット風の装飾） */
+.g-theme .lab-hero {
+  position: relative;
+  padding: 26px 28px;
+  margin-bottom: 24px;
+  border-radius: 20px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(247, 251, 255, 0.78) 55%,
+    rgba(255, 249, 236, 0.82) 100%
+  );
+  border: 1px solid var(--g-gold-border);
+  box-shadow:
+    0 12px 34px rgba(82, 118, 166, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(14px);
+}
+
+.g-theme .lab-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, rgba(201, 159, 77, 0.14) 0%, rgba(56, 163, 232, 0.14) 100%);
+  border: 1px solid rgba(197, 155, 72, 0.38);
+  color: #966f24;
+  letter-spacing: 0.12em;
+}
+
+.g-theme .lab-hero__title {
+  font-family: var(--font-genshin-serif), var(--font-jp), serif;
+  color: #1e2a42;
+  letter-spacing: 0.03em;
+  margin: 0 0 10px;
+}
+
+.g-hero-ornament {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  max-width: 260px;
+}
+
+.g-hero-ornament__line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(197, 155, 72, 0.55), rgba(197, 155, 72, 0.08));
+}
+
+.g-hero-ornament__line:first-child {
+  background: linear-gradient(90deg, rgba(197, 155, 72, 0.08), rgba(197, 155, 72, 0.55));
+}
+
+.g-hero-ornament__star {
+  color: var(--g-gold);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.g-theme .lab-hero__lead {
+  color: var(--g-muted);
+  font-size: 14px;
+}
+
+/* 共通パネル（フロストガラス＋シャンパンゴールドの枠） */
+.g-theme .g-search-card,
+.g-theme .g-player-bar,
+.g-theme .g-panel {
+  background: var(--g-surface);
+  border: 1px solid var(--g-gold-border);
+  border-radius: 18px;
+  box-shadow:
+    0 10px 30px rgba(78, 114, 162, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+}
+
+/* 検索フォーム */
+.g-theme .g-search-input {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(154, 174, 204, 0.45);
+  color: var(--g-text);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 3px rgba(38, 49, 71, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.g-theme .g-search-input::placeholder {
+  color: #8b99b2;
+}
+
+.g-theme .g-search-input:focus {
+  border-color: var(--g-gold);
+  box-shadow: 0 0 0 3px rgba(197, 155, 72, 0.16);
+}
+
+.g-theme .g-btn {
+  border-radius: 9999px;
+}
+
+.g-theme .g-btn--primary {
+  background: linear-gradient(135deg, #3c9be8 0%, #5a7de8 52%, #c59b48 140%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 6px 18px rgba(59, 142, 224, 0.28);
+}
+
+.g-theme .g-btn--primary:hover:not(:disabled) {
+  opacity: 1;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(59, 142, 224, 0.36);
+}
+
+.g-theme .g-btn--ghost {
+  background: rgba(255, 250, 238, 0.85);
+  border: 1px solid rgba(197, 155, 72, 0.48);
+  color: #8f681d;
+}
+
+.g-theme .g-btn--ghost:hover {
+  background: rgba(255, 245, 220, 0.98);
+  border-color: var(--g-gold);
+}
+
+.g-theme .g-search-hint {
+  color: var(--g-muted);
+}
+
+.g-theme .g-alert {
+  background: rgba(254, 242, 242, 0.92);
+  border: 1px solid rgba(239, 68, 68, 0.32);
+  color: #b91c1c;
+}
+
+/* プレイヤーバー＆キャラタブ */
+.g-theme .g-player-meta strong {
+  font-family: var(--font-genshin-serif), var(--font-jp), serif;
+  font-size: 17px;
+  color: #1e2a42;
+}
+
+.g-theme .g-pill {
+  background: rgba(240, 246, 255, 0.9);
+  border: 1px solid rgba(148, 174, 210, 0.35);
+  color: #4f5f7a;
+}
+
+.g-theme .g-pill.is-demo {
+  background: rgba(254, 243, 199, 0.85);
+  border-color: rgba(217, 154, 38, 0.42);
+  color: #925c0b;
+}
+
+.g-theme .g-char-tab {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1.5px solid rgba(164, 184, 212, 0.38);
+  color: var(--g-text);
+  border-radius: 14px;
+  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.g-theme .g-char-tab:hover {
+  background: rgba(255, 255, 255, 0.95);
+  transform: translateY(-1px);
+}
+
+.g-theme .g-char-tab.is-active {
+  background: #ffffff;
+  box-shadow: 0 8px 20px rgba(72, 112, 168, 0.14);
+}
+
+.g-theme .g-char-tab__img {
+  background: linear-gradient(135deg, #e7f0fb 0%, #f8f2e4 100%);
+  border: 1px solid rgba(197, 155, 72, 0.3);
+}
+
+.g-theme .g-char-tab__sub {
+  color: var(--g-muted);
+}
+
+/* パネル見出し */
+.g-theme .g-kicker {
+  color: var(--elem-color);
+  letter-spacing: 0.12em;
+}
+
+.g-theme .g-panel-title {
+  font-family: var(--font-genshin-serif), var(--font-jp), serif;
+  color: #1f2b44;
+  font-size: 17px;
+}
+
+/* キャラ詳細＆ステータス */
+.g-theme .g-char-hero {
+  border-bottom: 1px solid var(--g-gold-border);
+}
+
+.g-theme .g-char-hero__img {
+  background: linear-gradient(135deg, #eaf3fc 0%, #fbf4e4 100%);
+  box-shadow: 0 6px 18px rgba(72, 112, 168, 0.16);
+}
+
+.g-theme .g-char-hero__name {
+  font-family: var(--font-genshin-serif), var(--font-jp), serif;
+  color: #1e2a42;
+}
+
+.g-theme .g-char-hero__meta {
+  color: var(--g-muted);
+}
+
+.g-theme .g-set-tag {
+  background: linear-gradient(135deg, rgba(201, 159, 77, 0.13) 0%, rgba(56, 163, 232, 0.12) 100%);
+  border: 1px solid rgba(197, 155, 72, 0.32);
+  color: #7c5b1b;
+}
+
+.g-theme .g-stat-grid > div {
+  background: var(--g-surface-soft);
+  border: 1px solid rgba(154, 178, 212, 0.28);
+  border-radius: 12px;
+}
+
+.g-theme .g-stat-grid dt {
+  color: var(--g-muted);
+}
+
+.g-theme .g-stat-grid dd {
+  color: #1f2b44;
+}
+
+/* 武器カード */
+.g-theme .g-weapon-card__img {
+  background: linear-gradient(135deg, #edf4fc 0%, #faf2df 100%);
+  border: 1px solid var(--g-gold-border);
+}
+
+.g-theme .g-weapon-card__name {
+  font-family: var(--font-genshin-serif), var(--font-jp), serif;
+  color: #1f2b44;
+}
+
+.g-theme .g-weapon-card__meta {
+  color: var(--g-muted);
+}
+
+/* 総合スコアヒーロー */
+.g-theme .g-score-hero {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(255, 250, 238, 0.85) 100%
+  );
+}
+
+.g-theme .g-score-hero__value span {
+  color: var(--g-muted);
+}
+
+.g-theme .g-rank-badge.is-ss {
+  background: linear-gradient(135deg, #f5c352 0%, #e58e26 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(229, 142, 38, 0.3);
+}
+
+.g-theme .g-rank-badge.is-s {
+  background: linear-gradient(135deg, #a57cf5 0%, #5b79f0 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(124, 114, 240, 0.25);
+}
+
+.g-theme .g-rank-badge.is-a {
+  background: rgba(47, 142, 224, 0.14);
+  border: 1px solid rgba(47, 142, 224, 0.3);
+  color: #1d73be;
+}
+
+.g-theme .g-rank-badge.is-b {
+  background: rgba(148, 163, 184, 0.18);
+  color: #5b6a82;
+}
+
+.g-theme .g-basis-pill {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(154, 178, 212, 0.38);
+  color: #4f5f7a;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.g-theme .g-basis-pill:hover {
+  border-color: var(--g-gold);
+  color: #1f2b44;
+}
+
+.g-theme .g-basis-pill.is-active {
+  background: linear-gradient(135deg, #3c9be8 0%, #4e7ae6 100%);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(59, 142, 224, 0.26);
+}
+
+.g-theme .g-formula-note {
+  color: var(--g-muted);
+}
+
+/* 聖遺物5部位カード */
+.g-theme .g-artifact-card {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(197, 155, 72, 0.26);
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(82, 118, 166, 0.06);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.g-theme .g-artifact-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(197, 155, 72, 0.52);
+  box-shadow: 0 10px 24px rgba(82, 118, 166, 0.11);
+}
+
+.g-theme .g-artifact-card__img {
+  background: linear-gradient(135deg, #edf4fc 0%, #fbf3e1 100%);
+  border: 1px solid rgba(197, 155, 72, 0.24);
+}
+
+.g-theme .g-artifact-card__slot {
+  color: var(--g-muted);
+}
+
+.g-theme .g-artifact-card__set {
+  color: #253047;
+}
+
+.g-theme .g-artifact-card__main {
+  background: linear-gradient(135deg, rgba(248, 242, 226, 0.92) 0%, rgba(238, 246, 255, 0.88) 100%);
+  border: 1px solid rgba(197, 155, 72, 0.28);
+  color: #4b5a74;
+}
+
+.g-theme .g-artifact-card__main strong {
+  color: #a97312;
+}
+
+.g-theme .g-artifact-card__subs {
+  color: var(--g-muted);
+}
+
+.g-theme .g-artifact-card__subs strong {
+  color: #253047;
+}
+
+.g-theme .g-artifact-card__score {
+  border-top: 1px solid rgba(197, 155, 72, 0.22);
+  color: var(--g-muted);
+}
+
+/* ダメージ計算機 */
+.g-theme .g-dmg-box {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(154, 178, 212, 0.34);
+  border-radius: 14px;
+}
+
+.g-theme .g-dmg-box span {
+  color: var(--g-muted);
+}
+
+.g-theme .g-dmg-box strong {
+  color: #253047;
+}
+
+.g-theme .g-dmg-box.is-crit {
+  background: linear-gradient(135deg, rgba(255, 251, 238, 0.96) 0%, rgba(255, 245, 214, 0.72) 100%);
+  border-color: rgba(217, 154, 38, 0.45);
+}
+
+.g-theme .g-dmg-box.is-crit strong {
+  color: #b7770d;
+}
+
+.g-theme .g-dmg-box.is-expected {
+  background: linear-gradient(135deg, rgba(238, 247, 255, 0.96) 0%, rgba(226, 242, 255, 0.78) 100%);
+  border-color: rgba(47, 142, 224, 0.42);
+}
+
+.g-theme .g-dmg-box.is-expected strong {
+  color: #1c73bf;
+}
+
+.g-theme .g-field span {
+  color: var(--g-muted);
+}
+
+.g-theme .g-field input,
+.g-theme .g-field select {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(154, 178, 212, 0.42);
+  color: var(--g-text);
+  border-radius: 10px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.g-theme .g-field input:focus,
+.g-theme .g-field select:focus {
+  border-color: var(--g-gold);
+  box-shadow: 0 0 0 3px rgba(197, 155, 72, 0.14);
+}

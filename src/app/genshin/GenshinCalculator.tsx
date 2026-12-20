@@ -18,14 +18,14 @@ import type {
 } from "@/libs/genshin/types";
 
 const ELEMENT_COLORS: Record<ElementType, string> = {
-  Pyro: "#f97316",
-  Hydro: "#38bdf8",
-  Electro: "#a855f7",
-  Cryo: "#67e8f9",
-  Anemo: "#2dd4bf",
-  Geo: "#facc15",
-  Dendro: "#4ade80",
-  Unknown: "#94a3b8",
+  Pyro: "#e05a2b",
+  Hydro: "#1d8fe1",
+  Electro: "#8b46d9",
+  Cryo: "#1b9db8",
+  Anemo: "#16a085",
+  Geo: "#c88a14",
+  Dendro: "#3a9d3f",
+  Unknown: "#64748b",
 };
 
 const REACTION_OPTIONS: { id: ReactionType; label: string }[] = [
