@@ -16,7 +16,6 @@ import type {
 } from "@/libs/genshin/types";
 
 type CardTheme = "splash" | "prism" | "celestia";
-type RankEffectMode = "auto" | "normal" | "s" | "ss";
 
 type Props = {
   open: boolean;
@@ -302,7 +301,6 @@ export default function ScoreShareCardModal({
   artifactScores,
 }: Props) {
   const [cardTheme, setCardTheme] = useState<CardTheme>("splash");
-  const [rankEffect, setRankEffect] = useState<RankEffectMode>("auto");
   const [showUid, setShowUid] = useState(true);
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -362,19 +360,11 @@ export default function ScoreShareCardModal({
     : deriveSplashUrl(character.iconUrl);
   const totalRank = getTotalRank(totalScore);
   const activeRankTier: "normal" | "s" | "ss" =
-    rankEffect === "auto"
-      ? totalRank.tone === "ss"
-        ? "ss"
-        : totalRank.tone === "s"
-          ? "s"
-          : "normal"
-      : rankEffect;
-  const previewRank =
-    rankEffect === "ss"
-      ? { rank: "SS", tone: "ss" as const }
-      : rankEffect === "s"
-        ? { rank: "S", tone: "s" as const }
-        : totalRank;
+    totalRank.tone === "ss"
+      ? "ss"
+      : totalRank.tone === "s"
+        ? "s"
+        : "normal";
   const basisInfo = SCORE_BASIS_OPTIONS.find((o) => o.id === scoreBasis);
   const basisLabel = basisInfo?.label ?? "攻撃力基準";
 
@@ -872,13 +862,13 @@ export default function ScoreShareCardModal({
       const badgeY = 122;
       drawRoundedRect(ctx, badgeX, badgeY, 102, 76, 14);
       const badgeGrad = ctx.createLinearGradient(badgeX, badgeY, badgeX + 102, badgeY + 76);
-      if (previewRank.tone === "ss") {
+      if (totalRank.tone === "ss") {
         badgeGrad.addColorStop(0, "#fbbf24");
         badgeGrad.addColorStop(1, "#ea580c");
-      } else if (previewRank.tone === "s") {
+      } else if (totalRank.tone === "s") {
         badgeGrad.addColorStop(0, "#a855f7");
         badgeGrad.addColorStop(1, "#4f46e5");
-      } else if (previewRank.tone === "a") {
+      } else if (totalRank.tone === "a") {
         badgeGrad.addColorStop(0, "#38bdf8");
         badgeGrad.addColorStop(1, "#2563eb");
       } else {
@@ -893,7 +883,7 @@ export default function ScoreShareCardModal({
       ctx.font = "800 10px 'Montserrat', sans-serif";
       ctx.fillText("RANK", badgeX + 51, badgeY + 22);
       ctx.font = "900 34px 'Montserrat', sans-serif";
-      ctx.fillText(previewRank.rank, badgeX + 51, badgeY + 60);
+      ctx.fillText(totalRank.rank, badgeX + 51, badgeY + 60);
 
       // ===== 7. 右側下段：ステータス（左）＋5部位スコア（右）=====
       const subY = 238;
@@ -1131,40 +1121,6 @@ export default function ScoreShareCardModal({
             </div>
           </div>
 
-          <div className="g-card-controls__group">
-            <span className="g-card-controls__label">ランク演出（確認用）</span>
-            <div className="g-card-segmented">
-              <button
-                type="button"
-                className={rankEffect === "auto" ? "is-active" : ""}
-                onClick={() => setRankEffect("auto")}
-              >
-                自動({totalRank.rank})
-              </button>
-              <button
-                type="button"
-                className={rankEffect === "normal" ? "is-active" : ""}
-                onClick={() => setRankEffect("normal")}
-              >
-                通常
-              </button>
-              <button
-                type="button"
-                className={rankEffect === "s" ? "is-active" : ""}
-                onClick={() => setRankEffect("s")}
-              >
-                ✦ S特別
-              </button>
-              <button
-                type="button"
-                className={rankEffect === "ss" ? "is-active" : ""}
-                onClick={() => setRankEffect("ss")}
-              >
-                ★5 SS限定
-              </button>
-            </div>
-          </div>
-
           <label className="g-card-toggle">
             <input
               type="checkbox"
@@ -1325,10 +1281,10 @@ export default function ScoreShareCardModal({
                       </div>
                     </div>
                     <div
-                      className={`g-art-card__rank-stamp is-${previewRank.tone}`}
+                      className={`g-art-card__rank-stamp is-${totalRank.tone}`}
                     >
                       <small>RANK</small>
-                      <strong>{previewRank.rank}</strong>
+                      <strong>{totalRank.rank}</strong>
                     </div>
                   </div>
 
