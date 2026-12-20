@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import GenshinCalculator from "./GenshinCalculator";
+import HelpTip from "./HelpTip";
 
 export const metadata: Metadata = {
   title: "原神 ビルド＆スコア・ダメージ計算機",
@@ -10,25 +11,29 @@ export const metadata: Metadata = {
 
 export default function GenshinPage() {
   return (
-    <main className="lab-main">
+    <main className="lab-main g-main-compact">
       <div className="lab-container">
-        <div className="lab-breadcrumb">
-          <Link href="/">← NSproduce Lab トップへ</Link>
-        </div>
-
-        <header className="lab-hero">
-          <span className="lab-badge">✦ GENSHIN TOOL ✦</span>
-          <h1 className="lab-hero__title">
-            原神 ビルド＆スコア・ダメージ計算機
-          </h1>
-          <div className="g-hero-ornament" aria-hidden="true">
-            <span className="g-hero-ornament__line" />
-            <span className="g-hero-ornament__star">✦</span>
-            <span className="g-hero-ornament__line" />
+        <header className="g-compact-head">
+          <div className="g-compact-head__left">
+            <Link href="/" className="g-compact-back">
+              ← Lab
+            </Link>
+            <h1 className="g-compact-head__title">
+              <span className="g-compact-head__star" aria-hidden="true">
+                ✦
+              </span>
+              原神 ビルド＆スコア・ダメージ計算機
+            </h1>
           </div>
-          <p className="lab-hero__lead">
-            UID を入力するだけでプロフィール公開中のキャラクターを読み込み、聖遺物スコア判定と簡易ダメージ計算を行えます。
-          </p>
+          <HelpTip label="このツールの説明" align="right">
+            <strong>使い方 TIPS</strong>
+            <p>
+              UIDを入力すると、原神ゲーム内のプロフィール「キャラクター詳細を公開」がONのキャラを自動取得します。
+            </p>
+            <p>
+              聖遺物スコア判定・簡易ダメージ計算・立ち絵ビルドカード＆4人編成カードの作成が可能です。
+            </p>
+          </HelpTip>
         </header>
 
         <GenshinCalculator />

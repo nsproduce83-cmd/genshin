@@ -37,6 +37,7 @@ import type {
   ScalingStat,
   ScoreBasis,
 } from "@/libs/genshin/types";
+import HelpTip from "./HelpTip";
 import PartyShareCardModal from "./PartyShareCardModal";
 import ScoreShareCardModal from "./ScoreShareCardModal";
 
@@ -468,9 +469,17 @@ export default function GenshinCalculator() {
             >
               サンプルで試す（4キャラ編成）
             </button>
-            <span className="g-search-hint">
-              ※ゲーム内のプロフィール「キャラクター詳細を公開」が ON のキャラを取得します
-            </span>
+            <div className="g-search-tip-inline">
+              <span>公開設定について</span>
+              <HelpTip label="キャラ取得の注意点" align="left">
+                <strong>取得できないときは？</strong>
+                <p>
+                  原神ゲーム内の「プロフィール編集」で
+                  <strong>キャラクター詳細を公開</strong>
+                  を ON にしてから、約1〜2分後に再取得してください。
+                </p>
+              </HelpTip>
+            </div>
           </div>
         </form>
 
