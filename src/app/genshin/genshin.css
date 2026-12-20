@@ -3455,3 +3455,261 @@ body:has(.g-char-dock) .lab-footer {
     height: 30px;
   }
 }
+
+/* =========================================================
+   Page Share Bar & Community Comments (ログイン不要コメント欄)
+   ========================================================= */
+
+.g-community-stack {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.g-share-page-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.g-share-page-bar__head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.g-share-page-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* コメント投稿フォーム */
+.g-comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(244, 248, 255, 0.88);
+  border: 1px solid rgba(154, 178, 212, 0.32);
+}
+
+.g-comment-form__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.g-comment-input {
+  flex: 1;
+  min-width: 180px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(154, 178, 212, 0.45);
+  background: #ffffff;
+  color: #1e2a42;
+  font-size: 13px;
+}
+
+.g-comment-input:focus,
+.g-comment-textarea:focus {
+  outline: none;
+  border-color: var(--g-gold);
+  box-shadow: 0 0 0 3px rgba(197, 155, 72, 0.14);
+}
+
+.g-comment-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.g-comment-cat-pill {
+  padding: 5px 11px;
+  border-radius: 9999px;
+  border: 1px solid rgba(154, 178, 212, 0.42);
+  background: #ffffff;
+  color: #4f5f7a;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.g-comment-cat-pill.is-active {
+  background: linear-gradient(135deg, #3c9be8 0%, #5a7de8 100%);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.g-comment-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(154, 178, 212, 0.45);
+  background: #ffffff;
+  color: #1e2a42;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.g-comment-form__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.g-comment-count {
+  font-family: var(--font-en), sans-serif;
+  font-size: 11.5px;
+  color: var(--g-muted);
+}
+
+.g-comment-ok {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(236, 253, 245, 0.95);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #047857;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* コメント一覧 */
+.g-comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.g-comment-item {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(154, 178, 212, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.g-comment-item__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.g-comment-item__author {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+}
+
+.g-comment-item__author strong {
+  color: #1e2a42;
+}
+
+.g-comment-item__author time {
+  font-size: 11px;
+  color: var(--g-muted);
+}
+
+.g-comment-badge {
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.g-comment-badge.is-blue {
+  background: rgba(47, 142, 224, 0.14);
+  color: #1d73be;
+}
+
+.g-comment-badge.is-gold {
+  background: rgba(197, 155, 72, 0.18);
+  color: #8f6314;
+}
+
+.g-comment-badge.is-purple {
+  background: rgba(139, 70, 217, 0.15);
+  color: #7134b8;
+}
+
+.g-comment-badge.is-red {
+  background: rgba(239, 68, 68, 0.14);
+  color: #b91c1c;
+}
+
+.g-comment-like {
+  padding: 4px 10px;
+  border-radius: 9999px;
+  border: 1px solid rgba(154, 178, 212, 0.38);
+  background: rgba(244, 248, 255, 0.9);
+  color: #53627c;
+  font-family: var(--font-en), sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.g-comment-like:hover {
+  border-color: #ec4899;
+  color: #db2777;
+}
+
+.g-comment-like.is-liked {
+  background: rgba(253, 242, 248, 0.96);
+  border-color: rgba(236, 72, 153, 0.45);
+  color: #db2777;
+}
+
+.g-comment-item__body {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #2b3852;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .g-share-page-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .g-share-page-bar__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .g-share-page-bar__actions .g-btn--primary {
+    grid-column: 1 / -1;
+  }
+
+  .g-comment-form {
+    padding: 12px;
+  }
+
+  .g-comment-input {
+    min-width: 0;
+    width: 100%;
+  }
+}

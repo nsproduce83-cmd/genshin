@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import CommunitySection from "./CommunitySection";
 import GenshinCalculator from "./GenshinCalculator";
 import HelpTip from "./HelpTip";
 
@@ -37,6 +38,8 @@ export default function GenshinPage() {
         </header>
 
         <GenshinCalculator />
+
+        <CommunitySection />
       </div>
     </main>
   );
