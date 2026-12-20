@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 export default function LabHeader() {
+  const pathname = usePathname();
+  const isGenshin = pathname?.startsWith("/genshin");
   const [hidden, setHidden] = useState(false);
   const lastScrollY = useRef(0);
 
@@ -45,15 +48,38 @@ export default function LabHeader() {
           <span>LAB</span>
         </Link>
         <nav className="lab-header__nav" aria-label="ラボナビゲーション">
-          <Link href="/genshin">原神計算機</Link>
-          <a
-            href="https://www.nsproduce.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="lab-header__main-site"
-          >
-            公式サイト ↗
-          </a>
+          {isGenshin ? (
+            <>
+              <a
+                href="https://genshin.hoyoverse.com/ja/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="lab-header__main-site"
+              >
+                原神公式 ↗
+              </a>
+              <a
+                href="https://sdk.hoyoverse.com/payment/genshin/index.html#/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="lab-header__main-site"
+              >
+                チャージ ↗
+              </a>
+            </>
+          ) : (
+            <>
+              <Link href="/genshin">原神計算機</Link>
+              <a
+                href="https://www.nsproduce.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="lab-header__main-site"
+              >
+                NSproduce ↗
+              </a>
+            </>
+          )}
         </nav>
       </div>
     </header>
