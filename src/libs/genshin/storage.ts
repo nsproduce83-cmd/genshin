@@ -1,0 +1,163 @@
+import type {
+  GenshinCharacter,
+  GenshinPlayerResponse,
+  ScoreBasis,
+} from "./types";
+
+export type SavedUidEntry = {
+  uid: string;
+  nickname: string;
+  level: number;
+  updatedAt: string;
+  isMine: boolean;
+};
+
+export type SavedBuildEntry = {
+  id: string;
+  savedAt: string;
+  uid: string;
+  nickname: string;
+  scoreBasis: ScoreBasis;
+  totalScore: number;
+  character: GenshinCharacter;
+};
+
+export type SavedPartyEntry = {
+  id: string;
+  name: string;
+  savedAt: string;
+  uid: string;
+  nickname: string;
+  scoreBasis: ScoreBasis;
+  members: GenshinCharacter[];
+};
+
+const KEYS = {
+  UIDS: "nsproduce_genshin_uids_v1",
+  BUILDS: "nsproduce_genshin_builds_v1",
+  PARTIES: "nsproduce_genshin_parties_v1",
+  LAST_PLAYER: "nsproduce_genshin_last_player_v1",
+  INSTALL_BANNER_DISMISSED: "nsproduce_genshin_pwa_banner_dismissed_v1",
+} as const;
+
+function safeRead<T>(key: string, fallback: T): T {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function safeWrite<T>(key: string, value: T): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // ストレージ容量超過・プライベートモード時は無視
+  }
+}
+
+export function loadSavedUids(): SavedUidEntry[] {
+  return safeRead<SavedUidEntry[]>(KEYS.UIDS, []);
+}
+
+export function saveUidEntry(entry: Omit<SavedUidEntry, "updatedAt" | "isMine">): SavedUidEntry[] {
+  const current = loadSavedUids();
+  const existing = current.find((item) => item.uid === entry.uid);
+  const nextItem: SavedUidEntry = {
+    ...entry,
+    updatedAt: new Date().toISOString(),
+    isMine: existing?.isMine ?? current.length === 0,
+  };
+  const filtered = current.filter((item) => item.uid !== entry.uid);
+  const next = [nextItem, ...filtered].slice(0, 8);
+  // マイUIDを先頭に並べる
+  next.sort((a, b) => Number(b.isMine) - Number(a.isMine));
+  safeWrite(KEYS.UIDS, next);
+  return next;
+}
+
+export function toggleMyUid(uid: string): SavedUidEntry[] {
+  const current = loadSavedUids();
+  const next = current.map((item) => ({
+    ...item,
+    isMine: item.uid === uid ? !item.isMine : false,
+  }));
+  next.sort((a, b) => Number(b.isMine) - Number(a.isMine));
+  safeWrite(KEYS.UIDS, next);
+  return next;
+}
+
+export function deleteSavedUid(uid: string): SavedUidEntry[] {
+  const next = loadSavedUids().filter((item) => item.uid !== uid);
+  safeWrite(KEYS.UIDS, next);
+  return next;
+}
+
+export function loadSavedBuilds(): SavedBuildEntry[] {
+  return safeRead<SavedBuildEntry[]>(KEYS.BUILDS, []);
+}
+
+export function saveBuildEntry(
+  entry: Omit<SavedBuildEntry, "id" | "savedAt">
+): SavedBuildEntry[] {
+  const current = loadSavedBuilds();
+  const nextItem: SavedBuildEntry = {
+    ...entry,
+    id: `${entry.character.avatarId}-${Date.now()}`,
+    savedAt: new Date().toISOString(),
+  };
+  const next = [nextItem, ...current].slice(0, 30);
+  safeWrite(KEYS.BUILDS, next);
+  return next;
+}
+
+export function deleteSavedBuild(id: string): SavedBuildEntry[] {
+  const next = loadSavedBuilds().filter((item) => item.id !== id);
+  safeWrite(KEYS.BUILDS, next);
+  return next;
+}
+
+export function loadSavedParties(): SavedPartyEntry[] {
+  return safeRead<SavedPartyEntry[]>(KEYS.PARTIES, []);
+}
+
+export function savePartyEntry(
+  entry: Omit<SavedPartyEntry, "id" | "savedAt">
+): SavedPartyEntry[] {
+  const current = loadSavedParties();
+  const nextItem: SavedPartyEntry = {
+    ...entry,
+    id: `party-${Date.now()}`,
+    savedAt: new Date().toISOString(),
+  };
+  const next = [nextItem, ...current].slice(0, 15);
+  safeWrite(KEYS.PARTIES, next);
+  return next;
+}
+
+export function deleteSavedParty(id: string): SavedPartyEntry[] {
+  const next = loadSavedParties().filter((item) => item.id !== id);
+  safeWrite(KEYS.PARTIES, next);
+  return next;
+}
+
+export function loadLastPlayer(): GenshinPlayerResponse | null {
+  return safeRead<GenshinPlayerResponse | null>(KEYS.LAST_PLAYER, null);
+}
+
+export function saveLastPlayer(player: GenshinPlayerResponse): void {
+  if (player.isDemo) return;
+  safeWrite(KEYS.LAST_PLAYER, player);
+}
+
+export function isPwaBannerDismissed(): boolean {
+  return safeRead<boolean>(KEYS.INSTALL_BANNER_DISMISSED, false);
+}
+
+export function dismissPwaBanner(): void {
+  safeWrite(KEYS.INSTALL_BANNER_DISMISSED, true);
+}

@@ -22,6 +22,7 @@ type Props = {
   player: GenshinPlayerResponse;
   members: GenshinCharacter[];
   scoreBasis: ScoreBasis;
+  initialTitle?: string;
 };
 
 const ELEMENT_META: Record<
@@ -120,13 +121,22 @@ export default function PartyShareCardModal({
   player,
   members,
   scoreBasis,
+  initialTitle,
 }: Props) {
   const [cardTheme, setCardTheme] = useState<CardTheme>("splash");
   const [showUid, setShowUid] = useState(true);
-  const [partyTitle, setPartyTitle] = useState("MY PARTY BUILD");
+  const [partyTitle, setPartyTitle] = useState(
+    initialTitle || "MY PARTY BUILD"
+  );
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
   const [fallbackIds, setFallbackIds] = useState<Record<number, boolean>>({});
+
+  useEffect(() => {
+    if (open && initialTitle) {
+      setPartyTitle(initialTitle);
+    }
+  }, [open, initialTitle]);
 
   useEffect(() => {
     if (!open) return;

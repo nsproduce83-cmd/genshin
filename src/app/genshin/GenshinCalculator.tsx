@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   DEMO_PLAYER_DATA,
   SCORE_BASIS_OPTIONS,
@@ -10,8 +10,28 @@ import {
   getPieceRank,
   getTotalRank,
 } from "@/libs/genshin/calculator";
+import {
+  type SavedBuildEntry,
+  type SavedPartyEntry,
+  type SavedUidEntry,
+  deleteSavedBuild,
+  deleteSavedParty,
+  deleteSavedUid,
+  dismissPwaBanner,
+  isPwaBannerDismissed,
+  loadLastPlayer,
+  loadSavedBuilds,
+  loadSavedParties,
+  loadSavedUids,
+  saveBuildEntry,
+  saveLastPlayer,
+  savePartyEntry,
+  saveUidEntry,
+  toggleMyUid,
+} from "@/libs/genshin/storage";
 import type {
   ElementType,
+  GenshinCharacter,
   GenshinPlayerResponse,
   ReactionType,
   ScalingStat,
@@ -19,6 +39,11 @@ import type {
 } from "@/libs/genshin/types";
 import PartyShareCardModal from "./PartyShareCardModal";
 import ScoreShareCardModal from "./ScoreShareCardModal";
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
 
 const ELEMENT_COLORS: Record<ElementType, string> = {
   Pyro: "#e05a2b",
@@ -53,6 +78,67 @@ export default function GenshinCalculator() {
   const [isShareCardOpen, setIsShareCardOpen] = useState(false);
   const [partyIndices, setPartyIndices] = useState<number[]>([]);
   const [isPartyCardOpen, setIsPartyCardOpen] = useState(false);
+  const [partyNameInput, setPartyNameInput] = useState("");
+  const [partyCardOverride, setPartyCardOverride] = useState<{
+    title: string;
+    members: GenshinCharacter[];
+    player: GenshinPlayerResponse;
+  } | null>(null);
+
+  // ローカル保存データ（UID履歴・マイキャラ帳・お気に入り編成）
+  const [savedUids, setSavedUids] = useState<SavedUidEntry[]>([]);
+  const [savedBuilds, setSavedBuilds] = useState<SavedBuildEntry[]>([]);
+  const [savedParties, setSavedParties] = useState<SavedPartyEntry[]>([]);
+  const [vaultTab, setVaultTab] = useState<"builds" | "parties">("builds");
+  const [buildSavedFlash, setBuildSavedFlash] = useState(false);
+  const [partySavedFlash, setPartySavedFlash] = useState(false);
+
+  // PWA インストール案内
+  const [showPwaBanner, setShowPwaBanner] = useState(false);
+  const [deferredPrompt, setDeferredPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
+
+  useEffect(() => {
+    const uids = loadSavedUids();
+    const builds = loadSavedBuilds();
+    const parties = loadSavedParties();
+    const last = loadLastPlayer();
+
+    setSavedUids(uids);
+    setSavedBuilds(builds);
+    setSavedParties(parties);
+
+    const myUid = uids.find((u) => u.isMine) ?? uids[0];
+    if (myUid) {
+      setUidInput(myUid.uid);
+    }
+
+    if (last && last.characters.length > 0) {
+      setPlayer(last);
+      setSelectedIndex(0);
+      setPartyIndices(last.characters.slice(0, 4).map((_, i) => i));
+    }
+
+    const isStandalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      ("standalone" in window.navigator &&
+        Boolean((window.navigator as { standalone?: boolean }).standalone));
+    if (!isStandalone && !isPwaBannerDismissed()) {
+      setShowPwaBanner(true);
+    }
+
+    const handleBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
+      if (!isPwaBannerDismissed()) {
+        setShowPwaBanner(true);
+      }
+    };
+    window.addEventListener("beforeinstallprompt", handleBeforeInstall);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
+    };
+  }, []);
 
   // 簡易ダメージ計算設定
   const [scalingStat, setScalingStat] = useState<ScalingStat>("atk");
@@ -68,14 +154,14 @@ export default function GenshinCalculator() {
 
   const selectedChar = player?.characters[selectedIndex] ?? null;
 
-  const handleFetchUid = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleaned = uidInput.trim();
+  const fetchByUid = async (targetUid: string) => {
+    const cleaned = targetUid.trim();
     if (!/^\d{9,10}$/.test(cleaned)) {
       setError("UID は9〜10桁の半角数字で入力してください。");
       return;
     }
 
+    setUidInput(cleaned);
     setLoading(true);
     setError(null);
     try {
@@ -90,11 +176,100 @@ export default function GenshinCalculator() {
       setPlayer(data);
       setSelectedIndex(0);
       setPartyIndices(data.characters.slice(0, 4).map((_, i) => i));
+      saveLastPlayer(data);
+      setSavedUids(
+        saveUidEntry({
+          uid: data.uid,
+          nickname: data.nickname,
+          level: data.level,
+        })
+      );
     } catch {
       setError("通信エラーが発生しました。時間をおいて再度お試しください。");
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleFetchUid = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await fetchByUid(uidInput);
+  };
+
+  const handleSaveCurrentBuild = () => {
+    if (!player || !selectedChar) return;
+    const next = saveBuildEntry({
+      uid: player.uid,
+      nickname: player.nickname,
+      scoreBasis,
+      totalScore,
+      character: selectedChar,
+    });
+    setSavedBuilds(next);
+    setBuildSavedFlash(true);
+    setTimeout(() => setBuildSavedFlash(false), 2000);
+  };
+
+  const handleLoadSavedBuild = (entry: SavedBuildEntry) => {
+    const restoredPlayer: GenshinPlayerResponse = {
+      uid: entry.uid,
+      nickname: `${entry.nickname}（保存ビルド）`,
+      level: player?.level ?? 60,
+      worldLevel: player?.worldLevel ?? 8,
+      signature: "",
+      ttl: 60,
+      characters: [entry.character],
+    };
+    setError(null);
+    setPlayer(restoredPlayer);
+    setSelectedIndex(0);
+    setPartyIndices([0]);
+    setScoreBasis(entry.scoreBasis);
+  };
+
+  const handleSaveCurrentParty = () => {
+    if (!player || partyMembers.length === 0) return;
+    const defaultName =
+      partyNameInput.trim() ||
+      partyMembers.map((m) => m.name).slice(0, 2).join("・") + "編成";
+    const next = savePartyEntry({
+      name: defaultName,
+      uid: player.uid,
+      nickname: player.nickname,
+      scoreBasis,
+      members: partyMembers,
+    });
+    setSavedParties(next);
+    setPartyNameInput("");
+    setPartySavedFlash(true);
+    setTimeout(() => setPartySavedFlash(false), 2000);
+  };
+
+  const handleOpenSavedPartyCard = (entry: SavedPartyEntry) => {
+    const snapshotPlayer: GenshinPlayerResponse = {
+      uid: entry.uid,
+      nickname: entry.nickname,
+      level: player?.level ?? 60,
+      worldLevel: player?.worldLevel ?? 8,
+      signature: "",
+      ttl: 60,
+      characters: entry.members,
+    };
+    setScoreBasis(entry.scoreBasis);
+    setPartyCardOverride({
+      title: entry.name,
+      members: entry.members,
+      player: snapshotPlayer,
+    });
+    setIsPartyCardOpen(true);
+  };
+
+  const handleInstallPwa = async () => {
+    if (!deferredPrompt) return;
+    await deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    setDeferredPrompt(null);
+    setShowPwaBanner(false);
   };
 
   const handleLoadDemo = () => {
@@ -265,7 +440,179 @@ export default function GenshinCalculator() {
             {error}
           </p>
         )}
+
+        {/* 保存済みマイUID＆履歴 */}
+        {savedUids.length > 0 && (
+          <div className="g-saved-uids">
+            <span className="g-saved-uids__label">保存済み UID（タップで最新取得）</span>
+            <div className="g-saved-uids__list">
+              {savedUids.map((item) => (
+                <div
+                  key={item.uid}
+                  className={`g-uid-chip ${item.isMine ? "is-mine" : ""}`}
+                >
+                  <button
+                    type="button"
+                    className="g-uid-chip__star"
+                    onClick={() => setSavedUids(toggleMyUid(item.uid))}
+                    title={item.isMine ? "マイUIDを解除" : "マイUIDに設定"}
+                    aria-label="マイUID切替"
+                  >
+                    {item.isMine ? "★" : "☆"}
+                  </button>
+                  <button
+                    type="button"
+                    className="g-uid-chip__main"
+                    onClick={() => fetchByUid(item.uid)}
+                    disabled={loading}
+                  >
+                    <strong>{item.nickname}</strong>
+                    <span>{item.uid}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="g-uid-chip__del"
+                    onClick={() => setSavedUids(deleteSavedUid(item.uid))}
+                    aria-label={`${item.uid}を履歴から削除`}
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </section>
+
+      {/* マイキャラ帳＆お気に入り編成（ローカル保存） */}
+      {(savedBuilds.length > 0 || savedParties.length > 0) && (
+        <section className="g-panel g-vault-panel">
+          <div className="g-vault-head">
+            <div>
+              <span className="g-kicker">MY STORAGE (LOCAL)</span>
+              <h2 className="g-panel-title">保存済みビルド＆お気に入り編成</h2>
+            </div>
+            <div className="g-card-segmented">
+              <button
+                type="button"
+                className={vaultTab === "builds" ? "is-active" : ""}
+                onClick={() => setVaultTab("builds")}
+              >
+                マイキャラ帳（{savedBuilds.length}）
+              </button>
+              <button
+                type="button"
+                className={vaultTab === "parties" ? "is-active" : ""}
+                onClick={() => setVaultTab("parties")}
+              >
+                お気に入り編成（{savedParties.length}）
+              </button>
+            </div>
+          </div>
+
+          {vaultTab === "builds" ? (
+            savedBuilds.length > 0 ? (
+              <div className="g-vault-grid">
+                {savedBuilds.map((item) => {
+                  const r = getTotalRank(item.totalScore);
+                  return (
+                    <div key={item.id} className="g-vault-card">
+                      <button
+                        type="button"
+                        className="g-vault-card__body"
+                        onClick={() => handleLoadSavedBuild(item)}
+                      >
+                        {item.character.iconUrl && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={item.character.iconUrl}
+                            alt={item.character.name}
+                            className="g-vault-card__img"
+                          />
+                        )}
+                        <div className="g-vault-card__info">
+                          <strong>{item.character.name}</strong>
+                          <span>
+                            Lv.{item.character.level} / {item.character.constellation}凸 •{" "}
+                            {item.totalScore.toFixed(1)}pt ({r.rank})
+                          </span>
+                          <small>
+                            {new Date(item.savedAt).toLocaleDateString("ja-JP")} 保存
+                          </small>
+                        </div>
+                      </button>
+                      <button
+                        type="button"
+                        className="g-vault-card__del"
+                        onClick={() => setSavedBuilds(deleteSavedBuild(item.id))}
+                        aria-label="保存ビルドを削除"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="g-resonance-empty">
+                保存されたキャラビルドはまだありません。スコアカードの「★ このビルドを保存」から追加できます。
+              </p>
+            )
+          ) : savedParties.length > 0 ? (
+            <div className="g-vault-grid">
+              {savedParties.map((entry) => {
+                const resList = getElementalResonances(entry.members);
+                return (
+                  <div key={entry.id} className="g-vault-card">
+                    <button
+                      type="button"
+                      className="g-vault-card__body"
+                      onClick={() => handleOpenSavedPartyCard(entry)}
+                    >
+                      <div className="g-vault-party-icons">
+                        {entry.members.slice(0, 4).map((m, i) =>
+                          m.iconUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              key={`${m.avatarId}-${i}`}
+                              src={m.iconUrl}
+                              alt={m.name}
+                            />
+                          ) : null
+                        )}
+                      </div>
+                      <div className="g-vault-card__info">
+                        <strong>{entry.name}</strong>
+                        <span>
+                          {entry.members.map((m) => m.name).join(" / ")}
+                        </span>
+                        <small>
+                          {resList.length > 0
+                            ? resList.map((r) => r.name).join("・")
+                            : "共鳴なし"}{" "}
+                          • タップでカード表示
+                        </small>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      className="g-vault-card__del"
+                      onClick={() => setSavedParties(deleteSavedParty(entry.id))}
+                      aria-label="保存編成を削除"
+                    >
+                      ×
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="g-resonance-empty">
+              保存された編成はまだありません。下の4人編成パネルから保存できます。
+            </p>
+          )}
+        </section>
+      )}
 
       {/* プレイヤー情報＆キャラセレクター */}
       {player && (
@@ -339,6 +686,22 @@ export default function GenshinCalculator() {
                 </h2>
               </div>
               <div className="g-party-builder__head-actions">
+                <input
+                  type="text"
+                  className="g-party-save-input"
+                  value={partyNameInput}
+                  onChange={(e) => setPartyNameInput(e.target.value)}
+                  placeholder="編成名（例：雷電パ）"
+                  maxLength={24}
+                />
+                <button
+                  type="button"
+                  className="g-btn g-btn--mini"
+                  onClick={handleSaveCurrentParty}
+                  disabled={partyMembers.length === 0}
+                >
+                  {partySavedFlash ? "保存しました ✓" : "★ 編成を保存"}
+                </button>
                 <button
                   type="button"
                   className="g-btn g-btn--mini"
@@ -348,7 +711,7 @@ export default function GenshinCalculator() {
                     )
                   }
                 >
-                  先頭4人を選択
+                  先頭4人
                 </button>
                 <button
                   type="button"
@@ -361,7 +724,10 @@ export default function GenshinCalculator() {
                 <button
                   type="button"
                   className="g-btn g-btn--card-launch"
-                  onClick={() => setIsPartyCardOpen(true)}
+                  onClick={() => {
+                    setPartyCardOverride(null);
+                    setIsPartyCardOpen(true);
+                  }}
                   disabled={partyMembers.length === 0}
                 >
                   ✦ 編成カードを見る（{partyMembers.length}人）
@@ -593,6 +959,15 @@ export default function GenshinCalculator() {
                         onClick={() => setIsShareCardOpen(true)}
                       >
                         ✦ 名刺風スコアカードをチェック・保存
+                      </button>
+                      <button
+                        type="button"
+                        className="g-btn g-btn--mini"
+                        onClick={handleSaveCurrentBuild}
+                      >
+                        {buildSavedFlash
+                          ? "マイキャラ帳に保存しました ✓"
+                          : "★ このビルドを保存"}
                       </button>
                     </div>
                   </div>
@@ -838,16 +1213,58 @@ export default function GenshinCalculator() {
             />
           )}
 
-          {partyMembers.length > 0 && (
+          {(partyCardOverride || partyMembers.length > 0) && (
             <PartyShareCardModal
               open={isPartyCardOpen}
-              onClose={() => setIsPartyCardOpen(false)}
-              player={player}
-              members={partyMembers}
+              onClose={() => {
+                setIsPartyCardOpen(false);
+                setPartyCardOverride(null);
+              }}
+              player={partyCardOverride?.player ?? player}
+              members={partyCardOverride?.members ?? partyMembers}
               scoreBasis={scoreBasis}
+              initialTitle={
+                partyCardOverride?.title ??
+                (partyNameInput.trim() || undefined)
+              }
             />
           )}
         </>
+      )}
+
+      {/* スマホアプリ化（PWA）ガイドバナー */}
+      {showPwaBanner && (
+        <aside className="g-pwa-banner" aria-label="スマホアプリとして使う案内">
+          <div className="g-pwa-banner__text">
+            <strong>📱 ホーム画面に追加してスマホアプリとして使えます</strong>
+            <span>
+              {deferredPrompt
+                ? "ワンタップでホーム画面にアイコンを追加し、全画面で起動できます。"
+                : "iPhoneはSafariの共有ボタン →「ホーム画面に追加」、Androidはメニュー →「アプリをインストール」で全画面起動できます。"}
+            </span>
+          </div>
+          <div className="g-pwa-banner__actions">
+            {deferredPrompt && (
+              <button
+                type="button"
+                className="g-btn g-btn--primary"
+                onClick={handleInstallPwa}
+              >
+                アプリを追加
+              </button>
+            )}
+            <button
+              type="button"
+              className="g-btn g-btn--mini"
+              onClick={() => {
+                dismissPwaBanner();
+                setShowPwaBanner(false);
+              }}
+            >
+              閉じる
+            </button>
+          </div>
+        </aside>
       )}
     </div>
   );

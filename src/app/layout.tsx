@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Montserrat, Noto_Sans_JP } from "next/font/google";
 import "./globals.css";
@@ -17,6 +17,13 @@ const notoSansJP = Noto_Sans_JP({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#eef6ff",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://lab.nsproduce.com"),
   title: {
@@ -25,6 +32,11 @@ export const metadata: Metadata = {
   },
   description:
     "NSproduce が制作・公開している無料Webツール・ゲーム計算機・診断コンテンツの実験室です。",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "原神ビルド",
+  },
 };
 
 export default function RootLayout({
