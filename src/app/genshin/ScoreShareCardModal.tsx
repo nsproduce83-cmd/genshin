@@ -1234,9 +1234,10 @@ export default function ScoreShareCardModal({
               <div className="g-art-card__fade" />
             </div>
 
-            {/* ホバー・傾き操作時のみ光沢が反応（普段はぼやけゼロ） */}
+            {/* ホバー・傾き操作時のみ光沢が反応＋SSは常時クリアグロス光沢 */}
             {activeRankTier !== "normal" && (
               <div className={`g-foil-layer is-${activeRankTier}`} aria-hidden="true">
+                {activeRankTier === "ss" && <div className="g-bikkuri-gloss" />}
                 <div className="g-foil-spotlight" />
               </div>
             )}
