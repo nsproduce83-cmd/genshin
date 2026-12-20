@@ -4040,91 +4040,151 @@ body:has(.g-char-dock) .lab-footer {
   filter: drop-shadow(0 0 18px color-mix(in srgb, var(--elem-glow) 45%, transparent));
 }
 
-/* SS / SS+ランク：ビックリマンシール風 放射線状サンバーストラメ＋プリズム角タイル敷き詰め */
+/* SS / SS+ランク：★5セレスティア金色流星 × 限定ポスター仕様 */
 .g-art-card.is-rank-ss {
-  --sc-border: #ffd000;
+  --sc-border: #fde047;
   padding: 4px;
-  background: conic-gradient(
-    from 135deg,
-    #ffd000 0deg,
-    #ff2e93 78deg,
-    #00e5ff 165deg,
-    #34d399 230deg,
-    #a855f7 295deg,
-    #ffd000 360deg
+  background: linear-gradient(
+    135deg,
+    #fff3b0 0%,
+    #f59e0b 26%,
+    #fef08a 52%,
+    #b45309 76%,
+    #fff3b0 100%
   );
   box-shadow:
-    0 24px 56px rgba(15, 23, 42, 0.52),
-    0 0 24px rgba(255, 208, 0, 0.3);
+    0 24px 60px rgba(15, 23, 42, 0.56),
+    0 0 28px rgba(245, 158, 11, 0.32);
 }
 
 .g-art-card.is-rank-ss > .g-art-card__bg {
   inset: 4px;
   border-radius: 18px;
-  background: #120b24;
+  background:
+    radial-gradient(circle at 80% 14%, rgba(253, 224, 71, 0.16), transparent 44%),
+    linear-gradient(140deg, #060916 0%, #0d1328 52%, #141024 100%);
 }
 
 .g-art-card.is-rank-ss .g-art-card__frame {
   margin: 8px;
-  border: 1.5px solid rgba(255, 208, 0, 0.9);
+  border: 1.5px solid rgba(253, 224, 71, 0.85);
 }
 
-/* ビックリマン風プリズムタイルが背景一面にくっきり見えるようフェードを軽く保つ */
 .g-art-card.is-rank-ss .g-art-card__fade {
   background:
-    linear-gradient(90deg, transparent 0%, transparent 26%, rgba(10, 8, 24, 0.36) 54%, rgba(10, 8, 24, 0.48) 100%),
-    linear-gradient(180deg, transparent 58%, rgba(10, 8, 24, 0.72) 100%);
+    linear-gradient(90deg, transparent 0%, transparent 26%, rgba(6, 9, 22, 0.55) 54%, rgba(6, 9, 22, 0.78) 100%),
+    linear-gradient(180deg, transparent 54%, rgba(6, 9, 22, 0.86) 100%);
 }
 
-.g-bikkuri-layer {
+/* SSランク：限定ポスター風・極太タイポ＆24Kゴールドスコア */
+.g-art-card.is-rank-ss .g-art-card__watermark {
+  color: color-mix(in srgb, var(--elem-glow) 16%, transparent);
+  -webkit-text-stroke: 2px rgba(253, 224, 71, 0.32);
+  font-size: clamp(104px, 16vw, 196px);
+}
+
+.g-art-card.is-rank-ss .g-art-card__score-big strong {
+  background: linear-gradient(180deg, #fffbeb 0%, #fde047 46%, #d97706 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 12px rgba(245, 158, 11, 0.42));
+}
+
+.g-art-card.is-rank-ss .g-art-card__char-name {
+  background: linear-gradient(180deg, #ffffff 0%, #fef3c7 70%, #fcd34d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 上部中央の特別称号リボン */
+.g-ss-masterpiece-ribbon {
+  align-self: center;
+  margin-top: -8px;
+  padding: 4px 18px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #92400e 0%, #f59e0b 50%, #92400e 100%);
+  border: 1px solid #fef08a;
+  color: #fffbeb;
+  font-family: var(--font-en), sans-serif;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.42);
+}
+
+/* ★5セレスティア金色流星＆黄金光輪レイヤー */
+.g-celestial-ss-layer {
   position: absolute;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
 }
 
-/* 1. 放射線状サンバースト（くっきりビビッドな集中光線） */
-.g-bikkuri-sunburst {
+/* 元素カラー最大彩度のポスターオーラ */
+.g-celestial-ss-aura {
   position: absolute;
-  inset: -45%;
-  background: repeating-conic-gradient(
-    from 0deg at 36% 45%,
-    rgba(255, 215, 0, 0.52) 0deg 4.5deg,
-    rgba(255, 46, 147, 0.36) 4.5deg 9deg,
-    rgba(0, 229, 255, 0.46) 9deg 13.5deg,
-    rgba(52, 211, 153, 0.36) 13.5deg 18deg,
-    rgba(255, 255, 255, 0.34) 18deg 22.5deg
+  inset: 0;
+  background:
+    radial-gradient(circle 420px at 24% 40%, color-mix(in srgb, var(--elem-glow) 52%, transparent), transparent 68%),
+    radial-gradient(circle 340px at 78% 82%, color-mix(in srgb, var(--elem-secondary) 28%, transparent), transparent 66%);
+}
+
+/* キャラ背後の黄金の光輪（セレスティア・ハロー） */
+.g-celestial-ss-halo {
+  position: absolute;
+  top: 38%;
+  left: 24%;
+  width: 340px;
+  height: 340px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 232, 130, 0.34) 0%,
+    rgba(245, 158, 11, 0.12) 48%,
+    transparent 70%
   );
-  opacity: 0.85;
+  border: 2px solid rgba(253, 224, 71, 0.68);
+  box-shadow:
+    0 0 32px rgba(253, 224, 71, 0.32),
+    inset 0 0 24px rgba(253, 224, 71, 0.24);
 }
 
-/* 2. ビックリマン特有の角プリズム・アルミ箔モザイク（明暗コントラスト強めでギラッと光沢） */
-.g-bikkuri-tiles {
+.g-celestial-ss-halo::after {
+  content: "";
   position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg stroke='rgba(255,255,255,0.42)' stroke-width='0.8'%3E%3Cpolygon points='0,0 28,0 0,28' fill='rgba(255,235,90,0.78)'/%3E%3Cpolygon points='28,0 28,28 0,28' fill='rgba(8,20,48,0.58)'/%3E%3Cpolygon points='28,0 56,0 28,28' fill='rgba(255,60,172,0.72)'/%3E%3Cpolygon points='56,0 56,28 28,28' fill='rgba(255,255,255,0.74)'/%3E%3Cpolygon points='0,28 28,28 0,56' fill='rgba(12,18,44,0.62)'/%3E%3Cpolygon points='28,28 28,56 0,56' fill='rgba(0,234,255,0.76)'/%3E%3Cpolygon points='28,28 56,28 28,56' fill='rgba(255,255,255,0.68)'/%3E%3Cpolygon points='56,28 56,56 28,56' fill='rgba(168,85,247,0.72)'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 56px 56px;
-  mix-blend-mode: hard-light;
-  filter: contrast(1.35) saturate(1.3);
-  opacity: 0.9;
+  inset: -18px;
+  border-radius: 50%;
+  border: 1px dashed rgba(253, 224, 71, 0.42);
 }
 
-/* 3. 一部のタイルだけがアルミ鏡面でギラッと反射するレイヤー */
-.g-bikkuri-shimmer-tiles {
+/* ★5ガチャ演出風の黄金の流星ライン（3本） */
+.g-celestial-meteor {
   position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='168' viewBox='0 0 168 168'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff' stop-opacity='1'/%3E%3Cstop offset='0.45' stop-color='%23fef08a' stop-opacity='0.72'/%3E%3Cstop offset='0.52' stop-color='%23ffffff' stop-opacity='0.95'/%3E%3Cstop offset='1' stop-color='%2300e5ff' stop-opacity='0.18'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='28' y='0' width='28' height='28' fill='url(%23g)'/%3E%3Crect x='112' y='28' width='28' height='28' fill='url(%23g)'/%3E%3Crect x='0' y='84' width='28' height='28' fill='url(%23g)'/%3E%3Crect x='84' y='112' width='28' height='28' fill='url(%23g)'/%3E%3Crect x='140' y='140' width='28' height='28' fill='url(%23g)'/%3E%3C/svg%3E");
-  background-size: 168px 168px;
-  mix-blend-mode: screen;
-  animation: g-bikkuri-tile-pulse 2.6s ease-in-out infinite alternate;
+  height: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    #ffffff 0%,
+    #fef08a 18%,
+    rgba(245, 158, 11, 0.65) 48%,
+    transparent 100%
+  );
+  transform: rotate(-24deg);
+  filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.85));
 }
 
-/* 4. タイルの角で一部が鋭く「キラッ」と瞬くラメ星 */
-.g-bikkuri-spark {
+.g-celestial-meteor::before {
+  content: "";
   position: absolute;
-  width: 24px;
-  height: 24px;
-  background: radial-gradient(circle, #ffffff 0%, #fef08a 42%, transparent 74%);
+  left: -9px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  background: radial-gradient(circle, #ffffff 0%, #fef08a 42%, transparent 72%);
   clip-path: polygon(
     50% 0%,
     57% 43%,
@@ -4135,49 +4195,32 @@ body:has(.g-char-dock) .lab-footer {
     0% 50%,
     43% 43%
   );
-  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 1));
-  opacity: 0;
-  transform: scale(0.2);
-  animation: g-bikkuri-twinkle 2.4s ease-in-out infinite;
 }
 
-.g-bikkuri-spark.is-1 { top: 14%; left: 12%; animation-delay: 0s; }
-.g-bikkuri-spark.is-2 { top: 24%; left: 37%; width: 28px; height: 28px; animation-delay: 0.6s; }
-.g-bikkuri-spark.is-3 { top: 12%; right: 16%; animation-delay: 1.2s; }
-.g-bikkuri-spark.is-4 { top: 52%; left: 26%; width: 20px; height: 20px; animation-delay: 1.8s; }
-.g-bikkuri-spark.is-5 { bottom: 20%; left: 10%; width: 22px; height: 22px; animation-delay: 0.4s; }
-.g-bikkuri-spark.is-6 { bottom: 16%; right: 22%; width: 26px; height: 26px; animation-delay: 1.0s; }
-
-@keyframes g-bikkuri-tile-pulse {
-  0% {
-    opacity: 0.48;
-  }
-  50% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0.62;
-  }
+.g-celestial-meteor.is-1 {
+  top: 16%;
+  left: 44%;
+  width: 52%;
+  height: 3.5px;
 }
 
-@keyframes g-bikkuri-twinkle {
-  0%,
-  20%,
-  100% {
-    opacity: 0;
-    transform: scale(0.25) rotate(0deg);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.2) rotate(22deg);
-  }
-  72% {
-    opacity: 0.15;
-    transform: scale(0.5) rotate(45deg);
-  }
+.g-celestial-meteor.is-2 {
+  top: 36%;
+  left: 58%;
+  width: 34%;
+  height: 2px;
+  opacity: 0.85;
 }
 
-/* 表面クリアグロス（SSは常時ツヤッと硬質なフィルム光沢、文字は曇らない） */
+.g-celestial-meteor.is-3 {
+  top: 14%;
+  left: 6%;
+  width: 34%;
+  height: 2.5px;
+  opacity: 0.9;
+}
+
+/* ホバー・傾き操作時のみさりげなくスポット反射 */
 .g-foil-layer {
   position: absolute;
   inset: 4px;
@@ -4187,37 +4230,6 @@ body:has(.g-char-dock) .lab-footer {
   border-radius: 18px;
 }
 
-.g-foil-layer.is-s {
-  opacity: 0;
-  transition: opacity 0.22s ease;
-}
-
-.g-art-card.is-tilting .g-foil-layer.is-s {
-  opacity: 1;
-}
-
-.g-bikkuri-gloss {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(
-      128deg,
-      rgba(255, 255, 255, 0.24) 0%,
-      rgba(255, 255, 255, 0.08) 26%,
-      rgba(255, 255, 255, 0.22) 26.4%,
-      rgba(255, 255, 255, 0) 31%,
-      transparent 62%,
-      rgba(255, 255, 255, 0.16) 62.4%,
-      rgba(255, 255, 255, 0) 69%,
-      rgba(255, 235, 130, 0.14) 100%
-    );
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.72),
-    inset 1.5px 0 0 rgba(255, 255, 255, 0.42),
-    inset 0 -1.5px 0 rgba(255, 215, 0, 0.45);
-  border-radius: inherit;
-}
-
 .g-foil-spotlight {
   position: absolute;
   inset: 0;
@@ -4225,8 +4237,8 @@ body:has(.g-char-dock) .lab-footer {
   transition: opacity 0.2s ease;
   background: radial-gradient(
     circle 280px at var(--mx) var(--my),
-    rgba(255, 255, 255, 0.44) 0%,
-    rgba(255, 240, 160, 0.14) 30%,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(253, 224, 71, 0.14) 30%,
     transparent 65%
   );
   mix-blend-mode: overlay;

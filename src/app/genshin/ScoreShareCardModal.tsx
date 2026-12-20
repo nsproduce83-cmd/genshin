@@ -467,86 +467,64 @@ export default function ScoreShareCardModal({
         ctx.stroke(p);
         ctx.restore();
       } else if (activeRankTier === "ss") {
-        // SSランク：ビックリマンシール風の「放射線状サンバースト」＋「プリズム角タイル敷き詰め」
-        // 1) 放射線状のサンバースト光線
+        // SSランク：★5セレスティア金色流星 × 限定ポスター仕様
+        // 1) 深い夜空＋元素カラーの鮮烈なポスターオーラ
+        const elemAura = ctx.createRadialGradient(W * 0.24, H * 0.42, 20, W * 0.24, H * 0.42, 460);
+        elemAura.addColorStop(0, `${elemMeta.glow}66`);
+        elemAura.addColorStop(0.55, `${elemMeta.secondary}24`);
+        elemAura.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = elemAura;
+        ctx.fillRect(0, 0, W, H);
+
+        // 2) キャラ背後の黄金の光輪（セレスティア・ハロー）
         ctx.save();
-        const rCx = W * 0.34;
-        const rCy = H * 0.44;
-        const rayCount = 32;
-        const rayColors = [
-          "rgba(255, 215, 0, 0.34)",
-          "rgba(0, 229, 255, 0.28)",
-          "rgba(255, 46, 147, 0.28)",
-          "rgba(255, 255, 255, 0.22)",
+        const haloX = W * 0.24;
+        const haloY = H * 0.36;
+        const haloGrad = ctx.createRadialGradient(haloX, haloY, 30, haloX, haloY, 240);
+        haloGrad.addColorStop(0, "rgba(255, 224, 120, 0.38)");
+        haloGrad.addColorStop(0.55, "rgba(245, 158, 11, 0.14)");
+        haloGrad.addColorStop(1, "rgba(245, 158, 11, 0)");
+        ctx.fillStyle = haloGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.strokeStyle = "rgba(253, 224, 71, 0.65)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(haloX, haloY, 178, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(253, 224, 71, 0.32)";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([8, 10]);
+        ctx.beginPath();
+        ctx.arc(haloX, haloY, 204, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // 3) ★5ガチャ演出風の黄金の流星ライン（3本）
+        const meteors: [number, number, number, number, number][] = [
+          [W * 0.96, 34, W * 0.42, 275, 4.5],
+          [W * 0.88, 165, W * 0.56, 315, 2.5],
+          [W * 0.44, 18, W * 0.06, 200, 3],
         ];
-        for (let i = 0; i < rayCount; i++) {
-          const a0 = (Math.PI * 2 * i) / rayCount;
-          const a1 = a0 + (Math.PI * 2) / (rayCount * 2.1);
+        meteors.forEach(([x1, y1, x2, y2, lw]) => {
+          ctx.save();
+          const mGrad = ctx.createLinearGradient(x1, y1, x2, y2);
+          mGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
+          mGrad.addColorStop(0.55, "rgba(253, 224, 71, 0.55)");
+          mGrad.addColorStop(0.92, "rgba(255, 251, 210, 0.95)");
+          mGrad.addColorStop(1, "#ffffff");
+          ctx.strokeStyle = mGrad;
+          ctx.lineWidth = lw;
+          ctx.lineCap = "round";
           ctx.beginPath();
-          ctx.moveTo(rCx, rCy);
-          ctx.arc(rCx, rCy, W * 1.15, a0, a1);
-          ctx.closePath();
-          ctx.fillStyle = rayColors[i % rayColors.length];
-          ctx.fill();
-        }
-        ctx.restore();
-
-        // 2) ビックリマン風プリズム角タイル敷き詰め（28pxスクエア＋対角キラキラ分割）
-        ctx.save();
-        const tileSize = 28;
-        const palette = [
-          "rgba(255, 215, 0, 0.26)",
-          "rgba(0, 238, 255, 0.24)",
-          "rgba(255, 64, 160, 0.24)",
-          "rgba(168, 85, 247, 0.24)",
-          "rgba(52, 211, 153, 0.22)",
-          "rgba(255, 255, 255, 0.24)",
-        ];
-        for (let ty = 0; ty < H; ty += tileSize) {
-          for (let tx = 0; tx < W; tx += tileSize) {
-            const hash = ((tx / tileSize) * 7 + (ty / tileSize) * 13) | 0;
-            const c1 = palette[hash % palette.length];
-            const c2 = palette[(hash + 2) % palette.length];
-
-            // 左上三角
-            ctx.beginPath();
-            ctx.moveTo(tx, ty);
-            ctx.lineTo(tx + tileSize, ty);
-            ctx.lineTo(tx, ty + tileSize);
-            ctx.closePath();
-            ctx.fillStyle = c1;
-            ctx.fill();
-
-            // 右下三角
-            ctx.beginPath();
-            ctx.moveTo(tx + tileSize, ty);
-            ctx.lineTo(tx + tileSize, ty + tileSize);
-            ctx.lineTo(tx, ty + tileSize);
-            ctx.closePath();
-            ctx.fillStyle = c2;
-            ctx.fill();
-
-            // タイルの鋭い境界線
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
-            ctx.lineWidth = 0.7;
-            ctx.strokeRect(tx, ty, tileSize, tileSize);
-
-            // 一部のタイルだけ高輝度の鏡面光沢ハイライト（ビックリマン特有のキラ反射）
-            if (hash % 17 === 0) {
-              const g = ctx.createLinearGradient(tx, ty, tx + tileSize, ty + tileSize);
-              g.addColorStop(0, "rgba(255, 255, 255, 0.78)");
-              g.addColorStop(0.5, "rgba(255, 240, 160, 0.42)");
-              g.addColorStop(1, "rgba(255, 255, 255, 0.05)");
-              ctx.fillStyle = g;
-              ctx.fillRect(tx, ty, tileSize, tileSize);
-              drawSparkleStar(ctx, tx + tileSize * 0.5, ty + tileSize * 0.5, 9, "#ffffff", 0.92);
-            } else if (hash % 23 === 0) {
-              ctx.fillStyle = "rgba(255, 255, 255, 0.34)";
-              ctx.fillRect(tx, ty, tileSize, tileSize);
-            }
-          }
-        }
-        ctx.restore();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+          drawSparkleStar(ctx, x2, y2, lw * 3.2, "#fffbeb", 0.98);
+          ctx.restore();
+        });
       }
 
       // ===== 2. 斜めスラッシュ帯＆奇抜グラフィックレイヤー =====
@@ -711,15 +689,15 @@ export default function ScoreShareCardModal({
           : "#e5c985";
       const highlightColor = isCelestia ? accentColor : elemMeta.glow;
 
-      // 外枠フレーム＆四隅装飾（S=元素グラデ枠 / SS=プリズムゴールド枠）
+      // 外枠フレーム＆四隅装飾（S=元素グラデ枠 / SS=重厚な24Kゴールド二重枠）
       drawRoundedRect(ctx, 18, 18, W - 36, H - 36, 22);
       if (activeRankTier === "ss") {
         const ssFrameGrad = ctx.createLinearGradient(0, 0, W, H);
-        ssFrameGrad.addColorStop(0, "#ffd000");
-        ssFrameGrad.addColorStop(0.28, "#ff2e93");
-        ssFrameGrad.addColorStop(0.58, "#00e5ff");
-        ssFrameGrad.addColorStop(0.84, "#a855f7");
-        ssFrameGrad.addColorStop(1, "#ffd000");
+        ssFrameGrad.addColorStop(0, "#fff3b0");
+        ssFrameGrad.addColorStop(0.28, "#f59e0b");
+        ssFrameGrad.addColorStop(0.52, "#fef08a");
+        ssFrameGrad.addColorStop(0.78, "#d97706");
+        ssFrameGrad.addColorStop(1, "#fff3b0");
         ctx.strokeStyle = ssFrameGrad;
         ctx.lineWidth = 4;
       } else if (activeRankTier === "s") {
@@ -734,6 +712,28 @@ export default function ScoreShareCardModal({
         ctx.lineWidth = 2.2;
       }
       ctx.stroke();
+
+      // SSランク：特別称号リボン（Canvas上端中央）
+      if (activeRankTier === "ss") {
+        const ribW = 280;
+        const ribX = (W - ribW) / 2;
+        drawRoundedRect(ctx, ribX, 8, ribW, 28, 14);
+        const ribGrad = ctx.createLinearGradient(ribX, 8, ribX + ribW, 36);
+        ribGrad.addColorStop(0, "#b45309");
+        ribGrad.addColorStop(0.5, "#f59e0b");
+        ribGrad.addColorStop(1, "#b45309");
+        ctx.fillStyle = ribGrad;
+        ctx.fill();
+        ctx.strokeStyle = "#fef08a";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#fffbeb";
+        ctx.font = "800 11.5px 'Montserrat', sans-serif";
+        ctx.fillText("★5 CELESTIAL MASTERPIECE", W / 2, 22);
+      }
 
       ctx.fillStyle = goldText;
       ctx.font = "16px serif";
@@ -854,7 +854,16 @@ export default function ScoreShareCardModal({
       ctx.font = "800 11px 'Montserrat', sans-serif";
       ctx.fillText(`ARTIFACT SCORE  •  ${basisLabel}`, rightX + 22, 130);
 
-      ctx.fillStyle = highlightColor;
+      // SSランクのトータルスコアは24Kゴールドグラデーション極太文字
+      if (activeRankTier === "ss") {
+        const gNum = ctx.createLinearGradient(rightX + 20, 145, rightX + 20, 202);
+        gNum.addColorStop(0, "#fffbeb");
+        gNum.addColorStop(0.45, "#fde047");
+        gNum.addColorStop(1, "#d97706");
+        ctx.fillStyle = gNum;
+      } else {
+        ctx.fillStyle = highlightColor;
+      }
       ctx.font = "900 62px 'Montserrat', sans-serif";
       ctx.fillText(totalScore.toFixed(1), rightX + 20, 198);
 
@@ -1156,7 +1165,7 @@ export default function ScoreShareCardModal({
                 className={rankEffect === "ss" ? "is-active" : ""}
                 onClick={() => setRankEffect("ss")}
               >
-                ✧ SSホロ
+                ★5 SS限定
               </button>
             </div>
           </div>
@@ -1191,18 +1200,14 @@ export default function ScoreShareCardModal({
                 </div>
               )}
 
-              {/* SSランク：ビックリマン風 放射線ラメ＋プリズム角タイル敷き詰め＋一部キラキラ光沢 */}
+              {/* SSランク：★5セレスティア金色流星 × 限定ポスター背景 */}
               {activeRankTier === "ss" && (
-                <div className="g-bikkuri-layer">
-                  <div className="g-bikkuri-sunburst" />
-                  <div className="g-bikkuri-tiles" />
-                  <div className="g-bikkuri-shimmer-tiles" />
-                  <span className="g-bikkuri-spark is-1" />
-                  <span className="g-bikkuri-spark is-2" />
-                  <span className="g-bikkuri-spark is-3" />
-                  <span className="g-bikkuri-spark is-4" />
-                  <span className="g-bikkuri-spark is-5" />
-                  <span className="g-bikkuri-spark is-6" />
+                <div className="g-celestial-ss-layer">
+                  <div className="g-celestial-ss-aura" />
+                  <div className="g-celestial-ss-halo" />
+                  <span className="g-celestial-meteor is-1" />
+                  <span className="g-celestial-meteor is-2" />
+                  <span className="g-celestial-meteor is-3" />
                 </div>
               )}
 
@@ -1234,16 +1239,20 @@ export default function ScoreShareCardModal({
               <div className="g-art-card__fade" />
             </div>
 
-            {/* ホバー・傾き操作時のみ光沢が反応＋SSは常時クリアグロス光沢 */}
+            {/* ホバー・傾き操作時のみさりげなく反応 */}
             {activeRankTier !== "normal" && (
               <div className={`g-foil-layer is-${activeRankTier}`} aria-hidden="true">
-                {activeRankTier === "ss" && <div className="g-bikkuri-gloss" />}
                 <div className="g-foil-spotlight" />
               </div>
             )}
 
             {/* フレーム装飾 */}
             <div className="g-art-card__frame">
+              {activeRankTier === "ss" && (
+                <div className="g-ss-masterpiece-ribbon">
+                  ★5 CELESTIAL MASTERPIECE
+                </div>
+              )}
               <span className="g-share-card__corner is-tl" aria-hidden="true">✦</span>
               <span className="g-share-card__corner is-tr" aria-hidden="true">✦</span>
               <span className="g-share-card__corner is-bl" aria-hidden="true">✦</span>
