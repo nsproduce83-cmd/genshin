@@ -903,3 +903,51 @@ a {
 .lab-footer__copy {
   margin: 0;
 }
+
+/* Privacy Policy Page */
+.lab-policy {
+  max-width: 820px;
+  padding: 28px 30px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.lab-policy__lead {
+  margin: 0 0 24px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.lab-policy__section {
+  margin-bottom: 22px;
+}
+
+.lab-policy__section:last-child {
+  margin-bottom: 0;
+}
+
+.lab-policy__section h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.lab-policy__section p {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.75;
+}
+
+.lab-policy__section a {
+  color: #7dd3fc;
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .lab-policy {
+    padding: 20px 18px;
+  }
+}

@@ -5,6 +5,11 @@ import type {
   CommentCategory,
   GenshinComment,
 } from "@/app/api/genshin/comments/route";
+import {
+  GENSHIN_AFFILIATE_ITEMS,
+  buildAmazonAffiliateUrl,
+  buildRakutenAffiliateUrl,
+} from "@/libs/genshin/affiliates";
 
 const PAGE_URL = "https://lab.nsproduce.com/genshin";
 const SHARE_TEXT =
@@ -40,6 +45,8 @@ export default function CommunitySection() {
   const [urlCopied, setUrlCopied] = useState(false);
 
   const [isCommentsOpen, setIsCommentsOpen] = useState(false);
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const [isPrOpen, setIsPrOpen] = useState(false);
   const [comments, setComments] = useState<GenshinComment[]>([]);
   const [loadingComments, setLoadingComments] = useState(true);
   const [likedIds, setLikedIds] = useState<string[]>([]);
@@ -390,6 +397,143 @@ export default function CommunitySection() {
                   </article>
                 );
               })}
+            </div>
+          </div>
+        )}
+      </section>
+      {/* 使い方・スコア計算式ガイド＆FAQ（AdSense審査・検索対策用・開閉式） */}
+      <section className="g-panel g-acc-panel">
+        <button
+          type="button"
+          className="g-acc-trigger"
+          aria-expanded={isGuideOpen}
+          onClick={() => setIsGuideOpen((prev) => !prev)}
+        >
+          <div className="g-acc-trigger__left">
+            <span className="g-acc-icon is-purple" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+            </span>
+            <div className="g-acc-trigger__titles">
+              <span className="g-kicker">SCORE GUIDE &amp; FAQ</span>
+              <h2 className="g-panel-title">聖遺物スコアの見方・よくある質問</h2>
+            </div>
+          </div>
+          <div className="g-acc-trigger__right">
+            <span className="g-acc-summary">計算式・ランク基準</span>
+            <span
+              className={`g-acc-chevron ${isGuideOpen ? "is-open" : ""}`}
+              aria-hidden="true"
+            >
+              ▾
+            </span>
+          </div>
+        </button>
+
+        {isGuideOpen && (
+          <div className="g-acc-body g-faq-body">
+            <div className="g-faq-item">
+              <h3>聖遺物スコアの計算式とランク目安</h3>
+              <p>
+                本ツールでは一般的な「会心率×2 ＋ 会心ダメージ ＋ 参照ステータス（攻撃力% / HP% / 防御力% / 元素チャージ効率% / 元素熟知÷4）」で部位ごとのスコアを算出しています。5部位合計のランク目安は、<strong>150pt〜：A / 180pt〜：S / 200pt〜：SS / 220pt〜：SS+</strong> です。
+              </p>
+            </div>
+            <div className="g-faq-item">
+              <h3>UIDを入れてもキャラが表示されない・最新にならない</h3>
+              <p>
+                原神ゲーム内のプロフィール編集から「キャラクター展示棚」にキャラを登録し、「キャラクター詳細を公開」を ON にしてください。変更直後は Enka.Network 側のキャッシュ更新に 1〜2 分ほどかかる場合があります。
+              </p>
+            </div>
+            <div className="g-faq-item">
+              <h3>スマホのホーム画面にアプリとして追加できますか？</h3>
+              <p>
+                はい、PWA に対応しています。iPhone（Safari）は画面下の共有ボタンから「ホーム画面に追加」、Android（Chrome）はメニューから「アプリをインストール」を選ぶと、URLバーなしの全画面で起動できます。
+              </p>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* おすすめアイテム（PR・Amazon / もしもアフィリエイト対応） */}
+      <section className="g-panel g-acc-panel g-pr-panel">
+        <button
+          type="button"
+          className="g-acc-trigger"
+          aria-expanded={isPrOpen}
+          onClick={() => setIsPrOpen((prev) => !prev)}
+        >
+          <div className="g-acc-trigger__left">
+            <span className="g-acc-icon is-amber" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+              </svg>
+            </span>
+            <div className="g-acc-trigger__titles">
+              <span className="g-kicker">RECOMMENDED GEAR • PR</span>
+              <h2 className="g-panel-title">原神が快適になるおすすめアイテム</h2>
+            </div>
+          </div>
+          <div className="g-acc-trigger__right">
+            <span className="g-pr-badge">PR</span>
+            <span
+              className={`g-acc-chevron ${isPrOpen ? "is-open" : ""}`}
+              aria-hidden="true"
+            >
+              ▾
+            </span>
+          </div>
+        </button>
+
+        {isPrOpen && (
+          <div className="g-acc-body">
+            <p className="g-pr-note">
+              ※当セクションには広告（Amazonアソシエイト・もしもアフィリエイト等）のPRリンクを含みます。収益はツールのサーバー維持費に充てられます。
+            </p>
+            <div className="g-pr-grid">
+              {GENSHIN_AFFILIATE_ITEMS.map((item) => (
+                <article key={item.id} className="g-pr-card">
+                  <span className="g-pr-card__tag">{item.tag}</span>
+                  <h3 className="g-pr-card__title">{item.title}</h3>
+                  <p className="g-pr-card__desc">{item.desc}</p>
+                  <div className="g-pr-card__links">
+                    <a
+                      href={buildAmazonAffiliateUrl(item.amazonQuery)}
+                      target="_blank"
+                      rel="noopener noreferrer sponsored"
+                      className="g-pr-link is-amazon"
+                    >
+                      Amazonで見る ↗
+                    </a>
+                    <a
+                      href={buildRakutenAffiliateUrl(item.rakutenQuery)}
+                      target="_blank"
+                      rel="noopener noreferrer sponsored"
+                      className="g-pr-link is-rakuten"
+                    >
+                      楽天で見る ↗
+                    </a>
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
         )}

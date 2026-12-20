@@ -3713,3 +3713,130 @@ body:has(.g-char-dock) .lab-footer {
     width: 100%;
   }
 }
+
+/* =========================================================
+   FAQ Guide & PR Affiliate Cards
+   ========================================================= */
+
+.g-faq-body {
+  gap: 12px;
+}
+
+.g-faq-item {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(244, 248, 255, 0.88);
+  border: 1px solid rgba(154, 178, 212, 0.28);
+}
+
+.g-faq-item h3 {
+  margin: 0 0 5px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1e2a42;
+}
+
+.g-faq-item p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: #4b5b76;
+}
+
+.g-pr-badge {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(197, 155, 72, 0.16);
+  border: 1px solid rgba(197, 155, 72, 0.45);
+  color: #8f6314;
+  font-family: var(--font-en), sans-serif;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.g-pr-note {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--g-muted);
+}
+
+.g-pr-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 680px) {
+  .g-pr-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.g-pr-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 15px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(197, 155, 72, 0.28);
+}
+
+.g-pr-card__tag {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgba(56, 163, 232, 0.12);
+  color: #1d73be;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.g-pr-card__title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #1e2a42;
+}
+
+.g-pr-card__desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #556580;
+  flex: 1;
+}
+
+.g-pr-card__links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.g-pr-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 10px;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: center;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.g-pr-link:hover {
+  opacity: 0.9;
+}
+
+.g-pr-link.is-amazon {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: #ffffff;
+}
+
+.g-pr-link.is-rakuten {
+  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+  color: #ffffff;
+}

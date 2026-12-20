@@ -37,6 +37,9 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
     title: "原神ビルド",
   },
+  other: {
+    "google-adsense-account": "ca-pub-4961228348082592",
+  },
 };
 
 export default function RootLayout({
@@ -76,6 +79,8 @@ export default function RootLayout({
               >
                 NSproduce
               </a>
+              {" ／ "}
+              <a href="/privacy">プライバシーポリシー・免責事項</a>
             </p>
           </div>
         </footer>

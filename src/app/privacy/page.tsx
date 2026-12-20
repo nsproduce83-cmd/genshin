@@ -1,0 +1,94 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "プライバシーポリシー・免責事項",
+  description:
+    "NSproduce Lab のプライバシーポリシー、広告配信（Google AdSense・アフィリエイト）、Cookie利用および免責事項について記載しています。",
+};
+
+export default function PrivacyPage() {
+  return (
+    <main className="lab-main">
+      <div className="lab-container">
+        <div className="lab-breadcrumb">
+          <Link href="/">← NSproduce Lab トップへ</Link>
+          {" ／ "}
+          <Link href="/genshin">原神ビルド計算機へ</Link>
+        </div>
+
+        <article className="lab-policy">
+          <span className="lab-badge">PRIVACY &amp; DISCLAIMER</span>
+          <h1 className="lab-hero__title">プライバシーポリシー・免責事項</h1>
+          <p className="lab-policy__lead">
+            NSproduce Lab（https://lab.nsproduce.com、以下「当サイト」）における利用者情報の取り扱い、広告配信、および免責事項について以下の通り定めます。
+          </p>
+
+          <section className="lab-policy__section">
+            <h2>1. 広告配信・アフィリエイトプログラムについて</h2>
+            <p>
+              当サイトでは、第三者配信の広告サービス（Google AdSense 等）およびアフィリエイトプログラム（Amazonアソシエイト・もしもアフィリエイト・楽天アフィリエイト等）を利用する場合があります。
+            </p>
+            <p>
+              広告配信事業者は、利用者の興味に応じた広告を表示するために Cookie を使用することがあります。Cookie を無効にする設定および Google AdSense に関する詳細は、
+              <a
+                href="https://policies.google.com/technologies/ads?hl=ja"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Google 広告 – ポリシーと規約
+              </a>
+              をご確認ください。
+            </p>
+            <p>
+              なお、当サイトは Amazon.co.jp を宣伝しリンクすることによってサイトが紹介料を獲得できる手段を提供することを目的に設定されたアフィリエイトプログラムである、Amazonアソシエイト・プログラムの参加者です。
+            </p>
+          </section>
+
+          <section className="lab-policy__section">
+            <h2>2. ブラウザ内保存（localStorage）とコメント投稿について</h2>
+            <p>
+              当サイトの「原神 ビルド＆スコア・ダメージ計算機」では、利便性向上のため、マイUID履歴・保存ビルド・お気に入り編成をお使いの端末のブラウザ（localStorage）内に保存します。これらのデータが運営者へ自動送信されることはありません。
+            </p>
+            <p>
+              ページ内のコメント欄に投稿されたニックネーム・コメント本文はページ上に公開されます。個人情報や秘匿情報は入力しないでください。スパム対策のため、投稿時のIPアドレスを一時的な連投制限にのみ使用し、永続保存は行いません。
+            </p>
+          </section>
+
+          <section className="lab-policy__section">
+            <h2>3. 著作権・非公式ファンメイドツールに関する免責事項</h2>
+            <p>
+              当サイトの原神関連ツールは、HoYoverse（COGNOSPHERE PTE. LTD.）非公式のファンメイドツールです。ゲーム内のキャラクター・武器・聖遺物等の著作権および知的財産権は権利元に帰属します。
+            </p>
+            <p>
+              キャラクターおよび装備データの取得には外部API（
+              <a
+                href="https://enka.network/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Enka.Network
+              </a>
+              ）を利用しています。計算結果や取得データの正確性には万全を期していますが、ゲーム内の仕様変更等により差異が生じる場合があります。当サイトの利用により生じたいかなる損害についても責任を負いかねます。
+            </p>
+          </section>
+
+          <section className="lab-policy__section">
+            <h2>4. お問い合わせ</h2>
+            <p>
+              当サイトに関するお問い合わせ・掲載内容の削除依頼等は、
+              <a
+                href="https://www.nsproduce.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                NSproduce 公式サイト
+              </a>
+              のお問い合わせ窓口よりご連絡ください。
+            </p>
+          </section>
+        </article>
+      </div>
+    </main>
+  );
+}
