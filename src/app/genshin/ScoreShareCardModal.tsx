@@ -16,6 +16,7 @@ import type {
 } from "@/libs/genshin/types";
 
 type CardTheme = "splash" | "prism" | "celestia";
+type RankEffectMode = "auto" | "normal" | "s" | "ss";
 
 type Props = {
   open: boolean;
@@ -162,6 +163,29 @@ function drawImageCover(
   ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
 }
 
+function drawSparkleStar(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  color: string,
+  alpha = 0.9
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, -size);
+  ctx.quadraticCurveTo(size * 0.16, -size * 0.16, size, 0);
+  ctx.quadraticCurveTo(size * 0.16, size * 0.16, 0, size);
+  ctx.quadraticCurveTo(-size * 0.16, size * 0.16, -size, 0);
+  ctx.quadraticCurveTo(-size * 0.16, -size * 0.16, 0, -size);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
 function truncateText(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -186,6 +210,7 @@ export default function ScoreShareCardModal({
   artifactScores,
 }: Props) {
   const [cardTheme, setCardTheme] = useState<CardTheme>("splash");
+  const [rankEffect, setRankEffect] = useState<RankEffectMode>("auto");
   const [showUid, setShowUid] = useState(true);
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -216,6 +241,20 @@ export default function ScoreShareCardModal({
     ? character.iconUrl
     : deriveSplashUrl(character.iconUrl);
   const totalRank = getTotalRank(totalScore);
+  const activeRankTier: "normal" | "s" | "ss" =
+    rankEffect === "auto"
+      ? totalRank.tone === "ss"
+        ? "ss"
+        : totalRank.tone === "s"
+          ? "s"
+          : "normal"
+      : rankEffect;
+  const previewRank =
+    rankEffect === "ss"
+      ? { rank: "SS", tone: "ss" as const }
+      : rankEffect === "s"
+        ? { rank: "S", tone: "s" as const }
+        : totalRank;
   const basisInfo = SCORE_BASIS_OPTIONS.find((o) => o.id === scoreBasis);
   const basisLabel = basisInfo?.label ?? "攻撃力基準";
 
@@ -268,9 +307,20 @@ export default function ScoreShareCardModal({
         ]);
       const bgArtImg = rawSplashImg ?? charImg;
 
-      // ===== 1. ベース背景グラデーション =====
+      // ===== 1. ベース背景グラデーション（S/SSランク特別背景対応）=====
       const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-      if (isCelestia) {
+      if (activeRankTier === "ss") {
+        // SSランク：プレミアム・ゴールド×ロイヤルプリズム背景
+        bgGrad.addColorStop(0, isCelestia ? "#fff5d6" : "#1a1130");
+        bgGrad.addColorStop(0.32, isCelestia ? "#eef7ff" : "#241748");
+        bgGrad.addColorStop(0.66, isCelestia ? "#fde8f8" : "#152544");
+        bgGrad.addColorStop(1, isCelestia ? "#fff1cc" : "#261b12");
+      } else if (activeRankTier === "s") {
+        // Sランク：特別なロイヤルバイオレット×シャンパンゴールド背景
+        bgGrad.addColorStop(0, isCelestia ? "#f3ebff" : "#1b1236");
+        bgGrad.addColorStop(0.5, isCelestia ? "#fbf5ff" : "#25184d");
+        bgGrad.addColorStop(1, isCelestia ? "#fff6e5" : "#1c1535");
+      } else if (isCelestia) {
         bgGrad.addColorStop(0, "#e5f2ff");
         bgGrad.addColorStop(0.5, "#fbf9f2");
         bgGrad.addColorStop(1, "#e7f6f8");
@@ -285,6 +335,25 @@ export default function ScoreShareCardModal({
       }
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
+
+      // Sランク特別オーラ / SSランク虹彩オーラ
+      if (activeRankTier === "s") {
+        const sOrb = ctx.createRadialGradient(W * 0.72, H * 0.28, 20, W * 0.72, H * 0.28, 420);
+        sOrb.addColorStop(0, "rgba(168, 85, 247, 0.32)");
+        sOrb.addColorStop(0.55, "rgba(234, 179, 8, 0.14)");
+        sOrb.addColorStop(1, "rgba(168, 85, 247, 0)");
+        ctx.fillStyle = sOrb;
+        ctx.fillRect(0, 0, W, H);
+      } else if (activeRankTier === "ss") {
+        const holoGrad = ctx.createLinearGradient(0, 0, W, H);
+        holoGrad.addColorStop(0, "rgba(251, 191, 36, 0.28)");
+        holoGrad.addColorStop(0.25, "rgba(236, 72, 153, 0.24)");
+        holoGrad.addColorStop(0.5, "rgba(56, 189, 248, 0.28)");
+        holoGrad.addColorStop(0.75, "rgba(168, 85, 247, 0.24)");
+        holoGrad.addColorStop(1, "rgba(250, 204, 21, 0.3)");
+        ctx.fillStyle = holoGrad;
+        ctx.fillRect(0, 0, W, H);
+      }
 
       // ===== 2. 斜めスラッシュ帯＆奇抜グラフィックレイヤー =====
       ctx.save();
@@ -448,10 +517,27 @@ export default function ScoreShareCardModal({
           : "#e5c985";
       const highlightColor = isCelestia ? accentColor : elemMeta.glow;
 
-      // 外枠フレーム＆四隅装飾
+      // 外枠フレーム＆四隅装飾（S/SSランク特別ボーダー発光）
       drawRoundedRect(ctx, 18, 18, W - 36, H - 36, 22);
-      ctx.strokeStyle = borderMain;
-      ctx.lineWidth = 2.2;
+      if (activeRankTier === "ss") {
+        const ssFrameGrad = ctx.createLinearGradient(0, 0, W, H);
+        ssFrameGrad.addColorStop(0, "#fde047");
+        ssFrameGrad.addColorStop(0.35, "#f472b6");
+        ssFrameGrad.addColorStop(0.68, "#38bdf8");
+        ssFrameGrad.addColorStop(1, "#fbbf24");
+        ctx.strokeStyle = ssFrameGrad;
+        ctx.lineWidth = 3.5;
+      } else if (activeRankTier === "s") {
+        const sFrameGrad = ctx.createLinearGradient(0, 0, W, H);
+        sFrameGrad.addColorStop(0, "#c084fc");
+        sFrameGrad.addColorStop(0.5, "#f5d0fe");
+        sFrameGrad.addColorStop(1, "#fbbf24");
+        ctx.strokeStyle = sFrameGrad;
+        ctx.lineWidth = 3;
+      } else {
+        ctx.strokeStyle = borderMain;
+        ctx.lineWidth = 2.2;
+      }
       ctx.stroke();
 
       ctx.fillStyle = goldText;
@@ -587,13 +673,13 @@ export default function ScoreShareCardModal({
       const badgeY = 122;
       drawRoundedRect(ctx, badgeX, badgeY, 102, 76, 14);
       const badgeGrad = ctx.createLinearGradient(badgeX, badgeY, badgeX + 102, badgeY + 76);
-      if (totalRank.tone === "ss") {
+      if (previewRank.tone === "ss") {
         badgeGrad.addColorStop(0, "#fbbf24");
         badgeGrad.addColorStop(1, "#ea580c");
-      } else if (totalRank.tone === "s") {
+      } else if (previewRank.tone === "s") {
         badgeGrad.addColorStop(0, "#a855f7");
         badgeGrad.addColorStop(1, "#4f46e5");
-      } else if (totalRank.tone === "a") {
+      } else if (previewRank.tone === "a") {
         badgeGrad.addColorStop(0, "#38bdf8");
         badgeGrad.addColorStop(1, "#2563eb");
       } else {
@@ -608,7 +694,7 @@ export default function ScoreShareCardModal({
       ctx.font = "800 10px 'Montserrat', sans-serif";
       ctx.fillText("RANK", badgeX + 51, badgeY + 22);
       ctx.font = "900 34px 'Montserrat', sans-serif";
-      ctx.fillText(totalRank.rank, badgeX + 51, badgeY + 60);
+      ctx.fillText(previewRank.rank, badgeX + 51, badgeY + 60);
 
       // ===== 7. 右側下段：ステータス（左）＋5部位スコア（右）=====
       const subY = 238;
@@ -753,6 +839,56 @@ export default function ScoreShareCardModal({
       ctx.font = "600 11.5px 'Noto Sans JP', sans-serif";
       ctx.fillText("✦ GENSHIN IMPACT FAN-MADE BUILD CARD ✦", W - 44, H - 30);
 
+      // SSランク最前面：斜め虹彩ホログラムシマー＆キラキラ四芒星グリッター
+      if (activeRankTier === "ss") {
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        const sheen = ctx.createLinearGradient(0, 0, W, H);
+        sheen.addColorStop(0.08, "rgba(255, 255, 255, 0)");
+        sheen.addColorStop(0.24, "rgba(253, 224, 71, 0.22)");
+        sheen.addColorStop(0.36, "rgba(244, 114, 182, 0.2)");
+        sheen.addColorStop(0.48, "rgba(56, 189, 248, 0.22)");
+        sheen.addColorStop(0.62, "rgba(255, 255, 255, 0)");
+        sheen.addColorStop(0.78, "rgba(250, 204, 21, 0.18)");
+        sheen.addColorStop(0.92, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = sheen;
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+
+        const sparkles: [number, number, number, string][] = [
+          [92, 118, 14, "#fef08a"],
+          [168, 224, 9, "#ffffff"],
+          [320, 92, 16, "#fde047"],
+          [395, 195, 10, "#f9a8d4"],
+          [260, 380, 12, "#7dd3fc"],
+          [420, 445, 9, "#fef08a"],
+          [515, 112, 11, "#ffffff"],
+          [690, 96, 15, "#fde047"],
+          [880, 88, 12, "#f9a8d4"],
+          [1045, 116, 17, "#fef08a"],
+          [1132, 218, 11, "#7dd3fc"],
+          [1146, 480, 14, "#fde047"],
+          [780, 232, 9, "#ffffff"],
+          [442, 622, 12, "#fef08a"],
+          [1018, 618, 13, "#f9a8d4"],
+        ];
+        sparkles.forEach(([sx, sy, sz, col], i) => {
+          drawSparkleStar(ctx, sx, sy, sz, col, i % 2 === 0 ? 0.92 : 0.72);
+        });
+      } else if (activeRankTier === "s") {
+        // Sランク：上品なパープル＆ゴールドの星屑アクセント
+        const sStars: [number, number, number, string][] = [
+          [110, 124, 11, "#f5d0fe"],
+          [340, 105, 13, "#fde68a"],
+          [990, 108, 12, "#e9d5ff"],
+          [1136, 230, 10, "#fde68a"],
+          [432, 616, 10, "#f5d0fe"],
+        ];
+        sStars.forEach(([sx, sy, sz, col]) => {
+          drawSparkleStar(ctx, sx, sy, sz, col, 0.78);
+        });
+      }
+
       const dataUrl = canvas.toDataURL("image/png");
       const link = document.createElement("a");
       link.href = dataUrl;
@@ -830,6 +966,40 @@ export default function ScoreShareCardModal({
             </div>
           </div>
 
+          <div className="g-card-controls__group">
+            <span className="g-card-controls__label">ランク演出（確認用）</span>
+            <div className="g-card-segmented">
+              <button
+                type="button"
+                className={rankEffect === "auto" ? "is-active" : ""}
+                onClick={() => setRankEffect("auto")}
+              >
+                自動({totalRank.rank})
+              </button>
+              <button
+                type="button"
+                className={rankEffect === "normal" ? "is-active" : ""}
+                onClick={() => setRankEffect("normal")}
+              >
+                通常
+              </button>
+              <button
+                type="button"
+                className={rankEffect === "s" ? "is-active" : ""}
+                onClick={() => setRankEffect("s")}
+              >
+                ✦ S特別
+              </button>
+              <button
+                type="button"
+                className={rankEffect === "ss" ? "is-active" : ""}
+                onClick={() => setRankEffect("ss")}
+              >
+                ✧ SSホロ
+              </button>
+            </div>
+          </div>
+
           <label className="g-card-toggle">
             <input
               type="checkbox"
@@ -842,7 +1012,9 @@ export default function ScoreShareCardModal({
 
         {/* キャラ背景アート多用・奇抜ビルドカードプレビュー */}
         <div className="g-card-stage">
-          <article className={`g-art-card is-${cardTheme}`}>
+          <article
+            className={`g-art-card is-${cardTheme} is-rank-${activeRankTier}`}
+          >
             {/* 多層背景グラフィック */}
             <div className="g-art-card__bg" aria-hidden="true">
               <div className="g-art-card__slash" />
@@ -872,6 +1044,17 @@ export default function ScoreShareCardModal({
               )}
               <div className="g-art-card__fade" />
             </div>
+
+            {/* Sランク特別オーラ / SSランクキラキラホログラム層 */}
+            {activeRankTier === "s" && (
+              <div className="g-art-card__rank-s-fx" aria-hidden="true" />
+            )}
+            {activeRankTier === "ss" && (
+              <div className="g-art-card__holo-fx" aria-hidden="true">
+                <div className="g-art-card__holo-sheen" />
+                <div className="g-art-card__holo-glitter" />
+              </div>
+            )}
 
             {/* フレーム装飾 */}
             <div className="g-art-card__frame">
@@ -949,9 +1132,11 @@ export default function ScoreShareCardModal({
                         <span>pt</span>
                       </div>
                     </div>
-                    <div className={`g-art-card__rank-stamp is-${totalRank.tone}`}>
+                    <div
+                      className={`g-art-card__rank-stamp is-${previewRank.tone}`}
+                    >
                       <small>RANK</small>
-                      <strong>{totalRank.rank}</strong>
+                      <strong>{previewRank.rank}</strong>
                     </div>
                   </div>
 
