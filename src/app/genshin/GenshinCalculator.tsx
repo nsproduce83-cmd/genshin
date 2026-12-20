@@ -115,6 +115,25 @@ export default function GenshinCalculator() {
   const [openSections, setOpenSections] =
     useState<Record<SectionKey, boolean>>(INITIAL_SECTIONS);
   const [isDockExpanded, setIsDockExpanded] = useState(false);
+  const [hideDockForFooter, setHideDockForFooter] = useState(false);
+
+  useEffect(() => {
+    const footerEl = document.querySelector(".lab-footer");
+    if (!footerEl || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const isVisible = Boolean(entry?.isIntersecting);
+        setHideDockForFooter(isVisible);
+        if (isVisible) {
+          setIsDockExpanded(false);
+        }
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(footerEl);
+    return () => observer.disconnect();
+  }, []);
 
   const toggleSection = (key: SectionKey) => {
     setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -1480,12 +1499,15 @@ export default function GenshinCalculator() {
           </div>
         </aside>
       )}
-      {/* 選択中キャラ常時表示・下部固定ドック */}
+      {/* 選択中キャラ常時表示・下部固定ドック（フッター到達時は隠す） */}
       {selectedChar && (
         <aside
-          className={`g-char-dock ${isDockExpanded ? "is-expanded" : ""}`}
+          className={`g-char-dock ${isDockExpanded ? "is-expanded" : ""} ${
+            hideDockForFooter ? "is-hidden" : ""
+          }`}
           style={{ "--elem-color": accentColor } as React.CSSProperties}
           aria-label="選択中キャラクターのクイックステータス"
+          aria-hidden={hideDockForFooter}
         >
           {isDockExpanded && (
             <div className="g-char-dock__drawer">
