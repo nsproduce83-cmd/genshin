@@ -3961,149 +3961,308 @@ body:has(.g-char-dock) .lab-footer {
 }
 
 /* =========================================================
-   Rank-Based Special Card Effects (S特別背景 / SSキラキラホログラム)
+   Authentic TCG / Pokemon-Card Foil Hologram & Glint FX
    ========================================================= */
 
-/* Sランク：ロイヤルバイオレット×シャンパンゴールド特別背景 */
+.g-card-stage--3d {
+  perspective: 1100px;
+}
+
+.g-art-card.is-rank-s,
+.g-art-card.is-rank-ss {
+  --mx: 50%;
+  --my: 35%;
+  --rx: 0deg;
+  --ry: 0deg;
+  --holo-pos: 50% 50%;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  will-change: transform;
+}
+
+.g-art-card.is-tilting {
+  transition: transform 0.06s linear;
+}
+
+/* Sランク（SR仕様）：重厚なロイヤルメタリック背景＋シルバー＆ゴールド箔 */
 .g-art-card.is-rank-s {
-  --sc-border: rgba(216, 180, 254, 0.78);
+  --sc-border: rgba(216, 180, 254, 0.85);
   box-shadow:
-    0 22px 54px rgba(88, 28, 135, 0.34),
-    0 0 0 1.5px rgba(216, 180, 254, 0.52),
-    0 0 28px rgba(168, 85, 247, 0.34);
+    0 24px 56px rgba(59, 7, 100, 0.42),
+    0 0 0 1.5px rgba(216, 180, 254, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 .g-art-card.is-rank-s.is-splash,
 .g-art-card.is-rank-s.is-prism {
-  background: linear-gradient(135deg, #1b1138 0%, #2b1a59 48%, #1d1438 100%);
+  background:
+    radial-gradient(circle at 80% 18%, rgba(168, 85, 247, 0.34), transparent 46%),
+    radial-gradient(circle at 18% 85%, rgba(234, 179, 8, 0.2), transparent 44%),
+    linear-gradient(135deg, #130b29 0%, #24134a 46%, #181030 100%);
 }
 
 .g-art-card.is-rank-s.is-celestia {
-  background: linear-gradient(135deg, #f3e8ff 0%, #fdf7ff 48%, #fff6e0 100%);
-}
-
-.g-art-card__rank-s-fx {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
   background:
-    radial-gradient(circle at 78% 22%, rgba(192, 132, 252, 0.32), transparent 46%),
-    radial-gradient(circle at 18% 82%, rgba(251, 191, 36, 0.22), transparent 44%),
-    linear-gradient(125deg, rgba(255, 255, 255, 0) 32%, rgba(245, 208, 254, 0.14) 50%, rgba(255, 255, 255, 0) 68%);
-  mix-blend-mode: screen;
+    radial-gradient(circle at 80% 18%, rgba(192, 132, 252, 0.3), transparent 46%),
+    linear-gradient(135deg, #efe4ff 0%, #fbf7ff 50%, #fff4db 100%);
 }
 
-.g-art-card.is-celestia .g-art-card__rank-s-fx {
-  mix-blend-mode: normal;
-  opacity: 0.75;
-}
-
-/* SS / SS+ランク：虹彩キラキラホログラム＆グリッター */
+/* SS / SS+ランク（ポケカ SAR / UR 仕様）：虹彩回折ホログラム＋ゴールド箔ベベル */
 .g-art-card.is-rank-ss {
-  --sc-border: rgba(253, 224, 71, 0.9);
+  --sc-border: rgba(253, 224, 71, 0.92);
   box-shadow:
-    0 24px 58px rgba(180, 83, 9, 0.32),
-    0 0 0 2px rgba(253, 224, 71, 0.75),
-    0 0 36px rgba(244, 114, 182, 0.32),
-    0 0 46px rgba(56, 189, 248, 0.25);
+    0 26px 64px rgba(15, 23, 42, 0.48),
+    0 0 0 2px rgba(253, 224, 71, 0.85),
+    0 0 26px rgba(250, 204, 21, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 
 .g-art-card.is-rank-ss.is-splash,
 .g-art-card.is-rank-ss.is-prism {
-  background: linear-gradient(
-    130deg,
-    #1c1133 0%,
-    #29164d 32%,
-    #152748 68%,
-    #2d1d12 100%
-  );
+  background:
+    radial-gradient(circle at 75% 20%, rgba(250, 204, 21, 0.24), transparent 44%),
+    radial-gradient(circle at 20% 80%, rgba(56, 189, 248, 0.24), transparent 46%),
+    linear-gradient(130deg, #110d24 0%, #1e143b 38%, #10203b 72%, #241910 100%);
 }
 
 .g-art-card.is-rank-ss.is-celestia {
-  background: linear-gradient(
-    130deg,
-    #fff4cf 0%,
-    #ebf6ff 36%,
-    #fce7f6 70%,
-    #fff0c2 100%
-  );
+  background: linear-gradient(130deg, #fff5d6 0%, #ecf6ff 40%, #fce8f7 72%, #fff2c6 100%);
 }
 
 .g-art-card.is-rank-ss .g-art-card__frame {
-  border-width: 2px;
-  border-color: rgba(253, 224, 71, 0.82);
-  box-shadow: inset 0 0 24px rgba(253, 224, 71, 0.18);
+  border: 2px solid rgba(253, 224, 71, 0.85);
+  box-shadow:
+    inset 0 0 18px rgba(253, 224, 71, 0.16),
+    0 0 14px rgba(253, 224, 71, 0.22);
 }
 
-.g-art-card__holo-fx {
+/* フォイル＆ホログラム多層レイヤー */
+.g-foil-layer {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 4;
   pointer-events: none;
   overflow: hidden;
   border-radius: inherit;
 }
 
-.g-art-card__holo-sheen {
-  position: absolute;
-  inset: -40%;
-  background: linear-gradient(
-    115deg,
-    rgba(255, 255, 255, 0) 20%,
-    rgba(253, 224, 71, 0.32) 34%,
-    rgba(244, 114, 182, 0.3) 44%,
-    rgba(56, 189, 248, 0.34) 54%,
-    rgba(168, 85, 247, 0.28) 64%,
-    rgba(255, 255, 255, 0) 78%
-  );
-  background-size: 220% 220%;
-  mix-blend-mode: color-dodge;
-  opacity: 0.72;
-  animation: g-holo-sweep 6.5s ease-in-out infinite alternate;
-}
-
-.g-art-card.is-celestia .g-art-card__holo-sheen {
-  mix-blend-mode: soft-light;
-  opacity: 0.9;
-}
-
-.g-art-card__holo-glitter {
+/* 1. 超微細な金属レリーフ・エッチング溝（ポケカSR/SAR特有の質感） */
+.g-foil-etching {
   position: absolute;
   inset: 0;
   background-image:
-    radial-gradient(circle at 12% 20%, rgba(255, 255, 255, 0.95) 0 2px, rgba(253, 224, 71, 0.5) 3px, transparent 7px),
-    radial-gradient(circle at 26% 14%, rgba(253, 224, 71, 0.95) 0 2.5px, transparent 8px),
-    radial-gradient(circle at 38% 36%, rgba(249, 168, 212, 0.95) 0 2px, transparent 7px),
-    radial-gradient(circle at 19% 68%, rgba(125, 211, 252, 0.95) 0 2px, transparent 7px),
-    radial-gradient(circle at 48% 18%, rgba(255, 255, 255, 0.95) 0 2px, transparent 6px),
-    radial-gradient(circle at 64% 12%, rgba(253, 224, 71, 0.95) 0 2.6px, transparent 8px),
-    radial-gradient(circle at 79% 22%, rgba(249, 168, 212, 0.92) 0 2px, transparent 7px),
-    radial-gradient(circle at 91% 16%, rgba(255, 255, 255, 0.98) 0 2.8px, rgba(253, 224, 71, 0.5) 4px, transparent 9px),
-    radial-gradient(circle at 86% 62%, rgba(125, 211, 252, 0.92) 0 2.2px, transparent 7px),
-    radial-gradient(circle at 72% 84%, rgba(253, 224, 71, 0.95) 0 2.4px, transparent 8px),
-    radial-gradient(circle at 34% 88%, rgba(255, 255, 255, 0.9) 0 2px, transparent 7px),
-    radial-gradient(circle at 94% 82%, rgba(249, 168, 212, 0.95) 0 2.4px, transparent 8px);
-  animation: g-glitter-twinkle 2.8s ease-in-out infinite alternate;
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.06) 0px,
+      rgba(255, 255, 255, 0.06) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.035) 0px,
+      rgba(255, 255, 255, 0.035) 1px,
+      transparent 1px,
+      transparent 6px
+    );
+  mix-blend-mode: overlay;
+  opacity: 0.85;
 }
 
-@keyframes g-holo-sweep {
-  0% {
-    transform: translate(-14%, -8%) rotate(0deg);
-  }
-  100% {
-    transform: translate(14%, 8%) rotate(4deg);
-  }
+/* 2. 本物の虹彩回折ホログラム（SS専用：角度・ポインターで色が金属的に変化） */
+.g-foil-rainbow {
+  position: absolute;
+  inset: -15%;
+  background-image:
+    repeating-linear-gradient(
+      118deg,
+      rgba(255, 70, 140, 0.34) 0%,
+      rgba(255, 210, 60, 0.34) 11%,
+      rgba(70, 245, 165, 0.34) 22%,
+      rgba(50, 215, 255, 0.38) 33%,
+      rgba(130, 110, 255, 0.36) 44%,
+      rgba(255, 90, 210, 0.34) 55%,
+      rgba(255, 225, 90, 0.34) 66%,
+      rgba(70, 245, 165, 0.32) 77%,
+      rgba(50, 215, 255, 0.36) 88%,
+      rgba(255, 70, 140, 0.34) 100%
+    );
+  background-size: 260% 260%;
+  background-position: var(--holo-pos);
+  mix-blend-mode: color-dodge;
+  filter: brightness(0.92) contrast(1.45) saturate(1.45);
+  opacity: 0.42;
+  animation: g-foil-drift 8s ease-in-out infinite alternate;
 }
 
-@keyframes g-glitter-twinkle {
+.g-art-card.is-tilting .g-foil-rainbow {
+  animation: none;
+  opacity: 0.62;
+}
+
+.g-art-card.is-celestia .g-foil-rainbow {
+  mix-blend-mode: multiply;
+  opacity: 0.24;
+  filter: saturate(1.5) contrast(1.25);
+}
+
+/* 3. ポインター追従・金属スポットライト反射 */
+.g-foil-spotlight {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle 340px at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(253, 224, 71, 0.16) 24%,
+    rgba(56, 189, 248, 0.08) 44%,
+    transparent 68%
+  );
+  mix-blend-mode: overlay;
+  opacity: 0.7;
+}
+
+.g-foil-layer.is-s .g-foil-spotlight {
+  background: radial-gradient(
+    circle 320px at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.36) 0%,
+    rgba(216, 180, 254, 0.16) 28%,
+    transparent 64%
+  );
+}
+
+/* 4. ポケカ風「キランッ！！」鋭い斜め鏡面フラッシュ一閃 */
+.g-foil-glint {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.g-foil-glint::before {
+  content: "";
+  position: absolute;
+  top: -35%;
+  left: -45%;
+  width: 34%;
+  height: 170%;
+  transform: translateX(-140%) skewX(-28deg);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.08) 28%,
+    rgba(255, 255, 255, 0.68) 48%,
+    rgba(255, 255, 255, 0.96) 50%,
+    rgba(255, 255, 255, 0.6) 52%,
+    rgba(56, 215, 255, 0.26) 62%,
+    rgba(244, 114, 182, 0.2) 72%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  mix-blend-mode: overlay;
+  animation: g-kiran-sweep 4.4s cubic-bezier(0.2, 0.85, 0.25, 1) infinite;
+}
+
+.g-foil-layer.is-s .g-foil-glint::before {
+  width: 24%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(233, 213, 255, 0.2) 38%,
+    rgba(255, 255, 255, 0.72) 50%,
+    rgba(253, 230, 138, 0.2) 62%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation-duration: 5.6s;
+}
+
+/* 5. 要所で一瞬だけキュピーンと鋭く光る4芒星クロスフレア（SS専用） */
+.g-foil-star {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  background: radial-gradient(circle, #ffffff 0%, #fef08a 38%, transparent 72%);
+  clip-path: polygon(
+    50% 0%,
+    56% 44%,
+    100% 50%,
+    56% 56%,
+    50% 100%,
+    44% 56%,
+    0% 50%,
+    44% 44%
+  );
+  opacity: 0;
+  transform: scale(0) rotate(0deg);
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.95));
+  animation: g-star-flash 4.4s ease-out infinite;
+}
+
+.g-foil-star.is-1 {
+  top: 12%;
+  left: 26%;
+  animation-delay: 0.42s;
+}
+
+.g-foil-star.is-2 {
+  top: 17%;
+  right: 11%;
+  width: 38px;
+  height: 38px;
+  animation-delay: 0.82s;
+}
+
+.g-foil-star.is-3 {
+  bottom: 18%;
+  left: 38%;
+  width: 26px;
+  height: 26px;
+  animation-delay: 0.62s;
+}
+
+@keyframes g-foil-drift {
   0% {
-    opacity: 0.45;
+    background-position: 15% 20%;
   }
   50% {
-    opacity: 0.95;
+    background-position: 85% 55%;
   }
   100% {
-    opacity: 0.6;
+    background-position: 35% 85%;
+  }
+}
+
+@keyframes g-kiran-sweep {
+  0%,
+  10% {
+    transform: translateX(-140%) skewX(-28deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  30% {
+    transform: translateX(480%) skewX(-28deg);
+    opacity: 1;
+  }
+  34%,
+  100% {
+    transform: translateX(480%) skewX(-28deg);
+    opacity: 0;
+  }
+}
+
+@keyframes g-star-flash {
+  0%,
+  16% {
+    opacity: 0;
+    transform: scale(0) rotate(0deg);
+  }
+  23% {
+    opacity: 1;
+    transform: scale(1.2) rotate(35deg);
+  }
+  32%,
+  100% {
+    opacity: 0;
+    transform: scale(0) rotate(80deg);
   }
 }
