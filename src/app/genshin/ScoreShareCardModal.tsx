@@ -39,17 +39,109 @@ const SLOT_SHORT_LABELS: Record<string, string> = {
 
 const ELEMENT_META: Record<
   ElementType,
-  { en: string; jp: string; secondary: string; glow: string }
+  {
+    en: string;
+    jp: string;
+    secondary: string;
+    glow: string;
+    sGrad: [string, string, string];
+  }
 > = {
-  Pyro: { en: "PYRO", jp: "炎", secondary: "#f59e0b", glow: "#ff5e3a" },
-  Hydro: { en: "HYDRO", jp: "水", secondary: "#06b6d4", glow: "#38bdf8" },
-  Electro: { en: "ELECTRO", jp: "雷", secondary: "#ec4899", glow: "#a855f7" },
-  Cryo: { en: "CRYO", jp: "氷", secondary: "#6366f1", glow: "#22d3ee" },
-  Anemo: { en: "ANEMO", jp: "風", secondary: "#34d399", glow: "#14b8a6" },
-  Geo: { en: "GEO", jp: "岩", secondary: "#f97316", glow: "#eab308" },
-  Dendro: { en: "DENDRO", jp: "草", secondary: "#eab308", glow: "#22c55e" },
-  Unknown: { en: "TEYVAT", jp: "旅", secondary: "#38bdf8", glow: "#64748b" },
+  Pyro: {
+    en: "PYRO",
+    jp: "炎",
+    secondary: "#f59e0b",
+    glow: "#ff5e3a",
+    sGrad: ["#3d0909", "#c82d14", "#f97316"],
+  },
+  Hydro: {
+    en: "HYDRO",
+    jp: "水",
+    secondary: "#06b6d4",
+    glow: "#38bdf8",
+    sGrad: ["#061a3a", "#0369a1", "#06b6d4"],
+  },
+  Electro: {
+    en: "ELECTRO",
+    jp: "雷",
+    secondary: "#ec4899",
+    glow: "#a855f7",
+    sGrad: ["#190838", "#6d28d9", "#c026d3"],
+  },
+  Cryo: {
+    en: "CRYO",
+    jp: "氷",
+    secondary: "#6366f1",
+    glow: "#22d3ee",
+    sGrad: ["#072438", "#0e7490", "#38bdf8"],
+  },
+  Anemo: {
+    en: "ANEMO",
+    jp: "風",
+    secondary: "#34d399",
+    glow: "#14b8a6",
+    sGrad: ["#062925", "#0f766e", "#10b981"],
+  },
+  Geo: {
+    en: "GEO",
+    jp: "岩",
+    secondary: "#f97316",
+    glow: "#eab308",
+    sGrad: ["#2b1a04", "#a16207", "#f59e0b"],
+  },
+  Dendro: {
+    en: "DENDRO",
+    jp: "草",
+    secondary: "#eab308",
+    glow: "#22c55e",
+    sGrad: ["#082911", "#15803d", "#84cc16"],
+  },
+  Unknown: {
+    en: "TEYVAT",
+    jp: "旅",
+    secondary: "#38bdf8",
+    glow: "#64748b",
+    sGrad: ["#0f172a", "#334155", "#64748b"],
+  },
 };
+
+const ELEMENT_EMBLEM_PATHS: Record<ElementType, string> = {
+  // 炎：燃え上がる炎の紋章
+  Pyro: "M50 8 C64 26 78 38 78 58 C78 76 66 90 50 92 C34 90 22 76 22 58 C22 44 30 34 36 26 C35 36 40 42 44 44 C42 30 46 18 50 8 Z M50 52 C43 60 40 66 42 74 C44 80 56 80 58 74 C60 66 57 60 50 52 Z",
+  // 水：雫と波紋の紋章
+  Hydro: "M50 10 C64 30 78 46 78 62 C78 78 65 90 50 90 C35 90 22 78 22 62 C22 46 36 30 50 10 Z M50 32 C42 44 34 54 34 63 C34 72 41 79 50 79 C59 79 66 72 66 63 C66 54 58 44 50 32 Z",
+  // 雷：稲妻の紋章
+  Electro: "M58 8 L24 54 L48 54 L38 92 L76 44 L52 44 Z",
+  // 氷：六角雪結晶の紋章
+  Cryo: "M50 8 L56 34 L82 22 L66 44 L92 50 L66 56 L82 78 L56 66 L50 92 L44 66 L18 78 L34 56 L8 50 L34 44 L18 22 L44 34 Z",
+  // 風：旋風・翼の紋章
+  Anemo: "M50 10 C72 10 88 26 88 46 C88 64 74 78 56 80 C68 70 72 58 68 46 C64 34 52 28 38 30 C44 20 46 14 50 10 Z M50 90 C28 90 12 74 12 54 C12 36 26 22 44 20 C32 30 28 42 32 54 C36 66 48 72 62 70 C56 80 54 86 50 90 Z",
+  // 岩：菱形結晶の紋章
+  Geo: "M50 8 L84 50 L50 92 L16 50 Z M50 24 L30 50 L50 76 L70 50 Z",
+  // 草：若葉ハートの紋章
+  Dendro: "M50 14 C72 18 86 38 82 60 C78 78 62 88 50 90 C38 88 22 78 18 60 C14 38 28 18 50 14 Z M50 28 L50 78 M50 48 L68 38 M50 60 L32 50",
+  Unknown: "M50 8 L61 39 L92 50 L61 61 L50 92 L39 61 L8 50 L39 39 Z",
+};
+
+function ElementEmblemSvg({
+  element,
+  className,
+}: {
+  element: ElementType;
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      className={className}
+      fill="currentColor"
+      fillRule="evenodd"
+      aria-hidden="true"
+    >
+      <path d={ELEMENT_EMBLEM_PATHS[element]} />
+    </svg>
+  );
+}
 
 function deriveSplashUrl(iconUrl?: string): string {
   if (!iconUrl) return "";
@@ -335,19 +427,17 @@ export default function ScoreShareCardModal({
         ]);
       const bgArtImg = rawSplashImg ?? charImg;
 
-      // ===== 1. ベース背景グラデーション（S/SSランク高彩度ビビッド背景）=====
+      // ===== 1. ベース背景グラデーション（S=各元素グラデ＋紋章 / SS=ビックリマン風放射線ラメ＆プリズムタイル）=====
       const bgGrad = ctx.createLinearGradient(0, 0, W, H);
       if (activeRankTier === "ss") {
-        // SSランク：漆黒ベースに高彩度マゼンタ・シアン・ゴールドが映える超ビビッド背景
-        bgGrad.addColorStop(0, isCelestia ? "#fff2c2" : "#090616");
-        bgGrad.addColorStop(0.35, isCelestia ? "#dff4ff" : "#180a36");
-        bgGrad.addColorStop(0.7, isCelestia ? "#ffe0f5" : "#071f36");
-        bgGrad.addColorStop(1, isCelestia ? "#fff0b8" : "#1f1205");
+        bgGrad.addColorStop(0, "#120926");
+        bgGrad.addColorStop(0.5, "#1b1438");
+        bgGrad.addColorStop(1, "#0d1b33");
       } else if (activeRankTier === "s") {
-        // Sランク：鮮烈なエレクトリックパープル×マゼンタのビビッド背景
-        bgGrad.addColorStop(0, isCelestia ? "#f0d9ff" : "#12062b");
-        bgGrad.addColorStop(0.5, isCelestia ? "#ffe6f7" : "#2d0b5e");
-        bgGrad.addColorStop(1, isCelestia ? "#fff0d1" : "#14082e");
+        // Sランク：キャラの元素カラーを基調としたビビッドグラデーション
+        bgGrad.addColorStop(0, elemMeta.sGrad[0]);
+        bgGrad.addColorStop(0.55, elemMeta.sGrad[1]);
+        bgGrad.addColorStop(1, elemMeta.sGrad[2]);
       } else if (isCelestia) {
         bgGrad.addColorStop(0, "#e5f2ff");
         bgGrad.addColorStop(0.5, "#fbf9f2");
@@ -364,39 +454,84 @@ export default function ScoreShareCardModal({
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
-      // S/SSランク専用の鮮烈なシャープ幾何学プリズム帯（背景レイヤーに配置し文字を曇らせない）
       if (activeRankTier === "s") {
+        // Sランク：背景にうっすら大きく元素マークを描画
         ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(W * 0.56, 0);
-        ctx.lineTo(W, 0);
-        ctx.lineTo(W, H * 0.62);
-        ctx.lineTo(W * 0.44, H * 0.32);
-        ctx.closePath();
-        const sBand = ctx.createLinearGradient(W * 0.45, 0, W, H * 0.6);
-        sBand.addColorStop(0, "rgba(192, 38, 211, 0.36)");
-        sBand.addColorStop(1, "rgba(124, 58, 237, 0.14)");
-        ctx.fillStyle = sBand;
-        ctx.fill();
+        ctx.translate(W * 0.66, H * 0.14);
+        ctx.scale(4.2, 4.2);
+        const p = new Path2D(ELEMENT_EMBLEM_PATHS[character.element]);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
+        ctx.fill(p, "evenodd");
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+        ctx.lineWidth = 0.8;
+        ctx.stroke(p);
         ctx.restore();
       } else if (activeRankTier === "ss") {
+        // SSランク：ビックリマンシール風の「放射線状サンバースト」＋「プリズム角タイル敷き詰め」
+        // 1) 放射線状のサンバースト光線
         ctx.save();
-        // シャープな3色プリズムスラッシュ（マゼンタ・シアン・ゴールド）
-        const bands: [number, number, string][] = [
-          [500, 72, "rgba(255, 46, 147, 0.34)"],
-          [588, 56, "rgba(0, 229, 255, 0.34)"],
-          [660, 44, "rgba(255, 208, 0, 0.32)"],
+        const rCx = W * 0.34;
+        const rCy = H * 0.44;
+        const rayCount = 32;
+        const rayColors = [
+          "rgba(255, 215, 0, 0.34)",
+          "rgba(0, 229, 255, 0.28)",
+          "rgba(255, 46, 147, 0.28)",
+          "rgba(255, 255, 255, 0.22)",
         ];
-        bands.forEach(([startX, width, col]) => {
+        for (let i = 0; i < rayCount; i++) {
+          const a0 = (Math.PI * 2 * i) / rayCount;
+          const a1 = a0 + (Math.PI * 2) / (rayCount * 2.1);
           ctx.beginPath();
-          ctx.moveTo(startX, 0);
-          ctx.lineTo(startX + width, 0);
-          ctx.lineTo(startX + width - 220, H);
-          ctx.lineTo(startX - 220, H);
+          ctx.moveTo(rCx, rCy);
+          ctx.arc(rCx, rCy, W * 1.15, a0, a1);
           ctx.closePath();
-          ctx.fillStyle = col;
+          ctx.fillStyle = rayColors[i % rayColors.length];
           ctx.fill();
-        });
+        }
+        ctx.restore();
+
+        // 2) ビックリマン風プリズム角タイル敷き詰め（28pxスクエア＋対角キラキラ分割）
+        ctx.save();
+        const tileSize = 28;
+        const palette = [
+          "rgba(255, 215, 0, 0.26)",
+          "rgba(0, 238, 255, 0.24)",
+          "rgba(255, 64, 160, 0.24)",
+          "rgba(168, 85, 247, 0.24)",
+          "rgba(52, 211, 153, 0.22)",
+          "rgba(255, 255, 255, 0.24)",
+        ];
+        for (let ty = 0; ty < H; ty += tileSize) {
+          for (let tx = 0; tx < W; tx += tileSize) {
+            const hash = ((tx / tileSize) * 7 + (ty / tileSize) * 13) | 0;
+            const c1 = palette[hash % palette.length];
+            const c2 = palette[(hash + 2) % palette.length];
+
+            // 左上三角
+            ctx.beginPath();
+            ctx.moveTo(tx, ty);
+            ctx.lineTo(tx + tileSize, ty);
+            ctx.lineTo(tx, ty + tileSize);
+            ctx.closePath();
+            ctx.fillStyle = c1;
+            ctx.fill();
+
+            // 右下三角
+            ctx.beginPath();
+            ctx.moveTo(tx + tileSize, ty);
+            ctx.lineTo(tx + tileSize, ty + tileSize);
+            ctx.lineTo(tx, ty + tileSize);
+            ctx.closePath();
+            ctx.fillStyle = c2;
+            ctx.fill();
+
+            // タイルの鋭い境界線
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+            ctx.lineWidth = 0.7;
+            ctx.strokeRect(tx, ty, tileSize, tileSize);
+          }
+        }
         ctx.restore();
       }
 
@@ -562,7 +697,7 @@ export default function ScoreShareCardModal({
           : "#e5c985";
       const highlightColor = isCelestia ? accentColor : elemMeta.glow;
 
-      // 外枠フレーム＆四隅装飾（S/SSランクはパキッと鮮烈なプリズム＆ゴールド枠）
+      // 外枠フレーム＆四隅装飾（S=元素グラデ枠 / SS=プリズムゴールド枠）
       drawRoundedRect(ctx, 18, 18, W - 36, H - 36, 22);
       if (activeRankTier === "ss") {
         const ssFrameGrad = ctx.createLinearGradient(0, 0, W, H);
@@ -575,9 +710,9 @@ export default function ScoreShareCardModal({
         ctx.lineWidth = 4;
       } else if (activeRankTier === "s") {
         const sFrameGrad = ctx.createLinearGradient(0, 0, W, H);
-        sFrameGrad.addColorStop(0, "#c026d3");
-        sFrameGrad.addColorStop(0.5, "#a855f7");
-        sFrameGrad.addColorStop(1, "#f59e0b");
+        sFrameGrad.addColorStop(0, elemMeta.glow);
+        sFrameGrad.addColorStop(0.5, "#ffffff");
+        sFrameGrad.addColorStop(1, elemMeta.secondary);
         ctx.strokeStyle = sFrameGrad;
         ctx.lineWidth = 3.5;
       } else {
@@ -926,6 +1061,9 @@ export default function ScoreShareCardModal({
             "--elem-color": accentColor,
             "--elem-glow": elemMeta.glow,
             "--elem-secondary": elemMeta.secondary,
+            "--elem-s1": elemMeta.sGrad[0],
+            "--elem-s2": elemMeta.sGrad[1],
+            "--elem-s3": elemMeta.sGrad[2],
           } as React.CSSProperties
         }
       >
@@ -1029,6 +1167,24 @@ export default function ScoreShareCardModal({
           >
             {/* 多層背景グラフィック */}
             <div className="g-art-card__bg" aria-hidden="true">
+              {/* Sランク：各元素グラデーション＋元素マークうっすら透かし */}
+              {activeRankTier === "s" && (
+                <div className="g-rank-s-emblem-layer">
+                  <ElementEmblemSvg
+                    element={character.element}
+                    className="g-rank-s-emblem-svg"
+                  />
+                </div>
+              )}
+
+              {/* SSランク：ビックリマン風 放射線ラメ＋プリズム角タイル敷き詰め */}
+              {activeRankTier === "ss" && (
+                <div className="g-bikkuri-layer">
+                  <div className="g-bikkuri-sunburst" />
+                  <div className="g-bikkuri-tiles" />
+                </div>
+              )}
+
               <div className="g-art-card__slash" />
               <div className="g-art-card__slash-line" />
               <span className="g-art-card__watermark">{elemMeta.en}</span>
@@ -1057,18 +1213,9 @@ export default function ScoreShareCardModal({
               <div className="g-art-card__fade" />
             </div>
 
-            {/* S/SSランク：背景のビビッド幾何学プリズム帯（キャラ・文字の下層でくっきり発色） */}
-            {activeRankTier === "s" && (
-              <div className="g-rank-vivid-bg is-s" aria-hidden="true" />
-            )}
-            {activeRankTier === "ss" && (
-              <div className="g-rank-vivid-bg is-ss" aria-hidden="true" />
-            )}
-
-            {/* ポインター操作時のみ反応するシャープなホログラム反射（普段は霞みゼロでくっきり） */}
+            {/* ホバー・傾き操作時のみ光沢が反応（普段はぼやけゼロ） */}
             {activeRankTier !== "normal" && (
               <div className={`g-foil-layer is-${activeRankTier}`} aria-hidden="true">
-                {activeRankTier === "ss" && <div className="g-foil-rainbow" />}
                 <div className="g-foil-spotlight" />
               </div>
             )}

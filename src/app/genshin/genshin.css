@@ -3961,7 +3961,7 @@ body:has(.g-char-dock) .lab-footer {
 }
 
 /* =========================================================
-   Crisp & Vivid Rank Special Card FX (S / SS 霞みゼロ・高彩度仕様)
+   Rank Special Cards: S (元素グラデ＋元素マーク) / SS (ビックリマン風放射線ラメ＆プリズムタイル)
    ========================================================= */
 
 .g-card-stage--3d {
@@ -3985,32 +3985,62 @@ body:has(.g-char-dock) .lab-footer {
   transition: transform 0.06s linear;
 }
 
-/* Sランク：鮮烈なエレクトリックパープル×マゼンタ×ゴールド */
+/* Sランク：各元素カラー基調のビビッドグラデーション＋元素マークうっすら透かし */
 .g-art-card.is-rank-s {
-  --sc-border: #e879f9;
+  --sc-border: var(--elem-glow);
   padding: 3px;
-  background: linear-gradient(135deg, #c026d3 0%, #7c3aed 48%, #f59e0b 100%);
+  background: linear-gradient(
+    135deg,
+    var(--elem-glow) 0%,
+    #ffffff 48%,
+    var(--elem-secondary) 100%
+  );
   box-shadow:
-    0 20px 48px rgba(124, 58, 237, 0.38),
-    0 0 0 1px rgba(232, 121, 249, 0.55);
+    0 20px 48px color-mix(in srgb, var(--elem-glow) 34%, rgba(15, 23, 42, 0.45));
 }
 
 .g-art-card.is-rank-s > .g-art-card__bg {
   inset: 3px;
   border-radius: 19px;
-  background: linear-gradient(135deg, #12062b 0%, #2d0b5e 52%, #14082e 100%);
-}
-
-.g-art-card.is-rank-s.is-celestia > .g-art-card__bg {
-  background: linear-gradient(135deg, #f3dcff 0%, #ffe6f8 50%, #fff0cc 100%);
+  background: linear-gradient(
+    135deg,
+    var(--elem-s1) 0%,
+    var(--elem-s2) 55%,
+    var(--elem-s3) 100%
+  );
 }
 
 .g-art-card.is-rank-s .g-art-card__frame {
   margin: 9px;
-  border: 1.5px solid rgba(232, 121, 249, 0.72);
+  border: 1.5px solid color-mix(in srgb, var(--elem-glow) 78%, #ffffff);
 }
 
-/* SS / SS+ランク：超ビビッド・プリズムホログラム外枠＆シャープ配色 */
+/* Sランク背景の元素グラデ＆元素マークがくっきり見えるよう、暗幕を軽めに調整 */
+.g-art-card.is-rank-s .g-art-card__fade {
+  background:
+    linear-gradient(90deg, transparent 0%, transparent 28%, rgba(8, 12, 24, 0.42) 56%, rgba(8, 12, 24, 0.56) 100%),
+    linear-gradient(180deg, transparent 58%, rgba(8, 12, 24, 0.72) 100%);
+}
+
+.g-rank-s-emblem-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.g-rank-s-emblem-svg {
+  position: absolute;
+  top: 50%;
+  right: 4%;
+  width: 340px;
+  height: 340px;
+  transform: translateY(-50%) rotate(-10deg);
+  color: rgba(255, 255, 255, 0.14);
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--elem-glow) 45%, transparent));
+}
+
+/* SS / SS+ランク：ビックリマンシール風 放射線状サンバーストラメ＋プリズム角タイル敷き詰め */
 .g-art-card.is-rank-ss {
   --sc-border: #ffd000;
   padding: 4px;
@@ -4019,66 +4049,66 @@ body:has(.g-char-dock) .lab-footer {
     #ffd000 0deg,
     #ff2e93 78deg,
     #00e5ff 165deg,
-    #a855f7 255deg,
+    #34d399 230deg,
+    #a855f7 295deg,
     #ffd000 360deg
   );
   box-shadow:
-    0 24px 56px rgba(15, 23, 42, 0.5),
-    0 0 24px rgba(255, 46, 147, 0.28),
-    0 0 28px rgba(0, 229, 255, 0.22);
+    0 24px 56px rgba(15, 23, 42, 0.52),
+    0 0 24px rgba(255, 208, 0, 0.3);
 }
 
 .g-art-card.is-rank-ss > .g-art-card__bg {
   inset: 4px;
   border-radius: 18px;
-  background: linear-gradient(130deg, #090616 0%, #180a36 38%, #071f36 72%, #1f1205 100%);
-}
-
-.g-art-card.is-rank-ss.is-celestia > .g-art-card__bg {
-  background: linear-gradient(130deg, #fff2c2 0%, #dff4ff 38%, #ffe0f5 72%, #fff0b8 100%);
+  background: #120b24;
 }
 
 .g-art-card.is-rank-ss .g-art-card__frame {
   margin: 8px;
-  border: 1.5px solid rgba(255, 208, 0, 0.85);
+  border: 1.5px solid rgba(255, 208, 0, 0.9);
 }
 
-/* 背景のビビッド幾何学スラッシュ（キャラ・文字の下層なので一切曇らない） */
-.g-rank-vivid-bg {
+/* ビックリマン風プリズムタイルが背景一面にくっきり見えるようフェードを軽く保つ */
+.g-art-card.is-rank-ss .g-art-card__fade {
+  background:
+    linear-gradient(90deg, transparent 0%, transparent 26%, rgba(10, 8, 24, 0.36) 54%, rgba(10, 8, 24, 0.48) 100%),
+    linear-gradient(180deg, transparent 58%, rgba(10, 8, 24, 0.72) 100%);
+}
+
+.g-bikkuri-layer {
   position: absolute;
-  inset: 4px;
-  z-index: 0;
-  border-radius: 18px;
+  inset: 0;
   pointer-events: none;
   overflow: hidden;
 }
 
-.g-rank-vivid-bg.is-s::before {
-  content: "";
+/* 1. 放射線状サンバースト（くっきりビビッドな集中光線） */
+.g-bikkuri-sunburst {
   position: absolute;
-  inset: 0;
-  clip-path: polygon(54% 0, 100% 0, 100% 62%, 40% 34%);
-  background: linear-gradient(135deg, rgba(217, 70, 239, 0.42), rgba(124, 58, 237, 0.16));
+  inset: -45%;
+  background: repeating-conic-gradient(
+    from 0deg at 36% 45%,
+    rgba(255, 215, 0, 0.52) 0deg 4.5deg,
+    rgba(255, 46, 147, 0.36) 4.5deg 9deg,
+    rgba(0, 229, 255, 0.46) 9deg 13.5deg,
+    rgba(52, 211, 153, 0.36) 13.5deg 18deg,
+    rgba(255, 255, 255, 0.34) 18deg 22.5deg
+  );
+  opacity: 0.85;
 }
 
-.g-rank-vivid-bg.is-ss::before {
-  content: "";
+/* 2. ビックリマン特有の角プリズム・モザイクタイル敷き詰め（28pxスクエア＋対角キラ分割） */
+.g-bikkuri-tiles {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(
-      115deg,
-      transparent 38%,
-      rgba(255, 46, 147, 0.42) 38% 43.5%,
-      transparent 43.5% 44.5%,
-      rgba(0, 229, 255, 0.42) 44.5% 49%,
-      transparent 49% 50%,
-      rgba(255, 208, 0, 0.4) 50% 53.5%,
-      transparent 53.5%
-    );
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg stroke='rgba(255,255,255,0.22)' stroke-width='0.7'%3E%3Cpolygon points='0,0 28,0 0,28' fill='rgba(255,215,0,0.42)'/%3E%3Cpolygon points='28,0 28,28 0,28' fill='rgba(0,229,255,0.34)'/%3E%3Cpolygon points='28,0 56,0 28,28' fill='rgba(255,46,147,0.38)'/%3E%3Cpolygon points='56,0 56,28 28,28' fill='rgba(255,255,255,0.34)'/%3E%3Cpolygon points='0,28 28,28 0,56' fill='rgba(168,85,247,0.38)'/%3E%3Cpolygon points='28,28 28,56 0,56' fill='rgba(255,215,0,0.38)'/%3E%3Cpolygon points='28,28 56,28 28,56' fill='rgba(52,211,153,0.36)'/%3E%3Cpolygon points='56,28 56,56 28,56' fill='rgba(0,229,255,0.4)'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 56px 56px;
+  mix-blend-mode: hard-light;
+  opacity: 0.78;
 }
 
-/* ホバー・傾き操作時だけ反応するクリアなホログラム反射（普段は opacity: 0 でぼやけゼロ） */
+/* 傾き操作時だけスポット光沢が反応（普段はぼやけゼロ） */
 .g-foil-layer {
   position: absolute;
   inset: 4px;
@@ -4087,35 +4117,11 @@ body:has(.g-char-dock) .lab-footer {
   overflow: hidden;
   border-radius: 18px;
   opacity: 0;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.22s ease;
 }
 
 .g-art-card.is-tilting .g-foil-layer {
   opacity: 1;
-}
-
-.g-foil-rainbow {
-  position: absolute;
-  inset: -10%;
-  background-image: repeating-linear-gradient(
-    118deg,
-    rgba(255, 46, 147, 0.28) 0%,
-    rgba(255, 208, 0, 0.28) 16%,
-    rgba(0, 229, 255, 0.3) 34%,
-    rgba(168, 85, 247, 0.28) 52%,
-    rgba(255, 46, 147, 0.28) 70%,
-    rgba(255, 208, 0, 0.28) 86%,
-    rgba(0, 229, 255, 0.28) 100%
-  );
-  background-size: 240% 240%;
-  background-position: var(--holo-pos);
-  mix-blend-mode: color-dodge;
-  opacity: 0.48;
-}
-
-.g-art-card.is-celestia .g-foil-rainbow {
-  mix-blend-mode: multiply;
-  opacity: 0.18;
 }
 
 .g-foil-spotlight {
@@ -4123,7 +4129,7 @@ body:has(.g-char-dock) .lab-footer {
   inset: 0;
   background: radial-gradient(
     circle 260px at var(--mx) var(--my),
-    rgba(255, 255, 255, 0.36) 0%,
+    rgba(255, 255, 255, 0.34) 0%,
     rgba(255, 255, 255, 0.08) 32%,
     transparent 65%
   );
