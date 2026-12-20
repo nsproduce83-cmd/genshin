@@ -6,6 +6,7 @@ import {
   SCORE_BASIS_OPTIONS,
   calcArtifactScore,
   calculateGenshinDamage,
+  getElementalResonances,
   getPieceRank,
   getTotalRank,
 } from "@/libs/genshin/calculator";
@@ -16,6 +17,7 @@ import type {
   ScalingStat,
   ScoreBasis,
 } from "@/libs/genshin/types";
+import PartyShareCardModal from "./PartyShareCardModal";
 import ScoreShareCardModal from "./ScoreShareCardModal";
 
 const ELEMENT_COLORS: Record<ElementType, string> = {
@@ -46,9 +48,11 @@ export default function GenshinCalculator() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // 聖遺物スコア設定
+  // 聖遺物スコア設定・シェアモーダル・編成（最大4人）
   const [scoreBasis, setScoreBasis] = useState<ScoreBasis>("atk");
   const [isShareCardOpen, setIsShareCardOpen] = useState(false);
+  const [partyIndices, setPartyIndices] = useState<number[]>([]);
+  const [isPartyCardOpen, setIsPartyCardOpen] = useState(false);
 
   // 簡易ダメージ計算設定
   const [scalingStat, setScalingStat] = useState<ScalingStat>("atk");
@@ -85,6 +89,7 @@ export default function GenshinCalculator() {
       }
       setPlayer(data);
       setSelectedIndex(0);
+      setPartyIndices(data.characters.slice(0, 4).map((_, i) => i));
     } catch {
       setError("通信エラーが発生しました。時間をおいて再度お試しください。");
     } finally {
@@ -96,10 +101,23 @@ export default function GenshinCalculator() {
     setError(null);
     setPlayer(DEMO_PLAYER_DATA);
     setSelectedIndex(0);
+    setPartyIndices(DEMO_PLAYER_DATA.characters.slice(0, 4).map((_, i) => i));
     setScoreBasis("atk");
     setScalingStat("atk");
     setSkillMultiplier(721.4);
     setReaction("none");
+  };
+
+  const handleTogglePartyMember = (index: number) => {
+    setPartyIndices((prev) => {
+      if (prev.includes(index)) {
+        return prev.filter((i) => i !== index);
+      }
+      if (prev.length >= 4) {
+        return prev;
+      }
+      return [...prev, index];
+    });
   };
 
   const handleSelectCharacter = (index: number) => {
@@ -121,6 +139,32 @@ export default function GenshinCalculator() {
   }, [artifactScores]);
 
   const totalRank = getTotalRank(totalScore);
+
+  // 編成メンバー＆元素共鳴・編成スコア
+  const partyMembers = useMemo(() => {
+    if (!player) return [];
+    return partyIndices
+      .map((idx) => player.characters[idx])
+      .filter((c): c is NonNullable<typeof c> => Boolean(c));
+  }, [player, partyIndices]);
+
+  const partyResonances = useMemo(
+    () => getElementalResonances(partyMembers),
+    [partyMembers]
+  );
+
+  const partyTotalScore = useMemo(() => {
+    const sum = partyMembers.reduce(
+      (acc, char) =>
+        acc +
+        char.artifacts.reduce(
+          (aSum, art) => aSum + calcArtifactScore(art, scoreBasis),
+          0
+        ),
+      0
+    );
+    return Math.round(sum * 10) / 10;
+  }, [partyMembers, scoreBasis]);
 
   // ダメージ計算結果
   const damageResult = useMemo(() => {
@@ -208,7 +252,7 @@ export default function GenshinCalculator() {
               className="g-btn g-btn--ghost"
               onClick={handleLoadDemo}
             >
-              サンプルデータで試す（雷電将軍・胡桃）
+              サンプルデータで試す（雷電・胡桃・夜蘭・ベネット）
             </button>
             <span className="g-search-hint">
               ※ゲーム内のプロフィール「キャラクター詳細を公開」が ON のキャラを取得します
@@ -282,6 +326,127 @@ export default function GenshinCalculator() {
                   </button>
                 );
               })}
+            </div>
+          </section>
+
+          {/* 編成ビルダー＆元素共鳴チェック（最大4人） */}
+          <section className="g-panel g-party-builder">
+            <div className="g-party-builder__head">
+              <div>
+                <span className="g-kicker">PARTY BUILDER &amp; RESONANCE</span>
+                <h2 className="g-panel-title">
+                  4人編成＆元素共鳴チェック（{partyMembers.length}/4人選択中）
+                </h2>
+              </div>
+              <div className="g-party-builder__head-actions">
+                <button
+                  type="button"
+                  className="g-btn g-btn--mini"
+                  onClick={() =>
+                    setPartyIndices(
+                      player.characters.slice(0, 4).map((_, i) => i)
+                    )
+                  }
+                >
+                  先頭4人を選択
+                </button>
+                <button
+                  type="button"
+                  className="g-btn g-btn--mini"
+                  onClick={() => setPartyIndices([])}
+                  disabled={partyMembers.length === 0}
+                >
+                  クリア
+                </button>
+                <button
+                  type="button"
+                  className="g-btn g-btn--card-launch"
+                  onClick={() => setIsPartyCardOpen(true)}
+                  disabled={partyMembers.length === 0}
+                >
+                  ✦ 編成カードを見る（{partyMembers.length}人）
+                </button>
+              </div>
+            </div>
+
+            {/* メンバー選択トグル */}
+            <div className="g-party-picker">
+              {player.characters.map((char, idx) => {
+                const slotPos = partyIndices.indexOf(idx);
+                const isSelected = slotPos !== -1;
+                const isFull = partyIndices.length >= 4 && !isSelected;
+                return (
+                  <button
+                    key={`pick-${char.avatarId}-${idx}`}
+                    type="button"
+                    className={`g-party-pick-pill ${
+                      isSelected ? "is-selected" : ""
+                    }`}
+                    style={
+                      isSelected
+                        ? ({
+                            "--pick-color": ELEMENT_COLORS[char.element],
+                          } as React.CSSProperties)
+                        : undefined
+                    }
+                    disabled={isFull}
+                    onClick={() => handleTogglePartyMember(idx)}
+                  >
+                    {isSelected && (
+                      <span className="g-party-pick-pill__num">
+                        {slotPos + 1}
+                      </span>
+                    )}
+                    {char.iconUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={char.iconUrl}
+                        alt=""
+                        className="g-party-pick-pill__img"
+                      />
+                    )}
+                    <span>{char.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* 発動中の元素共鳴＆編成合計スコア */}
+            <div className="g-party-status-row">
+              <div className="g-resonance-box">
+                <span className="g-resonance-box__label">発動中の元素共鳴</span>
+                {partyResonances.length > 0 ? (
+                  <div className="g-resonance-list">
+                    {partyResonances.map((res) => (
+                      <div
+                        key={res.id}
+                        className="g-resonance-badge"
+                        style={
+                          { "--res-color": res.color } as React.CSSProperties
+                        }
+                        title={res.detail}
+                      >
+                        <strong>✦ {res.name}</strong>
+                        <span>{res.shortEffect}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="g-resonance-empty">
+                    同じ元素を2人以上選ぶか、4人全員を異なる元素にすると元素共鳴が発動します。
+                  </p>
+                )}
+              </div>
+
+              {partyMembers.length > 0 && (
+                <div className="g-party-score-summary">
+                  <span>編成合計スコア</span>
+                  <strong>{partyTotalScore.toFixed(1)} pt</strong>
+                  <small>
+                    平均 {(partyTotalScore / partyMembers.length).toFixed(1)} pt
+                  </small>
+                </div>
+              )}
             </div>
           </section>
 
@@ -670,6 +835,16 @@ export default function GenshinCalculator() {
               scoreBasis={scoreBasis}
               totalScore={totalScore}
               artifactScores={artifactScores}
+            />
+          )}
+
+          {partyMembers.length > 0 && (
+            <PartyShareCardModal
+              open={isPartyCardOpen}
+              onClose={() => setIsPartyCardOpen(false)}
+              player={player}
+              members={partyMembers}
+              scoreBasis={scoreBasis}
             />
           )}
         </>

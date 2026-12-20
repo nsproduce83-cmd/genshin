@@ -1,5 +1,7 @@
 import type {
+  ElementType,
   GenshinArtifact,
+  GenshinCharacter,
   GenshinPlayerResponse,
   ReactionType,
   ScalingStat,
@@ -178,6 +180,127 @@ export function calculateGenshinDamage(
     defMultiplier: Math.round(defMultiplier * 1000) / 1000,
     resMultiplier: Math.round(resMultiplier * 1000) / 1000,
   };
+}
+
+export type ElementalResonance = {
+  id: string;
+  name: string;
+  element: ElementType | "All";
+  shortEffect: string;
+  detail: string;
+  color: string;
+};
+
+/** 選択された編成メンバー（最大4人）から発動する元素共鳴を判定 */
+export function getElementalResonances(
+  members: GenshinCharacter[]
+): ElementalResonance[] {
+  if (members.length < 2) return [];
+
+  const counts: Record<ElementType, number> = {
+    Pyro: 0,
+    Hydro: 0,
+    Electro: 0,
+    Cryo: 0,
+    Anemo: 0,
+    Geo: 0,
+    Dendro: 0,
+    Unknown: 0,
+  };
+
+  for (const m of members) {
+    counts[m.element] = (counts[m.element] ?? 0) + 1;
+  }
+
+  const resonances: ElementalResonance[] = [];
+
+  if (counts.Pyro >= 2) {
+    resonances.push({
+      id: "pyro",
+      name: "熱誠の炎",
+      element: "Pyro",
+      shortEffect: "攻撃力 +25%",
+      detail: "氷元素付着の継続時間-40%。チーム全員の攻撃力+25%。",
+      color: "#e05a2b",
+    });
+  }
+  if (counts.Hydro >= 2) {
+    resonances.push({
+      id: "hydro",
+      name: "治療の水",
+      element: "Hydro",
+      shortEffect: "HP上限 +25%",
+      detail: "炎元素付着の継続時間-40%。チーム全員のHP上限+25%。",
+      color: "#1d8fe1",
+    });
+  }
+  if (counts.Electro >= 2) {
+    resonances.push({
+      id: "electro",
+      name: "強権の雷",
+      element: "Electro",
+      shortEffect: "雷粒子生成",
+      detail: "水元素付着の継続時間-40%。雷関連反応時に雷元素粒子を1個生成（CT5秒）。",
+      color: "#8b46d9",
+    });
+  }
+  if (counts.Cryo >= 2) {
+    resonances.push({
+      id: "cryo",
+      name: "粉砕の氷",
+      element: "Cryo",
+      shortEffect: "会心率 +15%",
+      detail: "雷元素付着の継続時間-40%。氷付着・凍結状態の敵への会心率+15%。",
+      color: "#1b9db8",
+    });
+  }
+  if (counts.Anemo >= 2) {
+    resonances.push({
+      id: "anemo",
+      name: "迅速の風",
+      element: "Anemo",
+      shortEffect: "移動速度+10% / CT-5%",
+      detail: "スタミナ消費-15%、移動速度+10%、スキルクールタイム-5%。",
+      color: "#16a085",
+    });
+  }
+  if (counts.Geo >= 2) {
+    resonances.push({
+      id: "geo",
+      name: "不動の岩",
+      element: "Geo",
+      shortEffect: "与ダメ+15% / 岩耐性-20%",
+      detail: "シールド強化+15%。シールド状態時の与ダメージ+15%、敵の岩元素耐性-20%。",
+      color: "#c88a14",
+    });
+  }
+  if (counts.Dendro >= 2) {
+    resonances.push({
+      id: "dendro",
+      name: "蔓生の草",
+      element: "Dendro",
+      shortEffect: "元素熟知 +50〜100",
+      detail: "元素熟知+50。燃焼/原激化/開花で+30、超激化/草激化/超開花/烈開花でさらに+20。",
+      color: "#3a9d3f",
+    });
+  }
+
+  // 4人編成かつ全員が異なる元素の場合「交錯の護り」
+  if (members.length === 4 && resonances.length === 0) {
+    const distinct = new Set(members.map((m) => m.element));
+    if (distinct.size === 4 && !distinct.has("Unknown")) {
+      resonances.push({
+        id: "protective",
+        name: "交錯の護り",
+        element: "All",
+        shortEffect: "全元素・物理耐性 +15%",
+        detail: "チーム全員の全元素耐性+15%、物理耐性+15%。",
+        color: "#c59b48",
+      });
+    }
+  }
+
+  return resonances;
 }
 
 /** UID入力前でも即座に操作感を試せるサンプルデータ */
@@ -428,6 +551,248 @@ export const DEMO_PLAYER_DATA: GenshinPlayerResponse = {
             { propId: "FIGHT_PROP_HP_PERCENT", label: "HP%", value: 11.1, isPercent: true },
             { propId: "FIGHT_PROP_CHARGE_EFFICIENCY", label: "元素チャージ効率", value: 6.5, isPercent: true },
             { propId: "FIGHT_PROP_ATTACK", label: "攻撃力", value: 18, isPercent: false },
+          ],
+        },
+      ],
+    },
+    {
+      avatarId: 10000060,
+      name: "夜蘭",
+      element: "Hydro",
+      level: 90,
+      constellation: 1,
+      friendship: 10,
+      iconUrl: "https://enka.network/ui/UI_AvatarIcon_Yelan.png",
+      talents: [8, 9, 10],
+      stats: {
+        maxHp: 34860,
+        baseHp: 14450,
+        atk: 1120,
+        baseAtk: 786,
+        def: 612,
+        baseDef: 548,
+        em: 58,
+        critRate: 78.5,
+        critDmg: 224.2,
+        er: 178.6,
+        elemDmgBonus: 46.6,
+        elemDmgLabel: "水元素ダメージ",
+      },
+      weapon: {
+        name: "若水",
+        iconUrl: "https://enka.network/ui/UI_EquipIcon_Bow_Kirin.png",
+        level: 90,
+        refinement: 1,
+        rarity: 5,
+        baseAtk: 542,
+        subStat: {
+          propId: "FIGHT_PROP_CRITICAL_HURT",
+          label: "会心ダメージ",
+          value: 88.2,
+          isPercent: true,
+        },
+      },
+      setBonuses: [{ name: "絶縁の旗印", count: 4 }],
+      artifacts: [
+        {
+          slot: "EQUIP_BRACER",
+          slotLabel: "生の花",
+          name: "明威の鍔",
+          setName: "絶縁の旗印",
+          iconUrl: "https://enka.network/ui/UI_RelicIcon_15020_4.png",
+          level: 20,
+          rarity: 5,
+          mainStat: { propId: "FIGHT_PROP_HP", label: "HP", value: 4780, isPercent: false },
+          substats: [
+            { propId: "FIGHT_PROP_CRITICAL", label: "会心率", value: 10.9, isPercent: true },
+            { propId: "FIGHT_PROP_CRITICAL_HURT", label: "会心ダメージ", value: 21.0, isPercent: true },
+            { propId: "FIGHT_PROP_HP_PERCENT", label: "HP%", value: 9.9, isPercent: true },
+            { propId: "FIGHT_PROP_CHARGE_EFFICIENCY", label: "元素チャージ効率", value: 5.8, isPercent: true },
+          ],
+        },
+        {
+          slot: "EQUIP_NECKLACE",
+          slotLabel: "死の羽",
+          name: "切落の羽",
+          setName: "絶縁の旗印",
+          iconUrl: "https://enka.network/ui/UI_RelicIcon_15020_2.png",
+          level: 20,
+          rarity: 5,
+          mainStat: { propId: "FIGHT_PROP_ATTACK", label: "攻撃力", value: 311, isPercent: false },
+          substats: [
+            { propId: "FIGHT_PROP_CRITICAL", label: "会心率", value: 9.3, isPercent: true },
+            { propId: "FIGHT_PROP_CRITICAL_HURT", label: "会心ダメージ", value: 22.5, isPercent: true },
+            { propId: "FIGHT_PROP_HP_PERCENT", label: "HP%", value: 8.7, isPercent: true },
+            { propId: "FIGHT_PROP_CHARGE_EFFICIENCY", label: "元素チャージ効率", value: 6.5, isPercent: true },
+          ],
+        },
+        {
+          slot: "EQUIP_SHOES",
+          slotLabel: "時の砂",
+          name: "雷雲の籠",
+          setName: "絶縁の旗印",
+          iconUrl: "https://enka.network/ui/UI_RelicIcon_15020_5.png",
+          level: 20,
+          rarity: 5,
+          mainStat: { propId: "FIGHT_PROP_HP_PERCENT", label: "HP%", value: 46.6, isPercent: true },
+          substats: [
+            { propId: "FIGHT_PROP_CRITICAL", label: "会心率", value: 7.4, isPercent: true },
+            { propId: "FIGHT_PROP_CRITICAL_HURT", label: "会心ダメージ", value: 21.8, isPercent: true },
+            { propId: "FIGHT_PROP_CHARGE_EFFICIENCY", label: "元素チャージ効率", value: 16.2, isPercent: true },
+            { propId: "FIGHT_PROP_ELEMENT_MASTERY", label: "元素熟知", value: 19, isPercent: false },
+          ],
+        },
+        {
+          slot: "EQUIP_RING",
+          slotLabel: "空の杯",
+          name: "緋花の壺",
+          setName: "絶縁の旗印",
+          iconUrl: "https://enka.network/ui/UI_RelicIcon_15020_1.png",
+          level: 20,
+          rarity: 5,
+          mainStat: { propId: "FIGHT_PROP_WATER_ADD_HURT", label: "水元素ダメージ", value: 46.6, isPercent: true },
+          substats: [
+            { propId: "FIGHT_PROP_CRITICAL", label: "会心率", value: 6.6, isPercent: true },
+            { propId: "FIGHT_PROP_CRITICAL_HURT", label: "会心ダメージ", value: 19.4, isPercent: true },
+            { propId: "FIGHT_PROP_HP_PERCENT", label: "HP%", value: 11.1, isPercent: true },
+            { propId: "FIGHT_PROP_CHARGE_EFFICIENCY", label: "元素チャージ効率", value: 11.7, isPercent: true },
+          ],
+        },
+        {
+          slot: "EQUIP_DRESS",
+          slotLabel: "理の冠",
+          name: "華飾の兜",
+          setName: "絶縁の旗印",
+          iconUrl: "https://enka.network/ui/UI_RelicIcon_15020_3.png",
+          level: 20,
+          rarity: 5,
+          mainStat: { propId: "FIGHT_PROP_CRITICAL", label: "会心率", value: 31.1, isPercent: true },
+          substats: [
+            { propId: "FIGHT_PROP_CRITICAL_HURT", label: "会心ダメージ", value: 21.3, isPercent: true },
+            { propId: "FIGHT_PROP_HP_PERCENT", label: "HP%", value: 10.5, isPercent: true },
+            { propId: "FIGHT_PROP_CHARGE_EFFICIENCY", label: "元素チャージ効率", value: 18.1, isPercent: true },
+            { propId: "FIGHT_PROP_ELEMENT_MASTERY", label: "元素熟知", value: 39, isPercent: false },
+          ],
+        },
+      ],
+    },
+    {
+      avatarId: 10000032,
+      name: "ベネット",
+      element: "Pyro",
+      level: 90,
+      constellation: 5,
+      friendship: 10,
+      iconUrl: "https://enka.network/ui/UI_AvatarIcon_Bennett.png",
+      talents: [6, 9, 13],
+      stats: {
+        maxHp: 26420,
+        baseHp: 12397,
+        atk: 1295,
+        baseAtk: 799,
+        def: 842,
+        baseDef: 771,
+        em: 63,
+        critRate: 54.2,
+        critDmg: 118.4,
+        er: 248.5,
+        elemDmgBonus: 46.6,
+        elemDmgLabel: "炎元素ダメージ",
+      },
+      weapon: {
+        name: "天空の刃",
+        iconUrl: "https://enka.network/ui/UI_EquipIcon_Sword_Dvalin.png",
+        level: 90,
+        refinement: 1,
+        rarity: 5,
+        baseAtk: 608,
+        subStat: {
+          propId: "FIGHT_PROP_CHARGE_EFFICIENCY",
+          label: "元素チャージ効率",
+          value: 55.1,
+          isPercent: true,
+        },
+      },
+      setBonuses: [{ name: "旧貴族のしつけ", count: 4 }],
+      artifacts: [
+        {
+          slot: "EQUIP_BRACER",
+          slotLabel: "生の花",
+          name: "旧貴族の花",
+          setName: "旧貴族のしつけ",
+          iconUrl: "https://enka.network/ui/UI_RelicIcon_15007_4.png",
+          level: 20,
+          rarity: 5,
+          mainStat: { propId: "FIGHT_PROP_HP", label: "HP", value: 4780, isPercent: false },
+          substats: [
+            { propId: "FIGHT_PROP_CRITICAL", label: "会心率", value: 7.4, isPercent: true },
+            { propId: "FIGHT_PROP_CRITICAL_HURT", label: "会心ダメージ", value: 14.0, isPercent: true },
+            { propId: "FIGHT_PROP_CHARGE_EFFICIENCY", label: "元素チャージ効率", value: 16.8, isPercent: true },
+            { propId: "FIGHT_PROP_HP_PERCENT", label: "HP%", value: 9.9, isPercent: true },
+          ],
+        },
+        {
+          slot: "EQUIP_NECKLACE",
+          slotLabel: "死の羽",
+          name: "旧貴族の羽根",
+          setName: "旧貴族のしつけ",
+          iconUrl: "https://enka.network/ui/UI_RelicIcon_15007_2.png",
+          level: 20,
+          rarity: 5,
+          mainStat: { propId: "FIGHT_PROP_ATTACK", label: "攻撃力", value: 311, isPercent: false },
+          substats: [
+            { propId: "FIGHT_PROP_CRITICAL", label: "会心率", value: 6.2, isPercent: true },
+            { propId: "FIGHT_PROP_CRITICAL_HURT", label: "会心ダメージ", value: 19.4, isPercent: true },
+            { propId: "FIGHT_PROP_CHARGE_EFFICIENCY", label: "元素チャージ効率", value: 11.7, isPercent: true },
+            { propId: "FIGHT_PROP_HP_PERCENT", label: "HP%", value: 10.5, isPercent: true },
+          ],
+        },
+        {
+          slot: "EQUIP_SHOES",
+          slotLabel: "時の砂",
+          name: "旧貴族の懐中時計",
+          setName: "旧貴族のしつけ",
+          iconUrl: "https://enka.network/ui/UI_RelicIcon_15007_5.png",
+          level: 20,
+          rarity: 5,
+          mainStat: { propId: "FIGHT_PROP_CHARGE_EFFICIENCY", label: "元素チャージ効率", value: 51.8, isPercent: true },
+          substats: [
+            { propId: "FIGHT_PROP_CRITICAL", label: "会心率", value: 7.0, isPercent: true },
+            { propId: "FIGHT_PROP_CRITICAL_HURT", label: "会心ダメージ", value: 13.2, isPercent: true },
+            { propId: "FIGHT_PROP_HP_PERCENT", label: "HP%", value: 14.6, isPercent: true },
+            { propId: "FIGHT_PROP_ATTACK_PERCENT", label: "攻撃力%", value: 5.3, isPercent: true },
+          ],
+        },
+        {
+          slot: "EQUIP_RING",
+          slotLabel: "空の杯",
+          name: "旧貴族の銀瓶",
+          setName: "旧貴族のしつけ",
+          iconUrl: "https://enka.network/ui/UI_RelicIcon_15007_1.png",
+          level: 20,
+          rarity: 5,
+          mainStat: { propId: "FIGHT_PROP_FIRE_ADD_HURT", label: "炎元素ダメージ", value: 46.6, isPercent: true },
+          substats: [
+            { propId: "FIGHT_PROP_CRITICAL", label: "会心率", value: 6.6, isPercent: true },
+            { propId: "FIGHT_PROP_CRITICAL_HURT", label: "会心ダメージ", value: 14.8, isPercent: true },
+            { propId: "FIGHT_PROP_CHARGE_EFFICIENCY", label: "元素チャージ効率", value: 12.3, isPercent: true },
+            { propId: "FIGHT_PROP_HP_PERCENT", label: "HP%", value: 8.7, isPercent: true },
+          ],
+        },
+        {
+          slot: "EQUIP_DRESS",
+          slotLabel: "理の冠",
+          name: "旧貴族の仮面",
+          setName: "旧貴族のしつけ",
+          iconUrl: "https://enka.network/ui/UI_RelicIcon_15007_3.png",
+          level: 20,
+          rarity: 5,
+          mainStat: { propId: "FIGHT_PROP_CRITICAL", label: "会心率", value: 31.1, isPercent: true },
+          substats: [
+            { propId: "FIGHT_PROP_CRITICAL_HURT", label: "会心ダメージ", value: 15.0, isPercent: true },
+            { propId: "FIGHT_PROP_CHARGE_EFFICIENCY", label: "元素チャージ効率", value: 15.5, isPercent: true },
+            { propId: "FIGHT_PROP_HP_PERCENT", label: "HP%", value: 9.3, isPercent: true },
+            { propId: "FIGHT_PROP_ELEMENT_MASTERY", label: "元素熟知", value: 42, isPercent: false },
           ],
         },
       ],

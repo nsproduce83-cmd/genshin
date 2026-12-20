@@ -1,0 +1,878 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+  SCORE_BASIS_OPTIONS,
+  calcArtifactScore,
+  getElementalResonances,
+  getTotalRank,
+} from "@/libs/genshin/calculator";
+import type {
+  ElementType,
+  GenshinCharacter,
+  GenshinPlayerResponse,
+  ScoreBasis,
+} from "@/libs/genshin/types";
+
+type CardTheme = "splash" | "prism" | "celestia";
+
+type Props = {
+  open: boolean;
+  onClose: () => void;
+  player: GenshinPlayerResponse;
+  members: GenshinCharacter[];
+  scoreBasis: ScoreBasis;
+};
+
+const ELEMENT_META: Record<
+  ElementType,
+  { en: string; jp: string; color: string; glow: string; secondary: string }
+> = {
+  Pyro: { en: "PYRO", jp: "炎", color: "#e05a2b", glow: "#ff5e3a", secondary: "#f59e0b" },
+  Hydro: { en: "HYDRO", jp: "水", color: "#1d8fe1", glow: "#38bdf8", secondary: "#06b6d4" },
+  Electro: { en: "ELECTRO", jp: "雷", color: "#8b46d9", glow: "#a855f7", secondary: "#ec4899" },
+  Cryo: { en: "CRYO", jp: "氷", color: "#1b9db8", glow: "#22d3ee", secondary: "#6366f1" },
+  Anemo: { en: "ANEMO", jp: "風", color: "#16a085", glow: "#14b8a6", secondary: "#34d399" },
+  Geo: { en: "GEO", jp: "岩", color: "#c88a14", glow: "#eab308", secondary: "#f97316" },
+  Dendro: { en: "DENDRO", jp: "草", color: "#3a9d3f", glow: "#22c55e", secondary: "#eab308" },
+  Unknown: { en: "TEYVAT", jp: "旅", color: "#64748b", glow: "#94a3b8", secondary: "#38bdf8" },
+};
+
+function deriveSplashUrl(iconUrl?: string): string {
+  if (!iconUrl) return "";
+  if (iconUrl.includes("UI_AvatarIcon_")) {
+    return iconUrl.replace("UI_AvatarIcon_", "UI_Gacha_AvatarImg_");
+  }
+  return iconUrl;
+}
+
+function loadProxyImage(url?: string): Promise<HTMLImageElement | null> {
+  if (!url) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = `/api/enka/image?url=${encodeURIComponent(url)}`;
+  });
+}
+
+function drawRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawImageCover(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  dx: number,
+  dy: number,
+  dw: number,
+  dh: number,
+  alignX = 0.5,
+  alignY = 0.24
+) {
+  const imgRatio = img.width / img.height;
+  const boxRatio = dw / dh;
+  let sx = 0;
+  let sy = 0;
+  let sw = img.width;
+  let sh = img.height;
+
+  if (imgRatio > boxRatio) {
+    sw = img.height * boxRatio;
+    sx = (img.width - sw) * alignX;
+  } else {
+    sh = img.width / boxRatio;
+    sy = (img.height - sh) * alignY;
+  }
+  ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+}
+
+function truncateText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number
+): string {
+  if (ctx.measureText(text).width <= maxWidth) return text;
+  let result = text;
+  while (result.length > 1 && ctx.measureText(`${result}…`).width > maxWidth) {
+    result = result.slice(0, -1);
+  }
+  return `${result}…`;
+}
+
+export default function PartyShareCardModal({
+  open,
+  onClose,
+  player,
+  members,
+  scoreBasis,
+}: Props) {
+  const [cardTheme, setCardTheme] = useState<CardTheme>("splash");
+  const [showUid, setShowUid] = useState(true);
+  const [partyTitle, setPartyTitle] = useState("MY PARTY BUILD");
+  const [saving, setSaving] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [fallbackIds, setFallbackIds] = useState<Record<number, boolean>>({});
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, onClose]);
+
+  if (!open || members.length === 0) return null;
+
+  const basisLabel =
+    SCORE_BASIS_OPTIONS.find((o) => o.id === scoreBasis)?.label ?? "攻撃力基準";
+  const resonances = getElementalResonances(members);
+
+  const memberSummaries = members.map((char) => {
+    const score =
+      Math.round(
+        char.artifacts.reduce(
+          (sum, art) => sum + calcArtifactScore(art, scoreBasis),
+          0
+        ) * 10
+      ) / 10;
+    const rank = getTotalRank(score);
+    return { char, score, rank, elem: ELEMENT_META[char.element] };
+  });
+
+  const partyTotalScore =
+    Math.round(
+      memberSummaries.reduce((acc, item) => acc + item.score, 0) * 10
+    ) / 10;
+  const partyAvgScore =
+    Math.round((partyTotalScore / memberSummaries.length) * 10) / 10;
+
+  const displayTitle = partyTitle.trim() || "MY PARTY BUILD";
+
+  const shareText = [
+    `✦ 原神パーティー編成カード｜${displayTitle}`,
+    memberSummaries
+      .map((m) => `${m.char.name}(${m.score.toFixed(1)}pt/${m.rank.rank})`)
+      .join(" / "),
+    `合計スコア：${partyTotalScore.toFixed(1)}pt（平均 ${partyAvgScore.toFixed(1)}pt・${basisLabel}）`,
+    resonances.length > 0
+      ? `元素共鳴：${resonances.map((r) => `${r.name}(${r.shortEffect})`).join("・")}`
+      : null,
+    `https://lab.nsproduce.com/genshin #原神 #原神編成カード`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const handleCopyText = async () => {
+    try {
+      await navigator.clipboard.writeText(shareText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  const handleShareX = () => {
+    const intentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
+      shareText
+    )}`;
+    window.open(intentUrl, "_blank", "noopener,noreferrer");
+  };
+
+  const handleDownloadPng = async () => {
+    setSaving(true);
+    try {
+      const W = 1200;
+      const H = 675;
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const isCelestia = cardTheme === "celestia";
+      const isPrism = cardTheme === "prism";
+
+      const loadedAssets = await Promise.all(
+        memberSummaries.map(async ({ char }) => {
+          const [splash, icon, weapon] = await Promise.all([
+            loadProxyImage(deriveSplashUrl(char.iconUrl)),
+            loadProxyImage(char.iconUrl),
+            loadProxyImage(char.weapon?.iconUrl),
+          ]);
+          return { art: splash ?? icon, weapon };
+        })
+      );
+
+      // 背景ベース
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      if (isCelestia) {
+        bgGrad.addColorStop(0, "#e5f2ff");
+        bgGrad.addColorStop(0.5, "#fbf9f2");
+        bgGrad.addColorStop(1, "#e7f6f8");
+      } else if (isPrism) {
+        bgGrad.addColorStop(0, "#140a2c");
+        bgGrad.addColorStop(0.5, "#21114a");
+        bgGrad.addColorStop(1, "#0b1a30");
+      } else {
+        bgGrad.addColorStop(0, "#090e1c");
+        bgGrad.addColorStop(0.5, "#11192e");
+        bgGrad.addColorStop(1, "#0a1120");
+      }
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      const textMain = isCelestia ? "#1c2740" : "#f8fafc";
+      const textMuted = isCelestia ? "#53627d" : "#a8b6cf";
+      const goldText = isPrism
+        ? "#f9a8d4"
+        : isCelestia
+          ? "#a07424"
+          : "#e5c985";
+      const borderMain = isPrism
+        ? "rgba(236, 72, 153, 0.65)"
+        : isCelestia
+          ? "rgba(197, 155, 72, 0.55)"
+          : "rgba(229, 201, 133, 0.45)";
+      const borderSoft = isCelestia
+        ? "rgba(197, 155, 72, 0.25)"
+        : "rgba(255, 255, 255, 0.16)";
+
+      // 外枠
+      drawRoundedRect(ctx, 16, 16, W - 32, H - 32, 22);
+      ctx.strokeStyle = borderMain;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // 四隅の✦
+      ctx.fillStyle = goldText;
+      ctx.font = "15px serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("✦", 34, 34);
+      ctx.fillText("✦", W - 34, 34);
+      ctx.fillText("✦", 34, H - 34);
+      ctx.fillText("✦", W - 34, H - 34);
+
+      // ヘッダー
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = goldText;
+      ctx.font = "800 11px 'Montserrat', sans-serif";
+      ctx.fillText(`✦ GENSHIN PARTY BUILD CARD  •  ${basisLabel}`, 44, 58);
+
+      ctx.fillStyle = textMain;
+      ctx.font = "700 30px 'Shippori Mincho', 'Noto Sans JP', serif";
+      ctx.fillText(truncateText(ctx, displayTitle, 440), 44, 94);
+
+      // 元素共鳴バッジ（ヘッダー中央〜左）
+      let resX = 44;
+      const resY = 108;
+      if (resonances.length > 0) {
+        resonances.forEach((res) => {
+          const label = `✦ ${res.name}：${res.shortEffect}`;
+          ctx.font = "700 11.5px 'Noto Sans JP', sans-serif";
+          const w = ctx.measureText(label).width + 22;
+          drawRoundedRect(ctx, resX, resY, w, 26, 13);
+          ctx.fillStyle = isCelestia
+            ? `${res.color}1e`
+            : `${res.color}36`;
+          ctx.fill();
+          ctx.strokeStyle = `${res.color}99`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.fillStyle = isCelestia ? res.color : "#ffffff";
+          ctx.fillText(label, resX + 11, resY + 17);
+          resX += w + 8;
+        });
+      } else {
+        ctx.fillStyle = textMuted;
+        ctx.font = "600 11.5px 'Noto Sans JP', sans-serif";
+        ctx.fillText("元素共鳴：なし（4人編成または同元素2人で発動）", resX, resY + 17);
+      }
+
+      // ヘッダー右：プレイヤー名＆編成トータルスコア
+      ctx.textAlign = "right";
+      ctx.fillStyle = textMain;
+      ctx.font = "700 18px 'Shippori Mincho', 'Noto Sans JP', serif";
+      ctx.fillText(player.nickname, W - 44, 62);
+
+      ctx.fillStyle = textMuted;
+      ctx.font = "600 12px 'Noto Sans JP', sans-serif";
+      ctx.fillText(
+        showUid
+          ? `UID: ${player.uid}  |  冒険ランク ${player.level}`
+          : `冒険ランク ${player.level}  |  世界ランク ${player.worldLevel}`,
+        W - 44,
+        82
+      );
+
+      ctx.fillStyle = goldText;
+      ctx.font = "800 15px 'Montserrat', 'Noto Sans JP', sans-serif";
+      ctx.fillText(
+        `TOTAL ${partyTotalScore.toFixed(1)} pt  (AVG ${partyAvgScore.toFixed(1)} pt)`,
+        W - 44,
+        124
+      );
+
+      // ===== 4カラム（キャラ立ち絵スラッシュカード）=====
+      const count = memberSummaries.length;
+      const gap = 14;
+      const areaX = 44;
+      const areaY = 148;
+      const areaW = W - 88;
+      const areaH = 472;
+      const cardW = (areaW - gap * (count - 1)) / count;
+
+      memberSummaries.forEach(({ char, score, rank, elem }, idx) => {
+        const x = areaX + idx * (cardW + gap);
+        const y = areaY;
+        const asset = loadedAssets[idx];
+
+        ctx.save();
+        drawRoundedRect(ctx, x, y, cardW, areaH, 16);
+        ctx.clip();
+
+        // パネル背景グラデーション
+        const pGrad = ctx.createLinearGradient(x, y, x + cardW, y + areaH);
+        if (isCelestia) {
+          pGrad.addColorStop(0, `${elem.glow}34`);
+          pGrad.addColorStop(0.55, "#ffffff");
+          pGrad.addColorStop(1, "#f7f3e8");
+        } else if (isPrism) {
+          pGrad.addColorStop(0, `${elem.glow}62`);
+          pGrad.addColorStop(0.5, `${elem.secondary}35`);
+          pGrad.addColorStop(1, "#130b29");
+        } else {
+          pGrad.addColorStop(0, `${elem.glow}45`);
+          pGrad.addColorStop(0.55, "#111a30");
+          pGrad.addColorStop(1, "#090f1e");
+        }
+        ctx.fillStyle = pGrad;
+        ctx.fillRect(x, y, cardW, areaH);
+
+        // 巨大元素英字透かし（縦回転）
+        ctx.save();
+        ctx.translate(x + cardW - 26, y + 115);
+        ctx.rotate(Math.PI / 2);
+        ctx.textAlign = "center";
+        ctx.font = "900 46px 'Montserrat', sans-serif";
+        ctx.fillStyle = isCelestia
+          ? `${elem.color}18`
+          : "rgba(255, 255, 255, 0.09)";
+        ctx.fillText(elem.en, 0, 0);
+        ctx.restore();
+
+        // キャラ立ち絵アート
+        if (asset?.art) {
+          if (isPrism) {
+            ctx.save();
+            ctx.globalAlpha = 0.28;
+            drawImageCover(ctx, asset.art, x + 10, y - 6, cardW, 290, 0.5, 0.18);
+            ctx.restore();
+          }
+          ctx.save();
+          ctx.globalAlpha = isCelestia ? 0.9 : 0.95;
+          drawImageCover(ctx, asset.art, x - 8, y - 10, cardW + 16, 295, 0.5, 0.18);
+          ctx.restore();
+        }
+
+        // 下部グラデーションフェード
+        const fadeGrad = ctx.createLinearGradient(x, y + 140, x, y + areaH);
+        if (isCelestia) {
+          fadeGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
+          fadeGrad.addColorStop(0.45, "rgba(252, 253, 255, 0.92)");
+          fadeGrad.addColorStop(1, "rgba(252, 251, 247, 0.98)");
+        } else if (isPrism) {
+          fadeGrad.addColorStop(0, "rgba(20, 10, 44, 0)");
+          fadeGrad.addColorStop(0.45, "rgba(20, 10, 44, 0.9)");
+          fadeGrad.addColorStop(1, "rgba(16, 9, 36, 0.97)");
+        } else {
+          fadeGrad.addColorStop(0, "rgba(10, 15, 30, 0)");
+          fadeGrad.addColorStop(0.45, "rgba(10, 15, 30, 0.88)");
+          fadeGrad.addColorStop(1, "rgba(9, 14, 28, 0.97)");
+        }
+        ctx.fillStyle = fadeGrad;
+        ctx.fillRect(x, y + 140, cardW, areaH - 140);
+
+        // 左上スロット番号＆元素ピル
+        drawRoundedRect(ctx, x + 12, y + 12, 66, 22, 11);
+        ctx.fillStyle = isCelestia
+          ? "rgba(255, 255, 255, 0.88)"
+          : "rgba(9, 14, 28, 0.78)";
+        ctx.fill();
+        ctx.textAlign = "center";
+        ctx.fillStyle = isCelestia ? elem.color : elem.glow;
+        ctx.font = "800 10.5px 'Montserrat', 'Noto Sans JP', sans-serif";
+        ctx.fillText(`#${idx + 1} ${elem.jp}`, x + 45, y + 27);
+
+        // 右上ランクバッジ
+        drawRoundedRect(ctx, x + cardW - 56, y + 12, 44, 22, 11);
+        ctx.fillStyle =
+          rank.tone === "ss"
+            ? "#ea580c"
+            : rank.tone === "s"
+              ? "#7c3aed"
+              : rank.tone === "a"
+                ? "#2563eb"
+                : "#475569";
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 11px 'Montserrat', sans-serif";
+        ctx.fillText(rank.rank, x + cardW - 34, y + 27);
+
+        // キャラ名＆Lv/凸
+        ctx.textAlign = "left";
+        ctx.fillStyle = textMain;
+        ctx.font = "700 22px 'Shippori Mincho', 'Noto Sans JP', serif";
+        ctx.fillText(truncateText(ctx, char.name, cardW - 28), x + 14, y + 244);
+
+        ctx.fillStyle = textMuted;
+        ctx.font = "600 11.5px 'Noto Sans JP', sans-serif";
+        ctx.fillText(
+          `Lv.${char.level} / ${char.constellation}凸 / 天賦 ${char.talents.join("/")}`,
+          x + 14,
+          y + 264
+        );
+
+        // スコア帯
+        const scoreBoxY = y + 276;
+        drawRoundedRect(ctx, x + 12, scoreBoxY, cardW - 24, 48, 10);
+        ctx.fillStyle = isCelestia
+          ? "rgba(241, 246, 255, 0.92)"
+          : "rgba(255, 255, 255, 0.08)";
+        ctx.fill();
+
+        ctx.fillStyle = textMuted;
+        ctx.font = "700 10px 'Montserrat', sans-serif";
+        ctx.fillText("SCORE", x + 22, scoreBoxY + 19);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = isCelestia ? elem.color : elem.glow;
+        ctx.font = "900 28px 'Montserrat', sans-serif";
+        ctx.fillText(`${score.toFixed(1)}`, x + cardW - 38, scoreBoxY + 35);
+        ctx.fillStyle = textMuted;
+        ctx.font = "700 11px 'Montserrat', sans-serif";
+        ctx.fillText("pt", x + cardW - 20, scoreBoxY + 34);
+
+        // 武器行
+        const wY = y + 334;
+        ctx.textAlign = "left";
+        if (char.weapon) {
+          if (asset?.weapon) {
+            ctx.save();
+            drawRoundedRect(ctx, x + 12, wY, 38, 38, 8);
+            ctx.fillStyle = isCelestia ? "#eef4fc" : "rgba(255,255,255,0.1)";
+            ctx.fill();
+            ctx.clip();
+            ctx.drawImage(asset.weapon, x + 12, wY, 38, 38);
+            ctx.restore();
+          }
+          ctx.fillStyle = textMain;
+          ctx.font = "700 12px 'Noto Sans JP', sans-serif";
+          ctx.fillText(
+            truncateText(ctx, char.weapon.name, cardW - 68),
+            x + 56,
+            wY + 16
+          );
+          ctx.fillStyle = textMuted;
+          ctx.font = "600 10.5px 'Noto Sans JP', sans-serif";
+          ctx.fillText(
+            `Lv.${char.weapon.level} / 精錬${char.weapon.refinement}`,
+            x + 56,
+            wY + 33
+          );
+        }
+
+        // ステータスミニ2x2グリッド
+        const stY = y + 382;
+        const miniStats: [string, string][] = [
+          ["会心率", `${char.stats.critRate.toFixed(1)}%`],
+          ["会心ダメ", `${char.stats.critDmg.toFixed(1)}%`],
+          ["攻撃力", char.stats.atk.toLocaleString()],
+          ["元チャ", `${char.stats.er.toFixed(0)}%`],
+        ];
+        const cellW = (cardW - 30) / 2;
+        miniStats.forEach(([k, v], sIdx) => {
+          const cx = x + 12 + (sIdx % 2) * (cellW + 6);
+          const cy = stY + Math.floor(sIdx / 2) * 32;
+          drawRoundedRect(ctx, cx, cy, cellW, 27, 6);
+          ctx.fillStyle = isCelestia
+            ? "rgba(241, 246, 255, 0.9)"
+            : "rgba(255, 255, 255, 0.07)";
+          ctx.fill();
+
+          ctx.textAlign = "left";
+          ctx.fillStyle = textMuted;
+          ctx.font = "600 9.5px 'Noto Sans JP', sans-serif";
+          ctx.fillText(k, cx + 6, cy + 17);
+
+          ctx.textAlign = "right";
+          ctx.fillStyle = textMain;
+          ctx.font = "700 11px 'Montserrat', sans-serif";
+          ctx.fillText(v, cx + cellW - 6, cy + 17);
+        });
+
+        // セット効果
+        const setStr =
+          char.setBonuses.length > 0
+            ? char.setBonuses.map((s) => `${s.name}(${s.count})`).join("・")
+            : "セット効果なし";
+        ctx.textAlign = "left";
+        ctx.fillStyle = goldText;
+        ctx.font = "600 10px 'Noto Sans JP', sans-serif";
+        ctx.fillText(truncateText(ctx, setStr, cardW - 24), x + 14, y + areaH - 12);
+
+        ctx.restore();
+
+        // パネル枠線
+        drawRoundedRect(ctx, x, y, cardW, areaH, 16);
+        ctx.strokeStyle = isCelestia ? borderSoft : `${elem.glow}66`;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      });
+
+      // フッター
+      ctx.textAlign = "left";
+      ctx.fillStyle = textMuted;
+      ctx.font = "600 11.5px 'Montserrat', sans-serif";
+      ctx.fillText("NSproduce Lab  •  lab.nsproduce.com/genshin", 44, H - 28);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = goldText;
+      ctx.font = "600 11.5px 'Noto Sans JP', sans-serif";
+      ctx.fillText("✦ GENSHIN PARTY BUILD CARD ✦", W - 44, H - 28);
+
+      const dataUrl = canvas.toDataURL("image/png");
+      const link = document.createElement("a");
+      link.href = dataUrl;
+      link.download = `genshin-party-${partyTotalScore.toFixed(1)}.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div
+      className="g-card-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="4人編成ビルドカードプレビュー"
+      onClick={onClose}
+    >
+      <div
+        className="g-card-modal g-card-modal--wide"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="g-card-modal__head">
+          <div>
+            <span className="g-kicker">PARTY BUILD CARD</span>
+            <h2 className="g-card-modal__title">
+              編成ビルドカード＆元素共鳴プレビュー（{members.length}人編成）
+            </h2>
+          </div>
+          <button
+            type="button"
+            className="g-card-modal__close"
+            onClick={onClose}
+            aria-label="閉じる"
+          >
+            ✕
+          </button>
+        </div>
+
+        {/* コントロールバー */}
+        <div className="g-card-controls">
+          <div className="g-card-controls__group">
+            <span className="g-card-controls__label">スタイル</span>
+            <div className="g-card-segmented">
+              <button
+                type="button"
+                className={cardTheme === "splash" ? "is-active" : ""}
+                onClick={() => setCardTheme("splash")}
+              >
+                ✦ 立ち絵インパクト
+              </button>
+              <button
+                type="button"
+                className={cardTheme === "prism" ? "is-active" : ""}
+                onClick={() => setCardTheme("prism")}
+              >
+                ⚡ 奇抜プリズム
+              </button>
+              <button
+                type="button"
+                className={cardTheme === "celestia" ? "is-active" : ""}
+                onClick={() => setCardTheme("celestia")}
+              >
+                ✧ 幻想ライト
+              </button>
+            </div>
+          </div>
+
+          <div className="g-card-controls__group">
+            <label className="g-party-title-input">
+              <span>編成名</span>
+              <input
+                type="text"
+                value={partyTitle}
+                onChange={(e) => setPartyTitle(e.target.value)}
+                maxLength={28}
+                placeholder="例：雷電ナショナル"
+              />
+            </label>
+
+            <label className="g-card-toggle">
+              <input
+                type="checkbox"
+                checked={showUid}
+                onChange={(e) => setShowUid(e.target.checked)}
+              />
+              <span>UID表示</span>
+            </label>
+          </div>
+        </div>
+
+        {/* 4人編成ビルドカード本体 */}
+        <div className="g-card-stage">
+          <article className={`g-party-card is-${cardTheme}`}>
+            <div className="g-party-card__frame">
+              <span className="g-share-card__corner is-tl" aria-hidden="true">✦</span>
+              <span className="g-share-card__corner is-tr" aria-hidden="true">✦</span>
+              <span className="g-share-card__corner is-bl" aria-hidden="true">✦</span>
+              <span className="g-share-card__corner is-br" aria-hidden="true">✦</span>
+
+              <header className="g-party-card__header">
+                <div>
+                  <span className="g-share-card__mini-kicker">
+                    ✦ GENSHIN PARTY BUILD CARD • {basisLabel}
+                  </span>
+                  <h3 className="g-party-card__title">{displayTitle}</h3>
+                  <div className="g-party-card__resonances">
+                    {resonances.length > 0 ? (
+                      resonances.map((r) => (
+                        <span
+                          key={r.id}
+                          className="g-party-card__res-pill"
+                          style={{ "--res-color": r.color } as React.CSSProperties}
+                        >
+                          ✦ {r.name}：{r.shortEffect}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="g-party-card__res-empty">
+                        元素共鳴なし（同元素2人 または 4人異元素で発動）
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="g-party-card__meta-right">
+                  <strong>{player.nickname}</strong>
+                  <span>
+                    {showUid
+                      ? `UID: ${player.uid} ｜ 冒険ランク ${player.level}`
+                      : `冒険ランク ${player.level} ｜ 世界ランク ${player.worldLevel}`}
+                  </span>
+                  <div className="g-party-card__totals">
+                    TOTAL <strong>{partyTotalScore.toFixed(1)}</strong> pt ／ AVG{" "}
+                    <strong>{partyAvgScore.toFixed(1)}</strong> pt
+                  </div>
+                </div>
+              </header>
+
+              {/* メンバー4分割立ち絵パネル */}
+              <div
+                className="g-party-card__grid"
+                style={
+                  {
+                    "--party-cols": Math.min(4, memberSummaries.length),
+                  } as React.CSSProperties
+                }
+              >
+                {memberSummaries.map(({ char, score, rank, elem }, idx) => {
+                  const artUrl = fallbackIds[char.avatarId]
+                    ? char.iconUrl
+                    : deriveSplashUrl(char.iconUrl);
+
+                  return (
+                    <div
+                      key={`${char.avatarId}-${idx}`}
+                      className="g-party-slot-card"
+                      style={
+                        {
+                          "--slot-color": elem.color,
+                          "--slot-glow": elem.glow,
+                          "--slot-secondary": elem.secondary,
+                        } as React.CSSProperties
+                      }
+                    >
+                      <div className="g-party-slot-card__bg" aria-hidden="true">
+                        <span className="g-party-slot-card__wm">{elem.en}</span>
+                        {artUrl && (
+                          <>
+                            {cardTheme === "prism" && (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={artUrl}
+                                alt=""
+                                className="g-party-slot-card__art is-echo"
+                                onError={() =>
+                                  setFallbackIds((prev) => ({
+                                    ...prev,
+                                    [char.avatarId]: true,
+                                  }))
+                                }
+                              />
+                            )}
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={artUrl}
+                              alt=""
+                              className="g-party-slot-card__art"
+                              onError={() =>
+                                setFallbackIds((prev) => ({
+                                  ...prev,
+                                  [char.avatarId]: true,
+                                }))
+                              }
+                            />
+                          </>
+                        )}
+                        <div className="g-party-slot-card__fade" />
+                      </div>
+
+                      <div className="g-party-slot-card__content">
+                        <div className="g-party-slot-card__top">
+                          <span className="g-party-slot-card__idx">
+                            #{idx + 1} {elem.jp}
+                          </span>
+                          <span className={`g-rank-badge is-sm is-${rank.tone}`}>
+                            {rank.rank}
+                          </span>
+                        </div>
+
+                        <div className="g-party-slot-card__bottom">
+                          <h4 className="g-party-slot-card__name">{char.name}</h4>
+                          <p className="g-party-slot-card__sub">
+                            Lv.{char.level} / {char.constellation}凸 / 天賦{" "}
+                            {char.talents.join("/")}
+                          </p>
+
+                          <div className="g-party-slot-card__score-row">
+                            <span>SCORE</span>
+                            <strong>
+                              {score.toFixed(1)}
+                              <small>pt</small>
+                            </strong>
+                          </div>
+
+                          {char.weapon && (
+                            <div className="g-party-slot-card__weapon">
+                              {char.weapon.iconUrl && (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={char.weapon.iconUrl}
+                                  alt={char.weapon.name}
+                                />
+                              )}
+                              <div>
+                                <strong>{char.weapon.name}</strong>
+                                <span>
+                                  Lv.{char.weapon.level} / 精錬
+                                  {char.weapon.refinement}
+                                </span>
+                              </div>
+                            </div>
+                          )}
+
+                          <dl className="g-party-slot-card__stats">
+                            <div>
+                              <dt>会心率</dt>
+                              <dd>{char.stats.critRate.toFixed(1)}%</dd>
+                            </div>
+                            <div>
+                              <dt>会心ダメ</dt>
+                              <dd>{char.stats.critDmg.toFixed(1)}%</dd>
+                            </div>
+                            <div>
+                              <dt>攻撃力</dt>
+                              <dd>{char.stats.atk.toLocaleString()}</dd>
+                            </div>
+                            <div>
+                              <dt>元チャ</dt>
+                              <dd>{char.stats.er.toFixed(0)}%</dd>
+                            </div>
+                          </dl>
+
+                          <p className="g-party-slot-card__sets">
+                            {char.setBonuses.length > 0
+                              ? char.setBonuses
+                                  .map((s) => `${s.name}(${s.count})`)
+                                  .join("・")
+                              : "セット効果なし"}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <footer className="g-share-card__footer">
+                <span>NSproduce Lab • lab.nsproduce.com/genshin</span>
+                <span>✦ GENSHIN PARTY BUILD CARD ✦</span>
+              </footer>
+            </div>
+          </article>
+        </div>
+
+        {/* アクション */}
+        <div className="g-card-modal__actions">
+          <button
+            type="button"
+            className="g-btn g-btn--primary"
+            onClick={handleDownloadPng}
+            disabled={saving}
+          >
+            {saving ? "編成画像を生成中..." : "編成PNG画像を保存（1200×675）"}
+          </button>
+          <button
+            type="button"
+            className="g-btn g-btn--ghost"
+            onClick={handleCopyText}
+          >
+            {copied ? "編成テキストをコピーしました ✓" : "編成テキストをコピー"}
+          </button>
+          <button
+            type="button"
+            className="g-btn g-btn--ghost"
+            onClick={handleShareX}
+          >
+            X でシェア ↗
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
