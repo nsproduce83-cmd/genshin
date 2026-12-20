@@ -3961,7 +3961,7 @@ body:has(.g-char-dock) .lab-footer {
 }
 
 /* =========================================================
-   Authentic TCG / Pokemon-Card Foil Hologram & Glint FX
+   Crisp & Vivid Rank Special Card FX (S / SS 霞みゼロ・高彩度仕様)
    ========================================================= */
 
 .g-card-stage--3d {
@@ -3977,7 +3977,7 @@ body:has(.g-char-dock) .lab-footer {
   --holo-pos: 50% 50%;
   transform-style: preserve-3d;
   transform: rotateX(var(--rx)) rotateY(var(--ry));
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
   will-change: transform;
 }
 
@@ -3985,284 +3985,147 @@ body:has(.g-char-dock) .lab-footer {
   transition: transform 0.06s linear;
 }
 
-/* Sランク（SR仕様）：重厚なロイヤルメタリック背景＋シルバー＆ゴールド箔 */
+/* Sランク：鮮烈なエレクトリックパープル×マゼンタ×ゴールド */
 .g-art-card.is-rank-s {
-  --sc-border: rgba(216, 180, 254, 0.85);
+  --sc-border: #e879f9;
+  padding: 3px;
+  background: linear-gradient(135deg, #c026d3 0%, #7c3aed 48%, #f59e0b 100%);
   box-shadow:
-    0 24px 56px rgba(59, 7, 100, 0.42),
-    0 0 0 1.5px rgba(216, 180, 254, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    0 20px 48px rgba(124, 58, 237, 0.38),
+    0 0 0 1px rgba(232, 121, 249, 0.55);
 }
 
-.g-art-card.is-rank-s.is-splash,
-.g-art-card.is-rank-s.is-prism {
-  background:
-    radial-gradient(circle at 80% 18%, rgba(168, 85, 247, 0.34), transparent 46%),
-    radial-gradient(circle at 18% 85%, rgba(234, 179, 8, 0.2), transparent 44%),
-    linear-gradient(135deg, #130b29 0%, #24134a 46%, #181030 100%);
+.g-art-card.is-rank-s > .g-art-card__bg {
+  inset: 3px;
+  border-radius: 19px;
+  background: linear-gradient(135deg, #12062b 0%, #2d0b5e 52%, #14082e 100%);
 }
 
-.g-art-card.is-rank-s.is-celestia {
-  background:
-    radial-gradient(circle at 80% 18%, rgba(192, 132, 252, 0.3), transparent 46%),
-    linear-gradient(135deg, #efe4ff 0%, #fbf7ff 50%, #fff4db 100%);
+.g-art-card.is-rank-s.is-celestia > .g-art-card__bg {
+  background: linear-gradient(135deg, #f3dcff 0%, #ffe6f8 50%, #fff0cc 100%);
 }
 
-/* SS / SS+ランク（ポケカ SAR / UR 仕様）：虹彩回折ホログラム＋ゴールド箔ベベル */
+.g-art-card.is-rank-s .g-art-card__frame {
+  margin: 9px;
+  border: 1.5px solid rgba(232, 121, 249, 0.72);
+}
+
+/* SS / SS+ランク：超ビビッド・プリズムホログラム外枠＆シャープ配色 */
 .g-art-card.is-rank-ss {
-  --sc-border: rgba(253, 224, 71, 0.92);
+  --sc-border: #ffd000;
+  padding: 4px;
+  background: conic-gradient(
+    from 135deg,
+    #ffd000 0deg,
+    #ff2e93 78deg,
+    #00e5ff 165deg,
+    #a855f7 255deg,
+    #ffd000 360deg
+  );
   box-shadow:
-    0 26px 64px rgba(15, 23, 42, 0.48),
-    0 0 0 2px rgba(253, 224, 71, 0.85),
-    0 0 26px rgba(250, 204, 21, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    0 24px 56px rgba(15, 23, 42, 0.5),
+    0 0 24px rgba(255, 46, 147, 0.28),
+    0 0 28px rgba(0, 229, 255, 0.22);
 }
 
-.g-art-card.is-rank-ss.is-splash,
-.g-art-card.is-rank-ss.is-prism {
-  background:
-    radial-gradient(circle at 75% 20%, rgba(250, 204, 21, 0.24), transparent 44%),
-    radial-gradient(circle at 20% 80%, rgba(56, 189, 248, 0.24), transparent 46%),
-    linear-gradient(130deg, #110d24 0%, #1e143b 38%, #10203b 72%, #241910 100%);
+.g-art-card.is-rank-ss > .g-art-card__bg {
+  inset: 4px;
+  border-radius: 18px;
+  background: linear-gradient(130deg, #090616 0%, #180a36 38%, #071f36 72%, #1f1205 100%);
 }
 
-.g-art-card.is-rank-ss.is-celestia {
-  background: linear-gradient(130deg, #fff5d6 0%, #ecf6ff 40%, #fce8f7 72%, #fff2c6 100%);
+.g-art-card.is-rank-ss.is-celestia > .g-art-card__bg {
+  background: linear-gradient(130deg, #fff2c2 0%, #dff4ff 38%, #ffe0f5 72%, #fff0b8 100%);
 }
 
 .g-art-card.is-rank-ss .g-art-card__frame {
-  border: 2px solid rgba(253, 224, 71, 0.85);
-  box-shadow:
-    inset 0 0 18px rgba(253, 224, 71, 0.16),
-    0 0 14px rgba(253, 224, 71, 0.22);
+  margin: 8px;
+  border: 1.5px solid rgba(255, 208, 0, 0.85);
 }
 
-/* フォイル＆ホログラム多層レイヤー */
-.g-foil-layer {
+/* 背景のビビッド幾何学スラッシュ（キャラ・文字の下層なので一切曇らない） */
+.g-rank-vivid-bg {
+  position: absolute;
+  inset: 4px;
+  z-index: 0;
+  border-radius: 18px;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.g-rank-vivid-bg.is-s::before {
+  content: "";
   position: absolute;
   inset: 0;
+  clip-path: polygon(54% 0, 100% 0, 100% 62%, 40% 34%);
+  background: linear-gradient(135deg, rgba(217, 70, 239, 0.42), rgba(124, 58, 237, 0.16));
+}
+
+.g-rank-vivid-bg.is-ss::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      115deg,
+      transparent 38%,
+      rgba(255, 46, 147, 0.42) 38% 43.5%,
+      transparent 43.5% 44.5%,
+      rgba(0, 229, 255, 0.42) 44.5% 49%,
+      transparent 49% 50%,
+      rgba(255, 208, 0, 0.4) 50% 53.5%,
+      transparent 53.5%
+    );
+}
+
+/* ホバー・傾き操作時だけ反応するクリアなホログラム反射（普段は opacity: 0 でぼやけゼロ） */
+.g-foil-layer {
+  position: absolute;
+  inset: 4px;
   z-index: 4;
   pointer-events: none;
   overflow: hidden;
-  border-radius: inherit;
+  border-radius: 18px;
+  opacity: 0;
+  transition: opacity 0.25s ease;
 }
 
-/* 1. 超微細な金属レリーフ・エッチング溝（ポケカSR/SAR特有の質感） */
-.g-foil-etching {
-  position: absolute;
-  inset: 0;
-  background-image:
-    repeating-linear-gradient(
-      -45deg,
-      rgba(255, 255, 255, 0.06) 0px,
-      rgba(255, 255, 255, 0.06) 1px,
-      transparent 1px,
-      transparent 4px
-    ),
-    repeating-linear-gradient(
-      45deg,
-      rgba(255, 255, 255, 0.035) 0px,
-      rgba(255, 255, 255, 0.035) 1px,
-      transparent 1px,
-      transparent 6px
-    );
-  mix-blend-mode: overlay;
-  opacity: 0.85;
+.g-art-card.is-tilting .g-foil-layer {
+  opacity: 1;
 }
 
-/* 2. 本物の虹彩回折ホログラム（SS専用：角度・ポインターで色が金属的に変化） */
 .g-foil-rainbow {
   position: absolute;
-  inset: -15%;
-  background-image:
-    repeating-linear-gradient(
-      118deg,
-      rgba(255, 70, 140, 0.34) 0%,
-      rgba(255, 210, 60, 0.34) 11%,
-      rgba(70, 245, 165, 0.34) 22%,
-      rgba(50, 215, 255, 0.38) 33%,
-      rgba(130, 110, 255, 0.36) 44%,
-      rgba(255, 90, 210, 0.34) 55%,
-      rgba(255, 225, 90, 0.34) 66%,
-      rgba(70, 245, 165, 0.32) 77%,
-      rgba(50, 215, 255, 0.36) 88%,
-      rgba(255, 70, 140, 0.34) 100%
-    );
-  background-size: 260% 260%;
+  inset: -10%;
+  background-image: repeating-linear-gradient(
+    118deg,
+    rgba(255, 46, 147, 0.28) 0%,
+    rgba(255, 208, 0, 0.28) 16%,
+    rgba(0, 229, 255, 0.3) 34%,
+    rgba(168, 85, 247, 0.28) 52%,
+    rgba(255, 46, 147, 0.28) 70%,
+    rgba(255, 208, 0, 0.28) 86%,
+    rgba(0, 229, 255, 0.28) 100%
+  );
+  background-size: 240% 240%;
   background-position: var(--holo-pos);
   mix-blend-mode: color-dodge;
-  filter: brightness(0.92) contrast(1.45) saturate(1.45);
-  opacity: 0.42;
-  animation: g-foil-drift 8s ease-in-out infinite alternate;
-}
-
-.g-art-card.is-tilting .g-foil-rainbow {
-  animation: none;
-  opacity: 0.62;
+  opacity: 0.48;
 }
 
 .g-art-card.is-celestia .g-foil-rainbow {
   mix-blend-mode: multiply;
-  opacity: 0.24;
-  filter: saturate(1.5) contrast(1.25);
+  opacity: 0.18;
 }
 
-/* 3. ポインター追従・金属スポットライト反射 */
 .g-foil-spotlight {
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    circle 340px at var(--mx) var(--my),
-    rgba(255, 255, 255, 0.44) 0%,
-    rgba(253, 224, 71, 0.16) 24%,
-    rgba(56, 189, 248, 0.08) 44%,
-    transparent 68%
-  );
-  mix-blend-mode: overlay;
-  opacity: 0.7;
-}
-
-.g-foil-layer.is-s .g-foil-spotlight {
-  background: radial-gradient(
-    circle 320px at var(--mx) var(--my),
+    circle 260px at var(--mx) var(--my),
     rgba(255, 255, 255, 0.36) 0%,
-    rgba(216, 180, 254, 0.16) 28%,
-    transparent 64%
-  );
-}
-
-/* 4. ポケカ風「キランッ！！」鋭い斜め鏡面フラッシュ一閃 */
-.g-foil-glint {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-
-.g-foil-glint::before {
-  content: "";
-  position: absolute;
-  top: -35%;
-  left: -45%;
-  width: 34%;
-  height: 170%;
-  transform: translateX(-140%) skewX(-28deg);
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.08) 28%,
-    rgba(255, 255, 255, 0.68) 48%,
-    rgba(255, 255, 255, 0.96) 50%,
-    rgba(255, 255, 255, 0.6) 52%,
-    rgba(56, 215, 255, 0.26) 62%,
-    rgba(244, 114, 182, 0.2) 72%,
-    rgba(255, 255, 255, 0) 100%
+    rgba(255, 255, 255, 0.08) 32%,
+    transparent 65%
   );
   mix-blend-mode: overlay;
-  animation: g-kiran-sweep 4.4s cubic-bezier(0.2, 0.85, 0.25, 1) infinite;
-}
-
-.g-foil-layer.is-s .g-foil-glint::before {
-  width: 24%;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(233, 213, 255, 0.2) 38%,
-    rgba(255, 255, 255, 0.72) 50%,
-    rgba(253, 230, 138, 0.2) 62%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  animation-duration: 5.6s;
-}
-
-/* 5. 要所で一瞬だけキュピーンと鋭く光る4芒星クロスフレア（SS専用） */
-.g-foil-star {
-  position: absolute;
-  width: 34px;
-  height: 34px;
-  background: radial-gradient(circle, #ffffff 0%, #fef08a 38%, transparent 72%);
-  clip-path: polygon(
-    50% 0%,
-    56% 44%,
-    100% 50%,
-    56% 56%,
-    50% 100%,
-    44% 56%,
-    0% 50%,
-    44% 44%
-  );
-  opacity: 0;
-  transform: scale(0) rotate(0deg);
-  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.95));
-  animation: g-star-flash 4.4s ease-out infinite;
-}
-
-.g-foil-star.is-1 {
-  top: 12%;
-  left: 26%;
-  animation-delay: 0.42s;
-}
-
-.g-foil-star.is-2 {
-  top: 17%;
-  right: 11%;
-  width: 38px;
-  height: 38px;
-  animation-delay: 0.82s;
-}
-
-.g-foil-star.is-3 {
-  bottom: 18%;
-  left: 38%;
-  width: 26px;
-  height: 26px;
-  animation-delay: 0.62s;
-}
-
-@keyframes g-foil-drift {
-  0% {
-    background-position: 15% 20%;
-  }
-  50% {
-    background-position: 85% 55%;
-  }
-  100% {
-    background-position: 35% 85%;
-  }
-}
-
-@keyframes g-kiran-sweep {
-  0%,
-  10% {
-    transform: translateX(-140%) skewX(-28deg);
-    opacity: 0;
-  }
-  14% {
-    opacity: 1;
-  }
-  30% {
-    transform: translateX(480%) skewX(-28deg);
-    opacity: 1;
-  }
-  34%,
-  100% {
-    transform: translateX(480%) skewX(-28deg);
-    opacity: 0;
-  }
-}
-
-@keyframes g-star-flash {
-  0%,
-  16% {
-    opacity: 0;
-    transform: scale(0) rotate(0deg);
-  }
-  23% {
-    opacity: 1;
-    transform: scale(1.2) rotate(35deg);
-  }
-  32%,
-  100% {
-    opacity: 0;
-    transform: scale(0) rotate(80deg);
-  }
 }

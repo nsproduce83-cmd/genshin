@@ -335,19 +335,19 @@ export default function ScoreShareCardModal({
         ]);
       const bgArtImg = rawSplashImg ?? charImg;
 
-      // ===== 1. ベース背景グラデーション（S/SSランク特別背景対応）=====
+      // ===== 1. ベース背景グラデーション（S/SSランク高彩度ビビッド背景）=====
       const bgGrad = ctx.createLinearGradient(0, 0, W, H);
       if (activeRankTier === "ss") {
-        // SSランク：プレミアム・ゴールド×ロイヤルプリズム背景
-        bgGrad.addColorStop(0, isCelestia ? "#fff5d6" : "#1a1130");
-        bgGrad.addColorStop(0.32, isCelestia ? "#eef7ff" : "#241748");
-        bgGrad.addColorStop(0.66, isCelestia ? "#fde8f8" : "#152544");
-        bgGrad.addColorStop(1, isCelestia ? "#fff1cc" : "#261b12");
+        // SSランク：漆黒ベースに高彩度マゼンタ・シアン・ゴールドが映える超ビビッド背景
+        bgGrad.addColorStop(0, isCelestia ? "#fff2c2" : "#090616");
+        bgGrad.addColorStop(0.35, isCelestia ? "#dff4ff" : "#180a36");
+        bgGrad.addColorStop(0.7, isCelestia ? "#ffe0f5" : "#071f36");
+        bgGrad.addColorStop(1, isCelestia ? "#fff0b8" : "#1f1205");
       } else if (activeRankTier === "s") {
-        // Sランク：特別なロイヤルバイオレット×シャンパンゴールド背景
-        bgGrad.addColorStop(0, isCelestia ? "#f3ebff" : "#1b1236");
-        bgGrad.addColorStop(0.5, isCelestia ? "#fbf5ff" : "#25184d");
-        bgGrad.addColorStop(1, isCelestia ? "#fff6e5" : "#1c1535");
+        // Sランク：鮮烈なエレクトリックパープル×マゼンタのビビッド背景
+        bgGrad.addColorStop(0, isCelestia ? "#f0d9ff" : "#12062b");
+        bgGrad.addColorStop(0.5, isCelestia ? "#ffe6f7" : "#2d0b5e");
+        bgGrad.addColorStop(1, isCelestia ? "#fff0d1" : "#14082e");
       } else if (isCelestia) {
         bgGrad.addColorStop(0, "#e5f2ff");
         bgGrad.addColorStop(0.5, "#fbf9f2");
@@ -364,23 +364,40 @@ export default function ScoreShareCardModal({
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
-      // Sランク特別オーラ / SSランク虹彩オーラ
+      // S/SSランク専用の鮮烈なシャープ幾何学プリズム帯（背景レイヤーに配置し文字を曇らせない）
       if (activeRankTier === "s") {
-        const sOrb = ctx.createRadialGradient(W * 0.72, H * 0.28, 20, W * 0.72, H * 0.28, 420);
-        sOrb.addColorStop(0, "rgba(168, 85, 247, 0.32)");
-        sOrb.addColorStop(0.55, "rgba(234, 179, 8, 0.14)");
-        sOrb.addColorStop(1, "rgba(168, 85, 247, 0)");
-        ctx.fillStyle = sOrb;
-        ctx.fillRect(0, 0, W, H);
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(W * 0.56, 0);
+        ctx.lineTo(W, 0);
+        ctx.lineTo(W, H * 0.62);
+        ctx.lineTo(W * 0.44, H * 0.32);
+        ctx.closePath();
+        const sBand = ctx.createLinearGradient(W * 0.45, 0, W, H * 0.6);
+        sBand.addColorStop(0, "rgba(192, 38, 211, 0.36)");
+        sBand.addColorStop(1, "rgba(124, 58, 237, 0.14)");
+        ctx.fillStyle = sBand;
+        ctx.fill();
+        ctx.restore();
       } else if (activeRankTier === "ss") {
-        const holoGrad = ctx.createLinearGradient(0, 0, W, H);
-        holoGrad.addColorStop(0, "rgba(251, 191, 36, 0.28)");
-        holoGrad.addColorStop(0.25, "rgba(236, 72, 153, 0.24)");
-        holoGrad.addColorStop(0.5, "rgba(56, 189, 248, 0.28)");
-        holoGrad.addColorStop(0.75, "rgba(168, 85, 247, 0.24)");
-        holoGrad.addColorStop(1, "rgba(250, 204, 21, 0.3)");
-        ctx.fillStyle = holoGrad;
-        ctx.fillRect(0, 0, W, H);
+        ctx.save();
+        // シャープな3色プリズムスラッシュ（マゼンタ・シアン・ゴールド）
+        const bands: [number, number, string][] = [
+          [500, 72, "rgba(255, 46, 147, 0.34)"],
+          [588, 56, "rgba(0, 229, 255, 0.34)"],
+          [660, 44, "rgba(255, 208, 0, 0.32)"],
+        ];
+        bands.forEach(([startX, width, col]) => {
+          ctx.beginPath();
+          ctx.moveTo(startX, 0);
+          ctx.lineTo(startX + width, 0);
+          ctx.lineTo(startX + width - 220, H);
+          ctx.lineTo(startX - 220, H);
+          ctx.closePath();
+          ctx.fillStyle = col;
+          ctx.fill();
+        });
+        ctx.restore();
       }
 
       // ===== 2. 斜めスラッシュ帯＆奇抜グラフィックレイヤー =====
@@ -545,23 +562,24 @@ export default function ScoreShareCardModal({
           : "#e5c985";
       const highlightColor = isCelestia ? accentColor : elemMeta.glow;
 
-      // 外枠フレーム＆四隅装飾（S/SSランク特別ボーダー発光）
+      // 外枠フレーム＆四隅装飾（S/SSランクはパキッと鮮烈なプリズム＆ゴールド枠）
       drawRoundedRect(ctx, 18, 18, W - 36, H - 36, 22);
       if (activeRankTier === "ss") {
         const ssFrameGrad = ctx.createLinearGradient(0, 0, W, H);
-        ssFrameGrad.addColorStop(0, "#fde047");
-        ssFrameGrad.addColorStop(0.35, "#f472b6");
-        ssFrameGrad.addColorStop(0.68, "#38bdf8");
-        ssFrameGrad.addColorStop(1, "#fbbf24");
+        ssFrameGrad.addColorStop(0, "#ffd000");
+        ssFrameGrad.addColorStop(0.28, "#ff2e93");
+        ssFrameGrad.addColorStop(0.58, "#00e5ff");
+        ssFrameGrad.addColorStop(0.84, "#a855f7");
+        ssFrameGrad.addColorStop(1, "#ffd000");
         ctx.strokeStyle = ssFrameGrad;
-        ctx.lineWidth = 3.5;
+        ctx.lineWidth = 4;
       } else if (activeRankTier === "s") {
         const sFrameGrad = ctx.createLinearGradient(0, 0, W, H);
-        sFrameGrad.addColorStop(0, "#c084fc");
-        sFrameGrad.addColorStop(0.5, "#f5d0fe");
-        sFrameGrad.addColorStop(1, "#fbbf24");
+        sFrameGrad.addColorStop(0, "#c026d3");
+        sFrameGrad.addColorStop(0.5, "#a855f7");
+        sFrameGrad.addColorStop(1, "#f59e0b");
         ctx.strokeStyle = sFrameGrad;
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 3.5;
       } else {
         ctx.strokeStyle = borderMain;
         ctx.lineWidth = 2.2;
@@ -867,85 +885,17 @@ export default function ScoreShareCardModal({
       ctx.font = "600 11.5px 'Noto Sans JP', sans-serif";
       ctx.fillText("✦ GENSHIN IMPACT FAN-MADE BUILD CARD ✦", W - 44, H - 30);
 
-      // S/SSランク最前面：ポケカ風フォイル斜めエッチング縞＋鋭い「キランッ」鏡面フラッシュ
+      // SSランク：文字を曇らせず外周エッジにだけシャープな4芒星ハイライトを配置
       if (activeRankTier === "ss") {
-        // 1. 微細な斜めホログラム回折縞（フォイルテクスチャ）
-        ctx.save();
-        ctx.globalCompositeOperation = "screen";
-        ctx.lineWidth = 1;
-        for (let i = -H; i < W + H; i += 14) {
-          ctx.strokeStyle =
-            i % 28 === 0
-              ? "rgba(255, 255, 255, 0.055)"
-              : "rgba(56, 189, 248, 0.045)";
-          ctx.beginPath();
-          ctx.moveTo(i, 0);
-          ctx.lineTo(i - H * 0.7, H);
-          ctx.stroke();
-        }
-
-        // 2. 虹彩プリズムフォイル（斜めに交差する金属光沢）
-        const foil = ctx.createLinearGradient(0, 0, W, H);
-        foil.addColorStop(0.0, "rgba(255, 255, 255, 0)");
-        foil.addColorStop(0.18, "rgba(255, 110, 199, 0.16)");
-        foil.addColorStop(0.32, "rgba(56, 232, 255, 0.18)");
-        foil.addColorStop(0.46, "rgba(253, 224, 71, 0.2)");
-        foil.addColorStop(0.6, "rgba(168, 85, 247, 0.16)");
-        foil.addColorStop(0.76, "rgba(56, 189, 248, 0.14)");
-        foil.addColorStop(1.0, "rgba(255, 255, 255, 0)");
-        ctx.fillStyle = foil;
-        ctx.fillRect(0, 0, W, H);
-
-        // 3. 鋭い「キランッ！」鏡面グレア帯（斜め一閃）
-        ctx.save();
-        ctx.translate(W * 0.44, H * 0.5);
-        ctx.rotate(-0.55);
-        const glint = ctx.createLinearGradient(-130, 0, 130, 0);
-        glint.addColorStop(0, "rgba(255, 255, 255, 0)");
-        glint.addColorStop(0.35, "rgba(255, 255, 255, 0.06)");
-        glint.addColorStop(0.48, "rgba(255, 255, 255, 0.34)");
-        glint.addColorStop(0.5, "rgba(255, 255, 255, 0.52)");
-        glint.addColorStop(0.52, "rgba(255, 255, 255, 0.3)");
-        glint.addColorStop(0.65, "rgba(253, 224, 71, 0.08)");
-        glint.addColorStop(1, "rgba(255, 255, 255, 0)");
-        ctx.fillStyle = glint;
-        ctx.fillRect(-130, -H, 260, H * 2);
-        ctx.restore();
-        ctx.restore();
-
-        // 4. 鋭い十字の閃光スター（要所のみキランと光らせる）
         const sharpFlashes: [number, number, number, string][] = [
-          [326, 98, 22, "#ffffff"],
-          [1048, 120, 20, "#fef08a"],
-          [442, 512, 14, "#ffffff"],
-          [1138, 450, 16, "#e0f2fe"],
+          [44, 44, 14, "#ffd000"],
+          [W - 44, 44, 14, "#00e5ff"],
+          [44, H - 44, 14, "#ff2e93"],
+          [W - 44, H - 44, 14, "#ffd000"],
         ];
         sharpFlashes.forEach(([sx, sy, sz, col]) => {
-          drawSparkleStar(ctx, sx, sy, sz, col, 0.95);
+          drawSparkleStar(ctx, sx, sy, sz, col, 0.96);
         });
-      } else if (activeRankTier === "s") {
-        // Sランク（SR仕様）：微細な金属ヘアライン＋鋭いシルバーグレア一閃
-        ctx.save();
-        ctx.globalCompositeOperation = "screen";
-        ctx.lineWidth = 1;
-        for (let i = -H; i < W + H; i += 18) {
-          ctx.strokeStyle = "rgba(226, 232, 240, 0.035)";
-          ctx.beginPath();
-          ctx.moveTo(i, 0);
-          ctx.lineTo(i - H * 0.65, H);
-          ctx.stroke();
-        }
-        ctx.translate(W * 0.42, H * 0.5);
-        ctx.rotate(-0.55);
-        const sGlint = ctx.createLinearGradient(-90, 0, 90, 0);
-        sGlint.addColorStop(0, "rgba(255, 255, 255, 0)");
-        sGlint.addColorStop(0.46, "rgba(233, 213, 255, 0.16)");
-        sGlint.addColorStop(0.5, "rgba(255, 255, 255, 0.3)");
-        sGlint.addColorStop(0.54, "rgba(253, 230, 138, 0.14)");
-        sGlint.addColorStop(1, "rgba(255, 255, 255, 0)");
-        ctx.fillStyle = sGlint;
-        ctx.fillRect(-90, -H, 180, H * 2);
-        ctx.restore();
       }
 
       const dataUrl = canvas.toDataURL("image/png");
@@ -1107,25 +1057,19 @@ export default function ScoreShareCardModal({
               <div className="g-art-card__fade" />
             </div>
 
-            {/* Sランク（SR風メタリックフォイル＆キラン閃光） */}
+            {/* S/SSランク：背景のビビッド幾何学プリズム帯（キャラ・文字の下層でくっきり発色） */}
             {activeRankTier === "s" && (
-              <div className="g-foil-layer is-s" aria-hidden="true">
-                <div className="g-foil-etching" />
-                <div className="g-foil-spotlight" />
-                <div className="g-foil-glint" />
-              </div>
+              <div className="g-rank-vivid-bg is-s" aria-hidden="true" />
+            )}
+            {activeRankTier === "ss" && (
+              <div className="g-rank-vivid-bg is-ss" aria-hidden="true" />
             )}
 
-            {/* SSランク（ポケカSAR/UR風 虹彩回折ホログラム＆キラン閃光） */}
-            {activeRankTier === "ss" && (
-              <div className="g-foil-layer is-ss" aria-hidden="true">
-                <div className="g-foil-rainbow" />
-                <div className="g-foil-etching" />
+            {/* ポインター操作時のみ反応するシャープなホログラム反射（普段は霞みゼロでくっきり） */}
+            {activeRankTier !== "normal" && (
+              <div className={`g-foil-layer is-${activeRankTier}`} aria-hidden="true">
+                {activeRankTier === "ss" && <div className="g-foil-rainbow" />}
                 <div className="g-foil-spotlight" />
-                <div className="g-foil-glint" />
-                <span className="g-foil-star is-1" />
-                <span className="g-foil-star is-2" />
-                <span className="g-foil-star is-3" />
               </div>
             )}
 
