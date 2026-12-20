@@ -16,6 +16,7 @@ import type {
   ScalingStat,
   ScoreBasis,
 } from "@/libs/genshin/types";
+import ScoreShareCardModal from "./ScoreShareCardModal";
 
 const ELEMENT_COLORS: Record<ElementType, string> = {
   Pyro: "#e05a2b",
@@ -47,6 +48,7 @@ export default function GenshinCalculator() {
 
   // 聖遺物スコア設定
   const [scoreBasis, setScoreBasis] = useState<ScoreBasis>("atk");
+  const [isShareCardOpen, setIsShareCardOpen] = useState(false);
 
   // 簡易ダメージ計算設定
   const [scalingStat, setScalingStat] = useState<ScalingStat>("atk");
@@ -225,13 +227,24 @@ export default function GenshinCalculator() {
       {player && (
         <>
           <section className="g-player-bar">
-            <div className="g-player-meta">
-              <strong>{player.nickname}</strong>
-              <span className="g-pill">UID: {player.uid}</span>
-              <span className="g-pill">冒険ランク {player.level}</span>
-              <span className="g-pill">世界ランク {player.worldLevel}</span>
-              {player.isDemo && (
-                <span className="g-pill is-demo">デモ表示中</span>
+            <div className="g-player-bar__top">
+              <div className="g-player-meta">
+                <strong>{player.nickname}</strong>
+                <span className="g-pill">UID: {player.uid}</span>
+                <span className="g-pill">冒険ランク {player.level}</span>
+                <span className="g-pill">世界ランク {player.worldLevel}</span>
+                {player.isDemo && (
+                  <span className="g-pill is-demo">デモ表示中</span>
+                )}
+              </div>
+              {selectedChar && (
+                <button
+                  type="button"
+                  className="g-btn g-btn--card-launch"
+                  onClick={() => setIsShareCardOpen(true)}
+                >
+                  ✦ シェア用ビルドカードを見る
+                </button>
               )}
             </div>
 
@@ -408,6 +421,15 @@ export default function GenshinCalculator() {
                           ?.formula
                       }
                     </p>
+                    <div className="g-score-hero__actions">
+                      <button
+                        type="button"
+                        className="g-btn g-btn--card-launch"
+                        onClick={() => setIsShareCardOpen(true)}
+                      >
+                        ✦ 名刺風スコアカードをチェック・保存
+                      </button>
+                    </div>
                   </div>
                 </div>
               </section>
@@ -636,6 +658,19 @@ export default function GenshinCalculator() {
                 </div>
               </section>
             </div>
+          )}
+
+          {selectedChar && (
+            <ScoreShareCardModal
+              open={isShareCardOpen}
+              onClose={() => setIsShareCardOpen(false)}
+              player={player}
+              character={selectedChar}
+              accentColor={accentColor}
+              scoreBasis={scoreBasis}
+              totalScore={totalScore}
+              artifactScores={artifactScores}
+            />
           )}
         </>
       )}
