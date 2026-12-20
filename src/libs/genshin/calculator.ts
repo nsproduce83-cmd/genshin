@@ -1,0 +1,436 @@
+import type {
+  GenshinArtifact,
+  GenshinPlayerResponse,
+  ReactionType,
+  ScalingStat,
+  ScoreBasis,
+} from "./types";
+
+export const SCORE_BASIS_OPTIONS: {
+  id: ScoreBasis;
+  label: string;
+  formula: string;
+}[] = [
+  { id: "atk", label: "攻撃力%（汎用）", formula: "会心率×2 + 会心ダメ + 攻撃力%" },
+  { id: "hp", label: "HP% 参照", formula: "会心率×2 + 会心ダメ + HP%" },
+  { id: "def", label: "防御力% 参照", formula: "会心率×2 + 会心ダメ + 防御力%" },
+  { id: "em", label: "元素熟知 参照", formula: "会心率×2 + 会心ダメ + 元素熟知÷4" },
+  { id: "er", label: "元チャ 参照", formula: "会心率×2 + 会心ダメ + 元チャ%" },
+  { id: "crit", label: "会心のみ", formula: "会心率×2 + 会心ダメ" },
+];
+
+export function calcArtifactScore(
+  artifact: GenshinArtifact,
+  basis: ScoreBasis
+): number {
+  let score = 0;
+  for (const sub of artifact.substats) {
+    switch (sub.propId) {
+      case "FIGHT_PROP_CRITICAL":
+        score += sub.value * 2;
+        break;
+      case "FIGHT_PROP_CRITICAL_HURT":
+        score += sub.value;
+        break;
+      case "FIGHT_PROP_ATTACK_PERCENT":
+        if (basis === "atk") score += sub.value;
+        break;
+      case "FIGHT_PROP_HP_PERCENT":
+        if (basis === "hp") score += sub.value;
+        break;
+      case "FIGHT_PROP_DEFENSE_PERCENT":
+        if (basis === "def") score += sub.value;
+        break;
+      case "FIGHT_PROP_ELEMENT_MASTERY":
+        if (basis === "em") score += sub.value / 4;
+        break;
+      case "FIGHT_PROP_CHARGE_EFFICIENCY":
+        if (basis === "er") score += sub.value;
+        break;
+    }
+  }
+  return Math.round(score * 10) / 10;
+}
+
+export function getPieceRank(score: number): {
+  rank: string;
+  tone: "ss" | "s" | "a" | "b";
+} {
+  if (score >= 45) return { rank: "SS", tone: "ss" };
+  if (score >= 40) return { rank: "S", tone: "s" };
+  if (score >= 30) return { rank: "A", tone: "a" };
+  return { rank: "B", tone: "b" };
+}
+
+export function getTotalRank(score: number): {
+  rank: string;
+  tone: "ss" | "s" | "a" | "b";
+} {
+  if (score >= 220) return { rank: "SS+", tone: "ss" };
+  if (score >= 200) return { rank: "SS", tone: "ss" };
+  if (score >= 180) return { rank: "S", tone: "s" };
+  if (score >= 150) return { rank: "A", tone: "a" };
+  return { rank: "B", tone: "b" };
+}
+
+export type DamageCalcInput = {
+  charLevel: number;
+  scalingStat: ScalingStat;
+  statTotal: number;
+  statBase: number;
+  extraFlatBuff: number;
+  extraPercentBuff: number;
+  skillMultiplier: number; // % (例: 721.4)
+  critRate: number; // %
+  critDmg: number; // %
+  em: number;
+  elemDmgBonus: number; // %
+  extraDmgBonus: number; // %
+  reaction: ReactionType;
+  enemyLevel: number;
+  enemyRes: number; // % (例: 10)
+  resShred: number; // % (例: 40 for 翠緑)
+  defShred: number; // % (例: 0)
+};
+
+export type DamageCalcResult = {
+  effectiveStat: number;
+  nonCrit: number;
+  crit: number;
+  expected: number;
+  reactionMultiplier: number;
+  defMultiplier: number;
+  resMultiplier: number;
+};
+
+const LEVEL_MULTIPLIER_90 = 1446.85;
+
+export function calculateGenshinDamage(
+  input: DamageCalcInput
+): DamageCalcResult {
+  const effectiveStat =
+    input.statTotal +
+    input.extraFlatBuff +
+    input.statBase * (input.extraPercentBuff / 100);
+
+  let baseDamage = effectiveStat * (input.skillMultiplier / 100);
+
+  // 激化（加算反応）
+  if (input.reaction === "aggravate" || input.reaction === "spread") {
+    const reactFactor = input.reaction === "aggravate" ? 1.15 : 1.25;
+    const emBonus = (5 * input.em) / (input.em + 1200);
+    const levelScale =
+      input.charLevel >= 90
+        ? LEVEL_MULTIPLIER_90
+        : LEVEL_MULTIPLIER_90 * Math.max(0.2, input.charLevel / 90);
+    baseDamage += levelScale * reactFactor * (1 + emBonus);
+  }
+
+  // ダメージバフ
+  const dmgBonusMult = 1 + (input.elemDmgBonus + input.extraDmgBonus) / 100;
+
+  // 増幅反応（蒸発・溶解）
+  let reactionMultiplier = 1;
+  if (
+    input.reaction === "vaporize_15" ||
+    input.reaction === "vaporize_20" ||
+    input.reaction === "melt_15" ||
+    input.reaction === "melt_20"
+  ) {
+    const baseReact =
+      input.reaction === "vaporize_20" || input.reaction === "melt_20"
+        ? 2.0
+        : 1.5;
+    const emBonus = (2.78 * input.em) / (input.em + 1400);
+    reactionMultiplier = baseReact * (1 + emBonus);
+  }
+
+  // 敵防御補正
+  const defFactor = Math.max(0, 1 - input.defShred / 100);
+  const defMultiplier =
+    (input.charLevel + 100) /
+    (input.charLevel + 100 + (input.enemyLevel + 100) * defFactor);
+
+  // 敵耐性補正
+  const netRes = (input.enemyRes - input.resShred) / 100;
+  let resMultiplier = 1;
+  if (netRes < 0) {
+    resMultiplier = 1 - netRes / 2;
+  } else if (netRes < 0.75) {
+    resMultiplier = 1 - netRes;
+  } else {
+    resMultiplier = 1 / (4 * netRes + 1);
+  }
+
+  const nonCritRaw =
+    baseDamage * dmgBonusMult * reactionMultiplier * defMultiplier * resMultiplier;
+  const critRaw = nonCritRaw * (1 + input.critDmg / 100);
+  const clampedCritRate = Math.min(100, Math.max(0, input.critRate)) / 100;
+  const expectedRaw =
+    nonCritRaw * (1 - clampedCritRate) + critRaw * clampedCritRate;
+
+  return {
+    effectiveStat: Math.round(effectiveStat),
+    nonCrit: Math.round(nonCritRaw),
+    crit: Math.round(critRaw),
+    expected: Math.round(expectedRaw),
+    reactionMultiplier: Math.round(reactionMultiplier * 100) / 100,
+    defMultiplier: Math.round(defMultiplier * 1000) / 1000,
+    resMultiplier: Math.round(resMultiplier * 1000) / 1000,
+  };
+}
+
+/** UID入力前でも即座に操作感を試せるサンプルデータ */
+export const DEMO_PLAYER_DATA: GenshinPlayerResponse = {
+  uid: "800000000",
+  nickname: "旅人（デモデータ）",
+  level: 60,
+  worldLevel: 9,
+  signature: "NSproduce Lab 原神ビルド＆ダメージ計算デモ",
+  ttl: 60,
+  isDemo: true,
+  characters: [
+    {
+      avatarId: 10000052,
+      name: "雷電将軍",
+      element: "Electro",
+      level: 90,
+      constellation: 2,
+      friendship: 10,
+      iconUrl: "https://enka.network/ui/UI_AvatarIcon_Shougun.png",
+      talents: [6, 9, 10],
+      stats: {
+        maxHp: 19240,
+        baseHp: 12907,
+        atk: 2185,
+        baseAtk: 945,
+        def: 834,
+        baseDef: 789,
+        em: 42,
+        critRate: 71.8,
+        critDmg: 158.4,
+        er: 274.2,
+        elemDmgBonus: 116.3,
+        elemDmgLabel: "雷元素ダメージ",
+      },
+      weapon: {
+        name: "草薙の稲光",
+        iconUrl: "https://enka.network/ui/UI_EquipIcon_Pole_Narukami.png",
+        level: 90,
+        refinement: 1,
+        rarity: 5,
+        baseAtk: 608,
+        subStat: {
+          propId: "FIGHT_PROP_CHARGE_EFFICIENCY",
+          label: "元素チャージ効率",
+          value: 55.1,
+          isPercent: true,
+        },
+      },
+      setBonuses: [{ name: "絶縁の旗印", count: 4 }],
+      artifacts: [
+        {
+          slot: "EQUIP_BRACER",
+          slotLabel: "生の花",
+          name: "明威の鍔",
+          setName: "絶縁の旗印",
+          iconUrl: "https://enka.network/ui/UI_RelicIcon_15020_4.png",
+          level: 20,
+          rarity: 5,
+          mainStat: { propId: "FIGHT_PROP_HP", label: "HP", value: 4780, isPercent: false },
+          substats: [
+            { propId: "FIGHT_PROP_CRITICAL", label: "会心率", value: 10.5, isPercent: true },
+            { propId: "FIGHT_PROP_CRITICAL_HURT", label: "会心ダメージ", value: 21.8, isPercent: true },
+            { propId: "FIGHT_PROP_CHARGE_EFFICIENCY", label: "元素チャージ効率", value: 11.0, isPercent: true },
+            { propId: "FIGHT_PROP_ATTACK_PERCENT", label: "攻撃力%", value: 5.3, isPercent: true },
+          ],
+        },
+        {
+          slot: "EQUIP_NECKLACE",
+          slotLabel: "死の羽",
+          name: "切落の羽",
+          setName: "絶縁の旗印",
+          iconUrl: "https://enka.network/ui/UI_RelicIcon_15020_2.png",
+          level: 20,
+          rarity: 5,
+          mainStat: { propId: "FIGHT_PROP_ATTACK", label: "攻撃力", value: 311, isPercent: false },
+          substats: [
+            { propId: "FIGHT_PROP_CRITICAL", label: "会心率", value: 7.4, isPercent: true },
+            { propId: "FIGHT_PROP_CRITICAL_HURT", label: "会心ダメージ", value: 26.4, isPercent: true },
+            { propId: "FIGHT_PROP_ATTACK_PERCENT", label: "攻撃力%", value: 9.9, isPercent: true },
+            { propId: "FIGHT_PROP_ELEMENT_MASTERY", label: "元素熟知", value: 21, isPercent: false },
+          ],
+        },
+        {
+          slot: "EQUIP_SHOES",
+          slotLabel: "時の砂",
+          name: "雷雲の籠",
+          setName: "絶縁の旗印",
+          iconUrl: "https://enka.network/ui/UI_RelicIcon_15020_5.png",
+          level: 20,
+          rarity: 5,
+          mainStat: { propId: "FIGHT_PROP_CHARGE_EFFICIENCY", label: "元素チャージ効率", value: 51.8, isPercent: true },
+          substats: [
+            { propId: "FIGHT_PROP_CRITICAL", label: "会心率", value: 9.7, isPercent: true },
+            { propId: "FIGHT_PROP_CRITICAL_HURT", label: "会心ダメージ", value: 14.8, isPercent: true },
+            { propId: "FIGHT_PROP_ATTACK_PERCENT", label: "攻撃力%", value: 11.1, isPercent: true },
+            { propId: "FIGHT_PROP_HP", label: "HP", value: 299, isPercent: false },
+          ],
+        },
+        {
+          slot: "EQUIP_RING",
+          slotLabel: "空の杯",
+          name: "緋花の壺",
+          setName: "絶縁の旗印",
+          iconUrl: "https://enka.network/ui/UI_RelicIcon_15020_1.png",
+          level: 20,
+          rarity: 5,
+          mainStat: { propId: "FIGHT_PROP_ELEC_ADD_HURT", label: "雷元素ダメージ", value: 46.6, isPercent: true },
+          substats: [
+            { propId: "FIGHT_PROP_CRITICAL", label: "会心率", value: 8.1, isPercent: true },
+            { propId: "FIGHT_PROP_CRITICAL_HURT", label: "会心ダメージ", value: 19.4, isPercent: true },
+            { propId: "FIGHT_PROP_CHARGE_EFFICIENCY", label: "元素チャージ効率", value: 5.8, isPercent: true },
+            { propId: "FIGHT_PROP_DEFENSE", label: "防御力", value: 23, isPercent: false },
+          ],
+        },
+        {
+          slot: "EQUIP_DRESS",
+          slotLabel: "理の冠",
+          name: "華飾の兜",
+          setName: "絶縁の旗印",
+          iconUrl: "https://enka.network/ui/UI_RelicIcon_15020_3.png",
+          level: 20,
+          rarity: 5,
+          mainStat: { propId: "FIGHT_PROP_CRITICAL", label: "会心率", value: 31.1, isPercent: true },
+          substats: [
+            { propId: "FIGHT_PROP_CRITICAL_HURT", label: "会心ダメージ", value: 26.0, isPercent: true },
+            { propId: "FIGHT_PROP_ATTACK_PERCENT", label: "攻撃力%", value: 10.5, isPercent: true },
+            { propId: "FIGHT_PROP_CHARGE_EFFICIENCY", label: "元素チャージ効率", value: 10.4, isPercent: true },
+            { propId: "FIGHT_PROP_ELEMENT_MASTERY", label: "元素熟知", value: 21, isPercent: false },
+          ],
+        },
+      ],
+    },
+    {
+      avatarId: 10000046,
+      name: "胡桃",
+      element: "Pyro",
+      level: 90,
+      constellation: 1,
+      friendship: 10,
+      iconUrl: "https://enka.network/ui/UI_AvatarIcon_Hutao.png",
+      talents: [10, 10, 9],
+      stats: {
+        maxHp: 33420,
+        baseHp: 15552,
+        atk: 1384,
+        baseAtk: 715,
+        def: 912,
+        baseDef: 876,
+        em: 245,
+        critRate: 76.2,
+        critDmg: 238.6,
+        er: 112.4,
+        elemDmgBonus: 61.6,
+        elemDmgLabel: "炎元素ダメージ",
+      },
+      weapon: {
+        name: "護摩の杖",
+        iconUrl: "https://enka.network/ui/UI_EquipIcon_Pole_Homa.png",
+        level: 90,
+        refinement: 1,
+        rarity: 5,
+        baseAtk: 608,
+        subStat: {
+          propId: "FIGHT_PROP_CRITICAL_HURT",
+          label: "会心ダメージ",
+          value: 66.2,
+          isPercent: true,
+        },
+      },
+      setBonuses: [{ name: "燃え盛る炎の魔女", count: 4 }],
+      artifacts: [
+        {
+          slot: "EQUIP_BRACER",
+          slotLabel: "生の花",
+          name: "魔女の炎の花",
+          setName: "燃え盛る炎の魔女",
+          iconUrl: "https://enka.network/ui/UI_RelicIcon_15006_4.png",
+          level: 20,
+          rarity: 5,
+          mainStat: { propId: "FIGHT_PROP_HP", label: "HP", value: 4780, isPercent: false },
+          substats: [
+            { propId: "FIGHT_PROP_CRITICAL", label: "会心率", value: 11.3, isPercent: true },
+            { propId: "FIGHT_PROP_CRITICAL_HURT", label: "会心ダメージ", value: 21.0, isPercent: true },
+            { propId: "FIGHT_PROP_HP_PERCENT", label: "HP%", value: 9.3, isPercent: true },
+            { propId: "FIGHT_PROP_ELEMENT_MASTERY", label: "元素熟知", value: 19, isPercent: false },
+          ],
+        },
+        {
+          slot: "EQUIP_NECKLACE",
+          slotLabel: "死の羽",
+          name: "魔女常燃の羽根",
+          setName: "燃え盛る炎の魔女",
+          iconUrl: "https://enka.network/ui/UI_RelicIcon_15006_2.png",
+          level: 20,
+          rarity: 5,
+          mainStat: { propId: "FIGHT_PROP_ATTACK", label: "攻撃力", value: 311, isPercent: false },
+          substats: [
+            { propId: "FIGHT_PROP_CRITICAL", label: "会心率", value: 10.1, isPercent: true },
+            { propId: "FIGHT_PROP_CRITICAL_HURT", label: "会心ダメージ", value: 20.2, isPercent: true },
+            { propId: "FIGHT_PROP_HP_PERCENT", label: "HP%", value: 10.5, isPercent: true },
+            { propId: "FIGHT_PROP_ELEMENT_MASTERY", label: "元素熟知", value: 39, isPercent: false },
+          ],
+        },
+        {
+          slot: "EQUIP_SHOES",
+          slotLabel: "時の砂",
+          name: "魔女の破滅の時",
+          setName: "燃え盛る炎の魔女",
+          iconUrl: "https://enka.network/ui/UI_RelicIcon_15006_5.png",
+          level: 20,
+          rarity: 5,
+          mainStat: { propId: "FIGHT_PROP_ELEMENT_MASTERY", label: "元素熟知", value: 187, isPercent: false },
+          substats: [
+            { propId: "FIGHT_PROP_CRITICAL", label: "会心率", value: 10.9, isPercent: true },
+            { propId: "FIGHT_PROP_CRITICAL_HURT", label: "会心ダメージ", value: 14.0, isPercent: true },
+            { propId: "FIGHT_PROP_HP_PERCENT", label: "HP%", value: 14.6, isPercent: true },
+            { propId: "FIGHT_PROP_CHARGE_EFFICIENCY", label: "元素チャージ効率", value: 5.8, isPercent: true },
+          ],
+        },
+        {
+          slot: "EQUIP_RING",
+          slotLabel: "空の杯",
+          name: "魔女の心の炎",
+          setName: "燃え盛る炎の魔女",
+          iconUrl: "https://enka.network/ui/UI_RelicIcon_15006_1.png",
+          level: 20,
+          rarity: 5,
+          mainStat: { propId: "FIGHT_PROP_FIRE_ADD_HURT", label: "炎元素ダメージ", value: 46.6, isPercent: true },
+          substats: [
+            { propId: "FIGHT_PROP_CRITICAL", label: "会心率", value: 7.8, isPercent: true },
+            { propId: "FIGHT_PROP_CRITICAL_HURT", label: "会心ダメージ", value: 19.4, isPercent: true },
+            { propId: "FIGHT_PROP_HP_PERCENT", label: "HP%", value: 5.8, isPercent: true },
+            { propId: "FIGHT_PROP_DEFENSE", label: "防御力", value: 19, isPercent: false },
+          ],
+        },
+        {
+          slot: "EQUIP_DRESS",
+          slotLabel: "理の冠",
+          name: "焦げた魔女の帽子",
+          setName: "燃え盛る炎の魔女",
+          iconUrl: "https://enka.network/ui/UI_RelicIcon_15006_3.png",
+          level: 20,
+          rarity: 5,
+          mainStat: { propId: "FIGHT_PROP_CRITICAL", label: "会心率", value: 31.1, isPercent: true },
+          substats: [
+            { propId: "FIGHT_PROP_CRITICAL_HURT", label: "会心ダメージ", value: 21.8, isPercent: true },
+            { propId: "FIGHT_PROP_HP_PERCENT", label: "HP%", value: 11.1, isPercent: true },
+            { propId: "FIGHT_PROP_CHARGE_EFFICIENCY", label: "元素チャージ効率", value: 6.5, isPercent: true },
+            { propId: "FIGHT_PROP_ATTACK", label: "攻撃力", value: 18, isPercent: false },
+          ],
+        },
+      ],
+    },
+  ],
+};

@@ -1,0 +1,419 @@
+import { NextRequest, NextResponse } from "next/server";
+import type {
+  ArtifactSlot,
+  ElementType,
+  GenshinArtifact,
+  GenshinCharacter,
+  GenshinPlayerResponse,
+  GenshinWeapon,
+  StatItem,
+} from "@/libs/genshin/types";
+
+const ENKA_CHAR_URL =
+  "https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/characters.json";
+const ENKA_LOC_URL =
+  "https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/loc.json";
+
+type EnkaCharMeta = {
+  Element?: string;
+  SideIconName?: string;
+  NameTextMapHash?: string | number;
+  SkillOrder?: number[];
+};
+
+type CachedDictionaries = {
+  characters: Record<string, EnkaCharMeta>;
+  jaLoc: Record<string, string>;
+  fetchedAt: number;
+};
+
+let dictCache: CachedDictionaries | null = null;
+const DICT_TTL_MS = 24 * 60 * 60 * 1000;
+
+async function getEnkaDictionaries(): Promise<CachedDictionaries> {
+  if (dictCache && Date.now() - dictCache.fetchedAt < DICT_TTL_MS) {
+    return dictCache;
+  }
+
+  const [charRes, locRes] = await Promise.all([
+    fetch(ENKA_CHAR_URL, { next: { revalidate: 86400 } }),
+    fetch(ENKA_LOC_URL, { next: { revalidate: 86400 } }),
+  ]);
+
+  if (!charRes.ok || !locRes.ok) {
+    throw new Error("Enka マスターデータの取得に失敗しました。");
+  }
+
+  const characters = (await charRes.json()) as Record<string, EnkaCharMeta>;
+  const loc = (await locRes.json()) as { ja?: Record<string, string> };
+
+  dictCache = {
+    characters,
+    jaLoc: loc.ja ?? {},
+    fetchedAt: Date.now(),
+  };
+
+  return dictCache;
+}
+
+const PROP_META: Record<string, { label: string; isPercent: boolean }> = {
+  FIGHT_PROP_HP: { label: "HP", isPercent: false },
+  FIGHT_PROP_HP_PERCENT: { label: "HP%", isPercent: true },
+  FIGHT_PROP_ATTACK: { label: "攻撃力", isPercent: false },
+  FIGHT_PROP_ATTACK_PERCENT: { label: "攻撃力%", isPercent: true },
+  FIGHT_PROP_DEFENSE: { label: "防御力", isPercent: false },
+  FIGHT_PROP_DEFENSE_PERCENT: { label: "防御力%", isPercent: true },
+  FIGHT_PROP_CRITICAL: { label: "会心率", isPercent: true },
+  FIGHT_PROP_CRITICAL_HURT: { label: "会心ダメージ", isPercent: true },
+  FIGHT_PROP_CHARGE_EFFICIENCY: { label: "元素チャージ効率", isPercent: true },
+  FIGHT_PROP_ELEMENT_MASTERY: { label: "元素熟知", isPercent: false },
+  FIGHT_PROP_HEAL_ADD: { label: "与える治療効果", isPercent: true },
+  FIGHT_PROP_PHYSICAL_ADD_HURT: { label: "物理ダメージ", isPercent: true },
+  FIGHT_PROP_FIRE_ADD_HURT: { label: "炎元素ダメージ", isPercent: true },
+  FIGHT_PROP_WATER_ADD_HURT: { label: "水元素ダメージ", isPercent: true },
+  FIGHT_PROP_ELEC_ADD_HURT: { label: "雷元素ダメージ", isPercent: true },
+  FIGHT_PROP_ICE_ADD_HURT: { label: "氷元素ダメージ", isPercent: true },
+  FIGHT_PROP_WIND_ADD_HURT: { label: "風元素ダメージ", isPercent: true },
+  FIGHT_PROP_ROCK_ADD_HURT: { label: "岩元素ダメージ", isPercent: true },
+  FIGHT_PROP_GRASS_ADD_HURT: { label: "草元素ダメージ", isPercent: true },
+};
+
+const SLOT_LABELS: Record<ArtifactSlot, string> = {
+  EQUIP_BRACER: "生の花",
+  EQUIP_NECKLACE: "死の羽",
+  EQUIP_SHOES: "時の砂",
+  EQUIP_RING: "空の杯",
+  EQUIP_DRESS: "理の冠",
+};
+
+const SLOT_ORDER: ArtifactSlot[] = [
+  "EQUIP_BRACER",
+  "EQUIP_NECKLACE",
+  "EQUIP_SHOES",
+  "EQUIP_RING",
+  "EQUIP_DRESS",
+];
+
+function mapElement(raw?: string): ElementType {
+  switch (raw) {
+    case "Fire":
+      return "Pyro";
+    case "Water":
+      return "Hydro";
+    case "Electric":
+      return "Electro";
+    case "Ice":
+      return "Cryo";
+    case "Wind":
+      return "Anemo";
+    case "Rock":
+      return "Geo";
+    case "Grass":
+      return "Dendro";
+    default:
+      return "Unknown";
+  }
+}
+
+function toStatItem(propId: string, value: number): StatItem {
+  const meta = PROP_META[propId] ?? { label: propId, isPercent: false };
+  return {
+    propId,
+    label: meta.label,
+    value: Math.round(value * 10) / 10,
+    isPercent: meta.isPercent,
+  };
+}
+
+function extractElemDmg(
+  fightPropMap: Record<string, number>,
+  element: ElementType
+): { value: number; label: string } {
+  const mapByElement: Partial<
+    Record<ElementType, { key: string; label: string }>
+  > = {
+    Pyro: { key: "40", label: "炎元素ダメージ" },
+    Electro: { key: "41", label: "雷元素ダメージ" },
+    Hydro: { key: "42", label: "水元素ダメージ" },
+    Dendro: { key: "43", label: "草元素ダメージ" },
+    Anemo: { key: "44", label: "風元素ダメージ" },
+    Geo: { key: "45", label: "岩元素ダメージ" },
+    Cryo: { key: "46", label: "氷元素ダメージ" },
+  };
+  const target = mapByElement[element];
+  if (target) {
+    return {
+      value: Math.round((fightPropMap[target.key] ?? 0) * 1000) / 10,
+      label: target.label,
+    };
+  }
+  return {
+    value: Math.round((fightPropMap["30"] ?? 0) * 1000) / 10,
+    label: "物理ダメージ",
+  };
+}
+
+type EnkaRawResponse = {
+  playerInfo?: {
+    nickname?: string;
+    level?: number;
+    worldLevel?: number;
+    signature?: string;
+  };
+  ttl?: number;
+  avatarInfoList?: Array<{
+    avatarId: number;
+    skillDepotId?: number;
+    propMap?: Record<string, { val?: string }>;
+    talentIdList?: number[];
+    fetterInfo?: { expLevel?: number };
+    skillLevelMap?: Record<string, number>;
+    fightPropMap?: Record<string, number>;
+    equipList?: Array<{
+      weapon?: {
+        level?: number;
+        affixMap?: Record<string, number>;
+      };
+      reliquary?: {
+        level?: number;
+      };
+      flat?: {
+        itemType?: string;
+        nameTextMapHash?: string;
+        setNameTextMapHash?: string;
+        rankLevel?: number;
+        icon?: string;
+        equipType?: string;
+        weaponStats?: Array<{ appendPropId: string; statValue: number }>;
+        reliquaryMainstat?: { mainPropId: string; statValue: number };
+        reliquarySubstats?: Array<{ appendPropId: string; statValue: number }>;
+      };
+    }>;
+  }>;
+};
+
+export async function GET(
+  _req: NextRequest,
+  context: { params: Promise<{ uid: string }> }
+) {
+  const { uid } = await context.params;
+  const cleanUid = uid.trim();
+
+  if (!/^\d{9,10}$/.test(cleanUid)) {
+    return NextResponse.json(
+      { error: "UID は9〜10桁の半角数字で入力してください。" },
+      { status: 400 }
+    );
+  }
+
+  try {
+    const [enkaRes, dicts] = await Promise.all([
+      fetch(`https://enka.network/api/uid/${cleanUid}/`, {
+        headers: {
+          "User-Agent": "NSproduceLab/1.0 (https://lab.nsproduce.com)",
+          Accept: "application/json",
+        },
+        next: { revalidate: 60 },
+      }),
+      getEnkaDictionaries(),
+    ]);
+
+    if (!enkaRes.ok) {
+      const errorMap: Record<number, string> = {
+        400: "UID の形式が正しくありません。",
+        404: "該当するプレイヤーが見つかりませんでした。",
+        424: "原神のゲームメンテナンス中のため取得できません。",
+        429: "アクセスが集中しています。少し時間を置いて再度お試しください。",
+        500: "Enka.Network サーバーで一時的なエラーが発生しています。",
+        503: "Enka.Network が一時的に利用できません。",
+      };
+      return NextResponse.json(
+        {
+          error:
+            errorMap[enkaRes.status] ||
+            `データ取得に失敗しました（ステータス: ${enkaRes.status}）`,
+        },
+        { status: enkaRes.status === 404 ? 404 : 502 }
+      );
+    }
+
+    const raw = (await enkaRes.json()) as EnkaRawResponse;
+    const avatarList = raw.avatarInfoList ?? [];
+
+    if (avatarList.length === 0) {
+      return NextResponse.json(
+        {
+          error:
+            "キャラクター詳細が非公開になっています。原神ゲーム内のプロフィール設定で「キャラクター詳細を公開」をオンにしてください。",
+        },
+        { status: 404 }
+      );
+    }
+
+    const characters: GenshinCharacter[] = avatarList.map((av) => {
+      const depotKey = av.skillDepotId
+        ? `${av.avatarId}-${av.skillDepotId}`
+        : String(av.avatarId);
+      const charMeta =
+        dicts.characters[depotKey] ?? dicts.characters[String(av.avatarId)];
+
+      const nameHash = charMeta?.NameTextMapHash
+        ? String(charMeta.NameTextMapHash)
+        : "";
+      const name = (nameHash && dicts.jaLoc[nameHash]) || `ID:${av.avatarId}`;
+      const element = mapElement(charMeta?.Element);
+
+      const iconName = charMeta?.SideIconName
+        ? charMeta.SideIconName.replace("UI_AvatarIcon_Side_", "UI_AvatarIcon_")
+        : "";
+      const iconUrl = iconName
+        ? `https://enka.network/ui/${iconName}.png`
+        : "";
+
+      const level = Number(av.propMap?.["4001"]?.val ?? 1);
+      const constellation = av.talentIdList?.length ?? 0;
+      const friendship = av.fetterInfo?.expLevel ?? 1;
+
+      const skillOrder = charMeta?.SkillOrder ?? [];
+      const skillMap = av.skillLevelMap ?? {};
+      const talents =
+        skillOrder.length > 0
+          ? skillOrder.slice(0, 3).map((id) => skillMap[String(id)] ?? 1)
+          : Object.values(skillMap).slice(0, 3);
+
+      const fp = av.fightPropMap ?? {};
+      const elemDmg = extractElemDmg(fp, element);
+
+      let weapon: GenshinWeapon | null = null;
+      const artifacts: GenshinArtifact[] = [];
+      const setCountMap = new Map<string, number>();
+
+      for (const eq of av.equipList ?? []) {
+        const flat = eq.flat;
+        if (!flat) continue;
+
+        if (flat.itemType === "ITEM_WEAPON" && eq.weapon) {
+          const wName =
+            (flat.nameTextMapHash && dicts.jaLoc[flat.nameTextMapHash]) ||
+            "武器";
+          const stats = flat.weaponStats ?? [];
+          const baseAtk = stats[0]?.statValue ?? 0;
+          const sub = stats[1]
+            ? toStatItem(stats[1].appendPropId, stats[1].statValue)
+            : undefined;
+          const affixVals = Object.values(eq.weapon.affixMap ?? {});
+          const refinement = (affixVals[0] ?? 0) + 1;
+
+          weapon = {
+            name: wName,
+            iconUrl: flat.icon
+              ? `https://enka.network/ui/${flat.icon}.png`
+              : "",
+            level: eq.weapon.level ?? 1,
+            refinement,
+            rarity: flat.rankLevel ?? 4,
+            baseAtk: Math.round(baseAtk),
+            subStat: sub,
+          };
+        } else if (flat.itemType === "ITEM_RELIQUARY" && eq.reliquary) {
+          const slot = flat.equipType as ArtifactSlot;
+          if (!SLOT_LABELS[slot]) continue;
+
+          const aName =
+            (flat.nameTextMapHash && dicts.jaLoc[flat.nameTextMapHash]) ||
+            SLOT_LABELS[slot];
+          const setName =
+            (flat.setNameTextMapHash && dicts.jaLoc[flat.setNameTextMapHash]) ||
+            "聖遺物";
+
+          setCountMap.set(setName, (setCountMap.get(setName) ?? 0) + 1);
+
+          const mainStat = flat.reliquaryMainstat
+            ? toStatItem(
+                flat.reliquaryMainstat.mainPropId,
+                flat.reliquaryMainstat.statValue
+              )
+            : { propId: "", label: "-", value: 0, isPercent: false };
+
+          const substats = (flat.reliquarySubstats ?? []).map((s) =>
+            toStatItem(s.appendPropId, s.statValue)
+          );
+
+          artifacts.push({
+            slot,
+            slotLabel: SLOT_LABELS[slot],
+            name: aName,
+            setName,
+            iconUrl: flat.icon
+              ? `https://enka.network/ui/${flat.icon}.png`
+              : "",
+            level: Math.max(0, (eq.reliquary.level ?? 1) - 1),
+            rarity: flat.rankLevel ?? 5,
+            mainStat,
+            substats,
+          });
+        }
+      }
+
+      artifacts.sort(
+        (a, b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot)
+      );
+
+      const setBonuses = Array.from(setCountMap.entries())
+        .filter(([, count]) => count >= 2)
+        .map(([setName, count]) => ({
+          name: setName,
+          count: count >= 4 ? 4 : 2,
+        }));
+
+      return {
+        avatarId: av.avatarId,
+        name,
+        element,
+        level,
+        constellation,
+        friendship,
+        iconUrl,
+        talents,
+        stats: {
+          maxHp: Math.round(fp["2000"] ?? 0),
+          baseHp: Math.round(fp["1"] ?? 0),
+          atk: Math.round(fp["2001"] ?? 0),
+          baseAtk: Math.round(fp["4"] ?? 0),
+          def: Math.round(fp["2002"] ?? 0),
+          baseDef: Math.round(fp["7"] ?? 0),
+          em: Math.round(fp["28"] ?? 0),
+          critRate: Math.round((fp["20"] ?? 0) * 1000) / 10,
+          critDmg: Math.round((fp["22"] ?? 0) * 1000) / 10,
+          er: Math.round((fp["23"] ?? 1) * 1000) / 10,
+          elemDmgBonus: elemDmg.value,
+          elemDmgLabel: elemDmg.label,
+        },
+        weapon,
+        artifacts,
+        setBonuses,
+      };
+    });
+
+    const response: GenshinPlayerResponse = {
+      uid: cleanUid,
+      nickname: raw.playerInfo?.nickname || "旅人",
+      level: raw.playerInfo?.level ?? 0,
+      worldLevel: raw.playerInfo?.worldLevel ?? 0,
+      signature: raw.playerInfo?.signature || "",
+      ttl: raw.ttl ?? 60,
+      characters,
+    };
+
+    return NextResponse.json(response);
+  } catch (err) {
+    console.error("Enka API proxy error:", err);
+    return NextResponse.json(
+      {
+        error:
+          "通信中にエラーが発生しました。時間をおいて再度お試しください。",
+      },
+      { status: 500 }
+    );
+  }
+}

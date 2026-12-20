@@ -1,0 +1,644 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  DEMO_PLAYER_DATA,
+  SCORE_BASIS_OPTIONS,
+  calcArtifactScore,
+  calculateGenshinDamage,
+  getPieceRank,
+  getTotalRank,
+} from "@/libs/genshin/calculator";
+import type {
+  ElementType,
+  GenshinPlayerResponse,
+  ReactionType,
+  ScalingStat,
+  ScoreBasis,
+} from "@/libs/genshin/types";
+
+const ELEMENT_COLORS: Record<ElementType, string> = {
+  Pyro: "#f97316",
+  Hydro: "#38bdf8",
+  Electro: "#a855f7",
+  Cryo: "#67e8f9",
+  Anemo: "#2dd4bf",
+  Geo: "#facc15",
+  Dendro: "#4ade80",
+  Unknown: "#94a3b8",
+};
+
+const REACTION_OPTIONS: { id: ReactionType; label: string }[] = [
+  { id: "none", label: "反応なし" },
+  { id: "vaporize_15", label: "蒸発（炎→水 1.5倍）" },
+  { id: "vaporize_20", label: "蒸発（水→炎 2.0倍）" },
+  { id: "melt_15", label: "溶解（氷→炎 1.5倍）" },
+  { id: "melt_20", label: "溶解（炎→氷 2.0倍）" },
+  { id: "aggravate", label: "超激化（雷＋草）" },
+  { id: "spread", label: "草激化（草＋雷）" },
+];
+
+export default function GenshinCalculator() {
+  const [uidInput, setUidInput] = useState("");
+  const [player, setPlayer] = useState<GenshinPlayerResponse | null>(null);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // 聖遺物スコア設定
+  const [scoreBasis, setScoreBasis] = useState<ScoreBasis>("atk");
+
+  // 簡易ダメージ計算設定
+  const [scalingStat, setScalingStat] = useState<ScalingStat>("atk");
+  const [skillMultiplier, setSkillMultiplier] = useState(400);
+  const [extraFlatBuff, setExtraFlatBuff] = useState(0);
+  const [extraPercentBuff, setExtraPercentBuff] = useState(0);
+  const [extraDmgBonus, setExtraDmgBonus] = useState(0);
+  const [reaction, setReaction] = useState<ReactionType>("none");
+  const [enemyLevel, setEnemyLevel] = useState(90);
+  const [enemyRes, setEnemyRes] = useState(10);
+  const [resShred, setResShred] = useState(0);
+  const [defShred, setDefShred] = useState(0);
+
+  const selectedChar = player?.characters[selectedIndex] ?? null;
+
+  const handleFetchUid = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = uidInput.trim();
+    if (!/^\d{9,10}$/.test(cleaned)) {
+      setError("UID は9〜10桁の半角数字で入力してください。");
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/enka/${cleaned}`);
+      const data = (await res.json()) as GenshinPlayerResponse & {
+        error?: string;
+      };
+      if (!res.ok) {
+        setError(data.error || "データの取得に失敗しました。");
+        return;
+      }
+      setPlayer(data);
+      setSelectedIndex(0);
+    } catch {
+      setError("通信エラーが発生しました。時間をおいて再度お試しください。");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleLoadDemo = () => {
+    setError(null);
+    setPlayer(DEMO_PLAYER_DATA);
+    setSelectedIndex(0);
+    setScoreBasis("atk");
+    setScalingStat("atk");
+    setSkillMultiplier(721.4);
+    setReaction("none");
+  };
+
+  const handleSelectCharacter = (index: number) => {
+    setSelectedIndex(index);
+  };
+
+  // 聖遺物スコア集計
+  const artifactScores = useMemo(() => {
+    if (!selectedChar) return [];
+    return selectedChar.artifacts.map((art) => ({
+      artifact: art,
+      score: calcArtifactScore(art, scoreBasis),
+    }));
+  }, [selectedChar, scoreBasis]);
+
+  const totalScore = useMemo(() => {
+    const sum = artifactScores.reduce((acc, item) => acc + item.score, 0);
+    return Math.round(sum * 10) / 10;
+  }, [artifactScores]);
+
+  const totalRank = getTotalRank(totalScore);
+
+  // ダメージ計算結果
+  const damageResult = useMemo(() => {
+    if (!selectedChar) return null;
+    const statTotal =
+      scalingStat === "hp"
+        ? selectedChar.stats.maxHp
+        : scalingStat === "def"
+          ? selectedChar.stats.def
+          : selectedChar.stats.atk;
+    const statBase =
+      scalingStat === "hp"
+        ? selectedChar.stats.baseHp
+        : scalingStat === "def"
+          ? selectedChar.stats.baseDef
+          : selectedChar.stats.baseAtk;
+
+    return calculateGenshinDamage({
+      charLevel: selectedChar.level,
+      scalingStat,
+      statTotal,
+      statBase,
+      extraFlatBuff,
+      extraPercentBuff,
+      skillMultiplier,
+      critRate: selectedChar.stats.critRate,
+      critDmg: selectedChar.stats.critDmg,
+      em: selectedChar.stats.em,
+      elemDmgBonus: selectedChar.stats.elemDmgBonus,
+      extraDmgBonus,
+      reaction,
+      enemyLevel,
+      enemyRes,
+      resShred,
+      defShred,
+    });
+  }, [
+    selectedChar,
+    scalingStat,
+    extraFlatBuff,
+    extraPercentBuff,
+    skillMultiplier,
+    extraDmgBonus,
+    reaction,
+    enemyLevel,
+    enemyRes,
+    resShred,
+    defShred,
+  ]);
+
+  const accentColor = selectedChar
+    ? ELEMENT_COLORS[selectedChar.element]
+    : "#38a3e8";
+
+  return (
+    <div className="g-app">
+      {/* UID 検索フォーム */}
+      <section className="g-search-card">
+        <form onSubmit={handleFetchUid} className="g-search-form">
+          <div className="g-search-input-wrap">
+            <label htmlFor="uid-input" className="g-sr-only">
+              原神 UID
+            </label>
+            <input
+              id="uid-input"
+              type="text"
+              inputMode="numeric"
+              value={uidInput}
+              onChange={(e) => setUidInput(e.target.value)}
+              placeholder="原神の UID（9〜10桁の数字）を入力 例：800000000"
+              className="g-search-input"
+              maxLength={10}
+            />
+            <button
+              type="submit"
+              className="g-btn g-btn--primary"
+              disabled={loading}
+            >
+              {loading ? "取得中..." : "ビルドを取得"}
+            </button>
+          </div>
+          <div className="g-search-actions">
+            <button
+              type="button"
+              className="g-btn g-btn--ghost"
+              onClick={handleLoadDemo}
+            >
+              サンプルデータで試す（雷電将軍・胡桃）
+            </button>
+            <span className="g-search-hint">
+              ※ゲーム内のプロフィール「キャラクター詳細を公開」が ON のキャラを取得します
+            </span>
+          </div>
+        </form>
+
+        {error && (
+          <p className="g-alert" role="alert">
+            {error}
+          </p>
+        )}
+      </section>
+
+      {/* プレイヤー情報＆キャラセレクター */}
+      {player && (
+        <>
+          <section className="g-player-bar">
+            <div className="g-player-meta">
+              <strong>{player.nickname}</strong>
+              <span className="g-pill">UID: {player.uid}</span>
+              <span className="g-pill">冒険ランク {player.level}</span>
+              <span className="g-pill">世界ランク {player.worldLevel}</span>
+              {player.isDemo && (
+                <span className="g-pill is-demo">デモ表示中</span>
+              )}
+            </div>
+
+            <div className="g-char-tabs" role="tablist" aria-label="キャラクター選択">
+              {player.characters.map((char, idx) => {
+                const isActive = idx === selectedIndex;
+                return (
+                  <button
+                    key={`${char.avatarId}-${idx}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    className={`g-char-tab ${isActive ? "is-active" : ""}`}
+                    style={
+                      isActive
+                        ? { borderColor: ELEMENT_COLORS[char.element] }
+                        : undefined
+                    }
+                    onClick={() => handleSelectCharacter(idx)}
+                  >
+                    {char.iconUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={char.iconUrl}
+                        alt={char.name}
+                        className="g-char-tab__img"
+                      />
+                    )}
+                    <div className="g-char-tab__info">
+                      <span className="g-char-tab__name">{char.name}</span>
+                      <span className="g-char-tab__sub">
+                        Lv.{char.level} / {char.constellation}凸
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* 選択キャラの詳細・スコア・ダメージ計算 */}
+          {selectedChar && (
+            <div
+              className="g-workspace"
+              style={{ "--elem-color": accentColor } as React.CSSProperties}
+            >
+              {/* 上段：キャラステータス＆武器 */}
+              <section className="g-grid-2">
+                <div className="g-panel">
+                  <div className="g-char-hero">
+                    {selectedChar.iconUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={selectedChar.iconUrl}
+                        alt={selectedChar.name}
+                        className="g-char-hero__img"
+                      />
+                    )}
+                    <div>
+                      <h2 className="g-char-hero__name">{selectedChar.name}</h2>
+                      <p className="g-char-hero__meta">
+                        Lv.{selectedChar.level} ／ 命ノ星座 {selectedChar.constellation}凸 ／ 天賦{" "}
+                        {selectedChar.talents.join(" / ")}
+                      </p>
+                      {selectedChar.setBonuses.length > 0 && (
+                        <div className="g-set-tags">
+                          {selectedChar.setBonuses.map((s) => (
+                            <span key={s.name} className="g-set-tag">
+                              {s.name} ({s.count})
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <dl className="g-stat-grid">
+                    <div>
+                      <dt>HP上限</dt>
+                      <dd>{selectedChar.stats.maxHp.toLocaleString()}</dd>
+                    </div>
+                    <div>
+                      <dt>攻撃力</dt>
+                      <dd>{selectedChar.stats.atk.toLocaleString()}</dd>
+                    </div>
+                    <div>
+                      <dt>防御力</dt>
+                      <dd>{selectedChar.stats.def.toLocaleString()}</dd>
+                    </div>
+                    <div>
+                      <dt>元素熟知</dt>
+                      <dd>{selectedChar.stats.em.toLocaleString()}</dd>
+                    </div>
+                    <div>
+                      <dt>会心率</dt>
+                      <dd>{selectedChar.stats.critRate.toFixed(1)}%</dd>
+                    </div>
+                    <div>
+                      <dt>会心ダメージ</dt>
+                      <dd>{selectedChar.stats.critDmg.toFixed(1)}%</dd>
+                    </div>
+                    <div>
+                      <dt>元素チャージ効率</dt>
+                      <dd>{selectedChar.stats.er.toFixed(1)}%</dd>
+                    </div>
+                    <div>
+                      <dt>{selectedChar.stats.elemDmgLabel}</dt>
+                      <dd>{selectedChar.stats.elemDmgBonus.toFixed(1)}%</dd>
+                    </div>
+                  </dl>
+                </div>
+
+                {/* 右：装備武器＋総合スコアカード */}
+                <div className="g-col-stack">
+                  {selectedChar.weapon && (
+                    <div className="g-panel g-weapon-card">
+                      {selectedChar.weapon.iconUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={selectedChar.weapon.iconUrl}
+                          alt={selectedChar.weapon.name}
+                          className="g-weapon-card__img"
+                        />
+                      )}
+                      <div className="g-weapon-card__body">
+                        <span className="g-kicker">WEAPON</span>
+                        <h3 className="g-weapon-card__name">
+                          {selectedChar.weapon.name}
+                        </h3>
+                        <p className="g-weapon-card__meta">
+                          Lv.{selectedChar.weapon.level} ／ 精錬ランク{" "}
+                          {selectedChar.weapon.refinement} ／ 基礎攻撃力{" "}
+                          {selectedChar.weapon.baseAtk}
+                          {selectedChar.weapon.subStat &&
+                            ` ／ ${selectedChar.weapon.subStat.label} ${selectedChar.weapon.subStat.value}${selectedChar.weapon.subStat.isPercent ? "%" : ""}`}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="g-panel g-score-hero">
+                    <div className="g-score-hero__head">
+                      <div>
+                        <span className="g-kicker">ARTIFACT SCORE</span>
+                        <h3 className="g-panel-title">聖遺物トータルスコア</h3>
+                      </div>
+                      <span className={`g-rank-badge is-${totalRank.tone}`}>
+                        {totalRank.rank}
+                      </span>
+                    </div>
+                    <p className="g-score-hero__value">
+                      <strong>{totalScore.toFixed(1)}</strong>
+                      <span>pt</span>
+                    </p>
+                    <div className="g-basis-pills">
+                      {SCORE_BASIS_OPTIONS.map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          className={`g-basis-pill ${
+                            scoreBasis === opt.id ? "is-active" : ""
+                          }`}
+                          onClick={() => setScoreBasis(opt.id)}
+                          title={opt.formula}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="g-formula-note">
+                      計算式：
+                      {
+                        SCORE_BASIS_OPTIONS.find((o) => o.id === scoreBasis)
+                          ?.formula
+                      }
+                    </p>
+                  </div>
+                </div>
+              </section>
+
+              {/* 中段：聖遺物5部位カード */}
+              <section className="g-panel">
+                <div className="g-panel-head">
+                  <h3 className="g-panel-title">聖遺物内訳（5部位）</h3>
+                </div>
+                <div className="g-artifact-grid">
+                  {artifactScores.map(({ artifact, score }) => {
+                    const rank = getPieceRank(score);
+                    return (
+                      <div key={artifact.slot} className="g-artifact-card">
+                        <div className="g-artifact-card__head">
+                          {artifact.iconUrl && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={artifact.iconUrl}
+                              alt={artifact.name}
+                              className="g-artifact-card__img"
+                            />
+                          )}
+                          <div className="g-artifact-card__title-wrap">
+                            <span className="g-artifact-card__slot">
+                              {artifact.slotLabel} +{artifact.level}
+                            </span>
+                            <strong className="g-artifact-card__set">
+                              {artifact.setName}
+                            </strong>
+                          </div>
+                          <span className={`g-rank-badge is-sm is-${rank.tone}`}>
+                            {rank.rank}
+                          </span>
+                        </div>
+
+                        <div className="g-artifact-card__main">
+                          <span>{artifact.mainStat.label}</span>
+                          <strong>
+                            {artifact.mainStat.value}
+                            {artifact.mainStat.isPercent ? "%" : ""}
+                          </strong>
+                        </div>
+
+                        <ul className="g-artifact-card__subs">
+                          {artifact.substats.map((sub, i) => (
+                            <li key={`${sub.propId}-${i}`}>
+                              <span>{sub.label}</span>
+                              <strong>
+                                +{sub.value}
+                                {sub.isPercent ? "%" : ""}
+                              </strong>
+                            </li>
+                          ))}
+                        </ul>
+
+                        <div className="g-artifact-card__score">
+                          <span>スコア</span>
+                          <strong>{score.toFixed(1)}</strong>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* 下段：簡易ダメージ計算機 */}
+              <section className="g-panel g-dmg-panel">
+                <div className="g-panel-head">
+                  <div>
+                    <span className="g-kicker">DAMAGE SIMULATOR</span>
+                    <h3 className="g-panel-title">
+                      簡易ダメージ計算機（{selectedChar.name} の実ステータス反映済み）
+                    </h3>
+                  </div>
+                </div>
+
+                {damageResult && (
+                  <div className="g-dmg-results">
+                    <div className="g-dmg-box">
+                      <span>非会心ダメージ</span>
+                      <strong>{damageResult.nonCrit.toLocaleString()}</strong>
+                    </div>
+                    <div className="g-dmg-box is-crit">
+                      <span>会心ダメージ</span>
+                      <strong>{damageResult.crit.toLocaleString()}</strong>
+                    </div>
+                    <div className="g-dmg-box is-expected">
+                      <span>期待値ダメージ（会心率 {selectedChar.stats.critRate.toFixed(1)}%）</span>
+                      <strong>{damageResult.expected.toLocaleString()}</strong>
+                    </div>
+                  </div>
+                )}
+
+                <div className="g-dmg-controls">
+                  <label className="g-field">
+                    <span>参照ステータス</span>
+                    <select
+                      value={scalingStat}
+                      onChange={(e) =>
+                        setScalingStat(e.target.value as ScalingStat)
+                      }
+                    >
+                      <option value="atk">
+                        攻撃力（現在 {selectedChar.stats.atk.toLocaleString()}）
+                      </option>
+                      <option value="hp">
+                        HP上限（現在 {selectedChar.stats.maxHp.toLocaleString()}）
+                      </option>
+                      <option value="def">
+                        防御力（現在 {selectedChar.stats.def.toLocaleString()}）
+                      </option>
+                    </select>
+                  </label>
+
+                  <label className="g-field">
+                    <span>スキル倍率（%）</span>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="0"
+                      value={skillMultiplier}
+                      onChange={(e) =>
+                        setSkillMultiplier(Number(e.target.value) || 0)
+                      }
+                    />
+                  </label>
+
+                  <label className="g-field">
+                    <span>元素反応</span>
+                    <select
+                      value={reaction}
+                      onChange={(e) =>
+                        setReaction(e.target.value as ReactionType)
+                      }
+                    >
+                      {REACTION_OPTIONS.map((opt) => (
+                        <option key={opt.id} value={opt.id}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="g-field">
+                    <span>追加固定値バフ（例：ベネット +1000）</span>
+                    <input
+                      type="number"
+                      step="10"
+                      value={extraFlatBuff}
+                      onChange={(e) =>
+                        setExtraFlatBuff(Number(e.target.value) || 0)
+                      }
+                    />
+                  </label>
+
+                  <label className="g-field">
+                    <span>追加 % バフ（例：旧貴族 +20%）</span>
+                    <input
+                      type="number"
+                      step="1"
+                      value={extraPercentBuff}
+                      onChange={(e) =>
+                        setExtraPercentBuff(Number(e.target.value) || 0)
+                      }
+                    />
+                  </label>
+
+                  <label className="g-field">
+                    <span>追加ダメバフ %（例：万葉・フリーナ）</span>
+                    <input
+                      type="number"
+                      step="1"
+                      value={extraDmgBonus}
+                      onChange={(e) =>
+                        setExtraDmgBonus(Number(e.target.value) || 0)
+                      }
+                    />
+                  </label>
+
+                  <label className="g-field">
+                    <span>敵レベル</span>
+                    <input
+                      type="number"
+                      min="1"
+                      max="110"
+                      value={enemyLevel}
+                      onChange={(e) =>
+                        setEnemyLevel(Number(e.target.value) || 90)
+                      }
+                    />
+                  </label>
+
+                  <label className="g-field">
+                    <span>敵の元素耐性（%）</span>
+                    <input
+                      type="number"
+                      step="5"
+                      value={enemyRes}
+                      onChange={(e) => setEnemyRes(Number(e.target.value) || 0)}
+                    />
+                  </label>
+
+                  <label className="g-field">
+                    <span>耐性ダウン %（例：翠緑 40%）</span>
+                    <input
+                      type="number"
+                      step="5"
+                      min="0"
+                      value={resShred}
+                      onChange={(e) => setResShred(Number(e.target.value) || 0)}
+                    />
+                  </label>
+
+                  <label className="g-field">
+                    <span>防御ダウン / 無視 %（例：雷電2凸 60%）</span>
+                    <input
+                      type="number"
+                      step="5"
+                      min="0"
+                      max="100"
+                      value={defShred}
+                      onChange={(e) => setDefShred(Number(e.target.value) || 0)}
+                    />
+                  </label>
+                </div>
+              </section>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
