@@ -476,30 +476,47 @@ export default function ScoreShareCardModal({
         ctx.fillStyle = elemAura;
         ctx.fillRect(0, 0, W, H);
 
-        // 2) キャラ背後の黄金の光輪（セレスティア・ハロー）
+        // 2) キャラ背後の黄金の光輪（左側）＋ 反対の右側に巨大な黄金アストロラーベ天球儀＆元素紋章
         ctx.save();
         const haloX = W * 0.24;
         const haloY = H * 0.36;
         const haloGrad = ctx.createRadialGradient(haloX, haloY, 30, haloX, haloY, 240);
-        haloGrad.addColorStop(0, "rgba(255, 224, 120, 0.38)");
-        haloGrad.addColorStop(0.55, "rgba(245, 158, 11, 0.14)");
+        haloGrad.addColorStop(0, "rgba(255, 224, 120, 0.36)");
+        haloGrad.addColorStop(0.55, "rgba(245, 158, 11, 0.12)");
         haloGrad.addColorStop(1, "rgba(245, 158, 11, 0)");
         ctx.fillStyle = haloGrad;
         ctx.fillRect(0, 0, W, H);
 
-        ctx.strokeStyle = "rgba(253, 224, 71, 0.65)";
+        ctx.strokeStyle = "rgba(253, 224, 71, 0.62)";
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(haloX, haloY, 178, 0, Math.PI * 2);
         ctx.stroke();
 
-        ctx.strokeStyle = "rgba(253, 224, 71, 0.32)";
-        ctx.lineWidth = 1;
-        ctx.setLineDash([8, 10]);
-        ctx.beginPath();
-        ctx.arc(haloX, haloY, 204, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
+        // 右側の特別な黄金アストロラーベ天球儀＆元素紋章
+        const rx = W * 0.82;
+        const ry = H * 0.52;
+        const rightAura = ctx.createRadialGradient(rx, ry, 20, rx, ry, 340);
+        rightAura.addColorStop(0, "rgba(253, 224, 71, 0.28)");
+        rightAura.addColorStop(0.5, "rgba(245, 158, 11, 0.12)");
+        rightAura.addColorStop(1, "rgba(245, 158, 11, 0)");
+        ctx.fillStyle = rightAura;
+        ctx.fillRect(W * 0.38, 0, W * 0.62, H);
+
+        drawMagicCircle(ctx, rx, ry, 245, "rgba(253, 224, 71, 0.45)");
+        drawMagicCircle(ctx, rx, ry, 165, "rgba(255, 243, 176, 0.32)");
+
+        // 右側アストロラーベ中心に元素マークの黄金透かし
+        ctx.save();
+        ctx.translate(rx - 130, ry - 130);
+        ctx.scale(2.6, 2.6);
+        const embPath = new Path2D(ELEMENT_EMBLEM_PATHS[character.element]);
+        ctx.fillStyle = "rgba(253, 224, 71, 0.16)";
+        ctx.fill(embPath, "evenodd");
+        ctx.strokeStyle = "rgba(254, 240, 138, 0.42)";
+        ctx.lineWidth = 0.9;
+        ctx.stroke(embPath);
+        ctx.restore();
         ctx.restore();
 
         // 3) ★5ガチャ演出風の黄金の流星ライン（3本）
@@ -712,28 +729,6 @@ export default function ScoreShareCardModal({
         ctx.lineWidth = 2.2;
       }
       ctx.stroke();
-
-      // SSランク：特別称号リボン（Canvas上端中央）
-      if (activeRankTier === "ss") {
-        const ribW = 280;
-        const ribX = (W - ribW) / 2;
-        drawRoundedRect(ctx, ribX, 8, ribW, 28, 14);
-        const ribGrad = ctx.createLinearGradient(ribX, 8, ribX + ribW, 36);
-        ribGrad.addColorStop(0, "#b45309");
-        ribGrad.addColorStop(0.5, "#f59e0b");
-        ribGrad.addColorStop(1, "#b45309");
-        ctx.fillStyle = ribGrad;
-        ctx.fill();
-        ctx.strokeStyle = "#fef08a";
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = "#fffbeb";
-        ctx.font = "800 11.5px 'Montserrat', sans-serif";
-        ctx.fillText("★5 CELESTIAL MASTERPIECE", W / 2, 22);
-      }
 
       ctx.fillStyle = goldText;
       ctx.font = "16px serif";
@@ -1200,11 +1195,18 @@ export default function ScoreShareCardModal({
                 </div>
               )}
 
-              {/* SSランク：★5セレスティア金色流星 × 限定ポスター背景 */}
+              {/* SSランク：左側黄金光輪＆流星 ＋ 右側黄金アストロラーベ天球儀＆元素紋章 */}
               {activeRankTier === "ss" && (
                 <div className="g-celestial-ss-layer">
                   <div className="g-celestial-ss-aura" />
                   <div className="g-celestial-ss-halo" />
+                  <div className="g-celestial-ss-right-bg">
+                    <div className="g-celestial-astrolabe" />
+                    <ElementEmblemSvg
+                      element={character.element}
+                      className="g-celestial-right-emblem"
+                    />
+                  </div>
                   <span className="g-celestial-meteor is-1" />
                   <span className="g-celestial-meteor is-2" />
                   <span className="g-celestial-meteor is-3" />
@@ -1248,11 +1250,6 @@ export default function ScoreShareCardModal({
 
             {/* フレーム装飾 */}
             <div className="g-art-card__frame">
-              {activeRankTier === "ss" && (
-                <div className="g-ss-masterpiece-ribbon">
-                  ★5 CELESTIAL MASTERPIECE
-                </div>
-              )}
               <span className="g-share-card__corner is-tl" aria-hidden="true">✦</span>
               <span className="g-share-card__corner is-tr" aria-hidden="true">✦</span>
               <span className="g-share-card__corner is-bl" aria-hidden="true">✦</span>

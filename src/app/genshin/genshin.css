@@ -4072,8 +4072,8 @@ body:has(.g-char-dock) .lab-footer {
 
 .g-art-card.is-rank-ss .g-art-card__fade {
   background:
-    linear-gradient(90deg, transparent 0%, transparent 26%, rgba(6, 9, 22, 0.55) 54%, rgba(6, 9, 22, 0.78) 100%),
-    linear-gradient(180deg, transparent 54%, rgba(6, 9, 22, 0.86) 100%);
+    linear-gradient(90deg, transparent 0%, transparent 26%, rgba(6, 9, 22, 0.42) 54%, rgba(6, 9, 22, 0.56) 100%),
+    linear-gradient(180deg, transparent 56%, rgba(6, 9, 22, 0.8) 100%);
 }
 
 /* SSランク：限定ポスター風・極太タイポ＆24Kゴールドスコア */
@@ -4098,28 +4098,72 @@ body:has(.g-char-dock) .lab-footer {
   color: transparent;
 }
 
-/* 上部中央の特別称号リボン */
-.g-ss-masterpiece-ribbon {
-  align-self: center;
-  margin-top: -8px;
-  padding: 4px 18px;
-  border-radius: 9999px;
-  background: linear-gradient(90deg, #92400e 0%, #f59e0b 50%, #92400e 100%);
-  border: 1px solid #fef08a;
-  color: #fffbeb;
-  font-family: var(--font-en), sans-serif;
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.42);
-}
-
-/* ★5セレスティア金色流星＆黄金光輪レイヤー */
+/* ★5金色流星＆黄金光輪＋右側アストロラーベ天球儀レイヤー */
 .g-celestial-ss-layer {
   position: absolute;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
+}
+
+/* 右側の特別な背景：黄金の天球アストロラーベ＋元素紋章 */
+.g-celestial-ss-right-bg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 62%;
+  background: radial-gradient(
+    circle 340px at 72% 52%,
+    rgba(253, 224, 71, 0.24) 0%,
+    rgba(245, 158, 11, 0.1) 46%,
+    transparent 74%
+  );
+  overflow: hidden;
+}
+
+.g-celestial-astrolabe {
+  position: absolute;
+  top: 52%;
+  right: -54px;
+  width: 440px;
+  height: 440px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  border: 2px solid rgba(253, 224, 71, 0.52);
+  box-shadow:
+    0 0 32px rgba(245, 158, 11, 0.22),
+    inset 0 0 28px rgba(253, 224, 71, 0.14);
+}
+
+.g-celestial-astrolabe::before,
+.g-celestial-astrolabe::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+
+.g-celestial-astrolabe::before {
+  inset: 34px;
+  border: 1.5px dashed rgba(254, 240, 138, 0.48);
+}
+
+.g-celestial-astrolabe::after {
+  inset: 78px;
+  border: 1.5px solid rgba(253, 224, 71, 0.42);
+  transform: rotate(45deg);
+  border-radius: 18%;
+}
+
+.g-celestial-right-emblem {
+  position: absolute;
+  top: 52%;
+  right: 48px;
+  width: 240px;
+  height: 240px;
+  transform: translateY(-50%) rotate(-8deg);
+  color: rgba(253, 224, 71, 0.2);
+  filter: drop-shadow(0 0 18px rgba(245, 158, 11, 0.38));
 }
 
 /* 元素カラー最大彩度のポスターオーラ */
