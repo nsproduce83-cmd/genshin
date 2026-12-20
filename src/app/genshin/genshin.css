@@ -748,59 +748,237 @@ body:has(.g-theme) .lab-footer a {
   accent-color: #3c9be8;
 }
 
-/* 名刺風ビルドカード本体 */
+/* キャラ背景アート多用・奇抜ビルドカード本体 */
 .g-card-stage {
   display: flex;
   justify-content: center;
 }
 
-.g-share-card {
+.g-art-card {
   position: relative;
   width: 100%;
-  border-radius: 20px;
+  border-radius: 22px;
   padding: 12px;
   overflow: hidden;
-  box-shadow: 0 18px 44px rgba(30, 42, 66, 0.18);
+  box-shadow: 0 22px 54px rgba(15, 23, 42, 0.28);
 }
 
-.g-share-card.is-light {
-  --sc-card-bg: rgba(255, 255, 255, 0.8);
-  --sc-sub-bg: rgba(244, 248, 255, 0.92);
-  --sc-text: #1e2a42;
-  --sc-muted: #5b6a84;
-  --sc-gold: #a67c2e;
-  --sc-border: rgba(197, 155, 72, 0.45);
-  --sc-border-soft: rgba(197, 155, 72, 0.24);
-  background:
-    radial-gradient(circle at 12% 16%, color-mix(in srgb, var(--elem-color) 20%, transparent), transparent 46%),
-    radial-gradient(circle at 88% 84%, rgba(212, 175, 90, 0.24), transparent 48%),
-    linear-gradient(135deg, #e7f3ff 0%, #fafbff 48%, #fcf5e6 100%);
-  color: var(--sc-text);
-}
-
-.g-share-card.is-dark {
-  --sc-card-bg: rgba(17, 25, 45, 0.72);
-  --sc-sub-bg: rgba(27, 38, 66, 0.85);
-  --sc-text: #f1f5f9;
-  --sc-muted: #94a3b8;
+/* テーマ1: 立ち絵インパクト（デフォルト） */
+.g-art-card.is-splash {
+  --sc-card-bg: rgba(13, 20, 38, 0.78);
+  --sc-sub-bg: rgba(24, 35, 62, 0.86);
+  --sc-text: #f8fafc;
+  --sc-muted: #a6b4ce;
   --sc-gold: #e5c985;
-  --sc-border: rgba(229, 201, 133, 0.42);
-  --sc-border-soft: rgba(229, 201, 133, 0.2);
-  background:
-    radial-gradient(circle at 12% 16%, color-mix(in srgb, var(--elem-color) 28%, transparent), transparent 48%),
-    radial-gradient(circle at 88% 84%, rgba(212, 175, 90, 0.18), transparent 48%),
-    linear-gradient(135deg, #10182b 0%, #17223b 52%, #1e2038 100%);
+  --sc-highlight: var(--elem-glow);
+  --sc-border: color-mix(in srgb, var(--elem-glow) 60%, rgba(255, 255, 255, 0.2));
+  --sc-border-soft: rgba(255, 255, 255, 0.16);
+  background: linear-gradient(135deg, #0b1020 0%, #131c33 52%, #0c1324 100%);
   color: var(--sc-text);
 }
 
-.g-share-card__frame {
+/* テーマ2: 奇抜プリズム（TCG・ホログラム残像風） */
+.g-art-card.is-prism {
+  --sc-card-bg: rgba(22, 14, 48, 0.8);
+  --sc-sub-bg: rgba(40, 24, 80, 0.86);
+  --sc-text: #ffffff;
+  --sc-muted: #c7b8e8;
+  --sc-gold: #f9a8d4;
+  --sc-highlight: var(--elem-glow);
+  --sc-border: color-mix(in srgb, var(--elem-secondary) 72%, #38bdf8);
+  --sc-border-soft: rgba(249, 168, 212, 0.24);
+  background:
+    linear-gradient(125deg, #160a2e 0%, #24124d 45%, #0c1f3a 100%);
+  color: var(--sc-text);
+}
+
+/* テーマ3: 幻想ライト（明るい立ち絵アート） */
+.g-art-card.is-celestia {
+  --sc-card-bg: rgba(255, 255, 255, 0.8);
+  --sc-sub-bg: rgba(242, 247, 255, 0.92);
+  --sc-text: #1c2740;
+  --sc-muted: #53627d;
+  --sc-gold: #a07424;
+  --sc-highlight: var(--elem-color);
+  --sc-border: rgba(197, 155, 72, 0.55);
+  --sc-border-soft: rgba(197, 155, 72, 0.28);
+  background: linear-gradient(135deg, #e5f2ff 0%, #fbf9f2 50%, #e7f6f8 100%);
+  color: var(--sc-text);
+}
+
+/* 多層背景グラフィック */
+.g-art-card__bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.g-art-card__slash {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 52% 0, 36% 100%, 0 100%);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--elem-glow) 46%, transparent) 0%,
+    color-mix(in srgb, var(--elem-secondary) 24%, transparent) 100%
+  );
+}
+
+.g-art-card.is-prism .g-art-card__slash {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--elem-glow) 62%, transparent) 0%,
+    color-mix(in srgb, var(--elem-secondary) 48%, transparent) 58%,
+    rgba(56, 189, 248, 0.3) 100%
+  );
+}
+
+.g-art-card.is-celestia .g-art-card__slash {
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--elem-glow) 26%, transparent) 0%,
+    rgba(229, 201, 133, 0.24) 100%
+  );
+}
+
+.g-art-card__slash-line {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 44%;
+  width: 3px;
+  transform: rotate(13deg);
+  background: linear-gradient(
+    180deg,
+    transparent,
+    var(--sc-border),
+    transparent
+  );
+  box-shadow: 10px 0 0 rgba(255, 255, 255, 0.14);
+}
+
+.g-art-card__watermark {
+  position: absolute;
+  top: 46%;
+  left: 54%;
+  transform: translate(-50%, -50%) rotate(-9deg);
+  font-family: var(--font-en), sans-serif;
+  font-size: clamp(92px, 14vw, 175px);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.055);
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--elem-glow) 28%, transparent);
+  user-select: none;
+}
+
+.g-art-card.is-prism .g-art-card__watermark {
+  color: rgba(255, 255, 255, 0.09);
+  -webkit-text-stroke: 2px color-mix(in srgb, var(--elem-secondary) 45%, transparent);
+}
+
+.g-art-card.is-celestia .g-art-card__watermark {
+  color: color-mix(in srgb, var(--elem-color) 8%, transparent);
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--elem-color) 18%, transparent);
+}
+
+/* 幾何学魔法陣（CSS二重リング＋回転正方形） */
+.g-art-card__magic-circle {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--elem-glow) 36%, transparent);
+}
+
+.g-art-card__magic-circle::before,
+.g-art-card__magic-circle::after {
+  content: "";
+  position: absolute;
+  inset: 14%;
+  border: 1px solid color-mix(in srgb, var(--sc-gold) 36%, transparent);
+}
+
+.g-art-card__magic-circle::before {
+  border-radius: 50%;
+  border-style: dashed;
+}
+
+.g-art-card__magic-circle::after {
+  inset: 18%;
+  transform: rotate(45deg);
+}
+
+.g-art-card__magic-circle.is-main {
+  width: 390px;
+  height: 390px;
+  top: 50%;
+  left: 19%;
+  transform: translate(-50%, -50%);
+}
+
+.g-art-card__magic-circle.is-sub {
+  width: 240px;
+  height: 240px;
+  top: -40px;
+  right: -30px;
+  opacity: 0.65;
+}
+
+/* キャラ立ち絵アート */
+.g-art-card__splash {
+  position: absolute;
+  top: -18px;
+  left: -44px;
+  width: 54%;
+  height: calc(100% + 36px);
+  object-fit: cover;
+  object-position: center 22%;
+  filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.45));
+}
+
+.g-art-card__splash.is-echo {
+  left: -14px;
+  top: -6px;
+  opacity: 0.36;
+  filter: hue-rotate(55deg) saturate(2) contrast(1.15);
+  mix-blend-mode: screen;
+}
+
+.g-art-card.is-celestia .g-art-card__splash {
+  filter: drop-shadow(0 10px 24px rgba(30, 42, 66, 0.22));
+}
+
+.g-art-card__fade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 0%, transparent 24%, rgba(11, 16, 32, 0.72) 48%, rgba(11, 16, 32, 0.92) 72%),
+    linear-gradient(180deg, transparent 52%, rgba(8, 12, 24, 0.92) 100%);
+}
+
+.g-art-card.is-prism .g-art-card__fade {
+  background:
+    linear-gradient(90deg, transparent 0%, transparent 24%, rgba(20, 11, 41, 0.7) 48%, rgba(16, 12, 38, 0.9) 72%),
+    linear-gradient(180deg, transparent 52%, rgba(16, 8, 34, 0.92) 100%);
+}
+
+.g-art-card.is-celestia .g-art-card__fade {
+  background:
+    linear-gradient(90deg, transparent 0%, transparent 24%, rgba(250, 251, 255, 0.7) 48%, rgba(250, 251, 255, 0.92) 72%),
+    linear-gradient(180deg, transparent 52%, rgba(250, 249, 244, 0.94) 100%);
+}
+
+/* フレーム＆コンテンツ */
+.g-art-card__frame {
   position: relative;
+  z-index: 1;
   border: 1.5px solid var(--sc-border);
-  border-radius: 14px;
-  padding: 20px 24px 16px;
+  border-radius: 15px;
+  padding: 18px 20px 14px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .g-share-card__corner {
@@ -815,161 +993,257 @@ body:has(.g-theme) .lab-footer a {
 .g-share-card__corner.is-bl { bottom: 8px; left: 10px; }
 .g-share-card__corner.is-br { bottom: 8px; right: 10px; }
 
-.g-share-card__header {
+.g-art-card__layout {
+  display: grid;
+  grid-template-columns: 0.78fr 1.22fr;
+  gap: 18px;
+  min-height: 460px;
+}
+
+@media (max-width: 860px) {
+  .g-art-card__layout {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+  .g-art-card__splash {
+    width: 100%;
+    height: 360px;
+    left: 0;
+  }
+  .g-art-card__hero-col {
+    min-height: 280px;
+  }
+}
+
+/* 左：キャラアート魅せエリア */
+.g-art-card__hero-col {
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
   justify-content: space-between;
   gap: 16px;
-  flex-wrap: wrap;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--sc-border-soft);
 }
 
-.g-share-card__eyebrow {
-  display: block;
-  font-family: var(--font-en), sans-serif;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--sc-gold);
+.g-art-card__elem-badge {
+  align-self: flex-start;
+  padding: 5px 13px;
+  border-radius: 9999px;
+  background: var(--sc-card-bg);
+  border: 1px solid var(--sc-border);
+  font-family: var(--font-en), var(--font-jp), sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--sc-highlight);
+  backdrop-filter: blur(8px);
 }
 
-.g-share-card__char-name {
-  margin: 2px 0 2px;
-  font-family: var(--font-genshin-serif), var(--font-jp), serif;
-  font-size: 26px;
-  line-height: 1.2;
+.g-art-card__hero-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.g-share-card__char-sub {
+.g-art-card__char-name {
   margin: 0;
-  font-size: 12px;
+  font-family: var(--font-genshin-serif), var(--font-jp), serif;
+  font-size: clamp(28px, 3.2vw, 38px);
+  line-height: 1.15;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+
+.g-art-card.is-celestia .g-art-card__char-name {
+  text-shadow: 0 2px 12px rgba(255, 255, 255, 0.9);
+}
+
+.g-art-card__char-sub {
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  font-weight: 600;
   color: var(--sc-muted);
 }
 
-.g-share-card__player {
-  text-align: right;
+.g-art-card__weapon {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: var(--sc-card-bg);
+  border: 1px solid var(--sc-border-soft);
+  backdrop-filter: blur(10px);
+}
+
+.g-art-card__weapon-img {
+  width: 54px;
+  height: 54px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  background: var(--sc-sub-bg);
+}
+
+.g-art-card__weapon-info {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.g-share-card__player strong {
-  font-family: var(--font-genshin-serif), var(--font-jp), serif;
-  font-size: 16px;
+.g-art-card__weapon-info strong {
+  font-size: 13.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.g-share-card__player span {
+.g-art-card__weapon-info > span {
+  font-size: 11px;
+  color: var(--sc-muted);
+}
+
+.g-art-card__set-line {
+  color: var(--sc-highlight) !important;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 右：プレイヤー・スコアバナー・ステータス＆5部位 */
+.g-art-card__data-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.g-art-card__player-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.g-art-card__player-top strong {
+  font-family: var(--font-genshin-serif), var(--font-jp), serif;
+  font-size: 17px;
+}
+
+.g-art-card__player-top span {
   font-size: 11.5px;
   color: var(--sc-muted);
 }
 
-/* 3カラム本体 */
-.g-share-card__body {
-  display: grid;
-  grid-template-columns: 0.92fr 1.12fr 1.06fr;
+.g-art-card__score-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 14px;
-}
-
-@media (max-width: 820px) {
-  .g-share-card__body {
-    grid-template-columns: 1fr;
-  }
-  .g-share-card__player {
-    text-align: left;
-  }
-}
-
-.g-share-card__col {
-  padding: 14px;
-  border-radius: 12px;
+  padding: 14px 18px;
+  border-radius: 14px;
   background: var(--sc-card-bg);
-  border: 1px solid var(--sc-border-soft);
+  border: 1.5px solid var(--sc-border);
+  backdrop-filter: blur(10px);
+}
+
+.g-art-card__score-big {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 2px;
+  line-height: 1;
+}
+
+.g-art-card__score-big strong {
+  font-family: var(--font-en), sans-serif;
+  font-size: clamp(38px, 4.4vw, 52px);
+  font-weight: 900;
+  color: var(--sc-highlight);
+  font-variant-numeric: tabular-nums;
+}
+
+.g-art-card__score-big span {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--sc-muted);
+}
+
+.g-art-card__rank-stamp {
+  min-width: 82px;
+  padding: 8px 14px;
+  border-radius: 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  line-height: 1.05;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+}
+
+.g-art-card__rank-stamp small {
+  font-family: var(--font-en), sans-serif;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  opacity: 0.9;
+}
+
+.g-art-card__rank-stamp strong {
+  font-family: var(--font-en), sans-serif;
+  font-size: 28px;
+  font-weight: 900;
+}
+
+.g-art-card__rank-stamp.is-ss {
+  background: linear-gradient(135deg, #fbbf24 0%, #ea580c 100%);
+}
+
+.g-art-card__rank-stamp.is-s {
+  background: linear-gradient(135deg, #a855f7 0%, #4f46e5 100%);
+}
+
+.g-art-card__rank-stamp.is-a {
+  background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+}
+
+.g-art-card__rank-stamp.is-b {
+  background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+}
+
+.g-art-card__sub-grid {
+  display: grid;
+  grid-template-columns: 0.96fr 1.04fr;
+  gap: 12px;
+  flex: 1;
+}
+
+@media (max-width: 640px) {
+  .g-art-card__sub-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.g-art-card__glass-box {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--sc-card-bg);
+  border: 1px solid var(--sc-border-soft);
+  backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .g-share-card__mini-kicker {
   display: block;
   font-family: var(--font-en), sans-serif;
   font-size: 9.5px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.12em;
   color: var(--sc-gold);
 }
 
-.g-share-card__avatar-wrap {
-  display: flex;
-  justify-content: center;
-  padding: 2px 0;
-}
-
-.g-share-card__avatar {
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  border: 2.5px solid var(--elem-color);
-  background: var(--sc-sub-bg);
-  object-fit: cover;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
-}
-
-.g-share-card__weapon {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 10px;
-  border-radius: 10px;
-  background: var(--sc-sub-bg);
-  border: 1px solid var(--sc-border-soft);
-}
-
-.g-share-card__weapon-img {
-  width: 46px;
-  height: 46px;
-  border-radius: 8px;
-  flex-shrink: 0;
-  background: var(--sc-card-bg);
-}
-
-.g-share-card__weapon-info {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.g-share-card__weapon-info strong {
-  font-size: 12.5px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.g-share-card__weapon-info > span:last-child {
-  font-size: 11px;
-  color: var(--sc-muted);
-}
-
-.g-share-card__sets {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.g-share-card__set-pill {
-  padding: 5px 9px;
-  border-radius: 8px;
-  background: var(--sc-sub-bg);
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* 中央ステータス */
+/* ステータス一覧 */
 .g-share-card__stats {
   margin: 0;
   display: flex;
@@ -981,62 +1255,30 @@ body:has(.g-theme) .lab-footer a {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  padding: 6px 10px;
-  border-radius: 8px;
+  padding: 5.5px 9px;
+  border-radius: 7px;
   background: var(--sc-sub-bg);
 }
 
 .g-share-card__stats dt {
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--sc-muted);
 }
 
 .g-share-card__stats dd {
   margin: 0;
   font-family: var(--font-en), var(--font-jp), sans-serif;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .g-share-card__stats > div.is-accent dd {
-  color: var(--elem-color);
+  color: var(--sc-highlight);
 }
 
-/* 右スコア＆5部位 */
-.g-share-card__score-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.g-share-card__score-num {
-  display: flex;
-  align-items: baseline;
-  gap: 5px;
-  line-height: 1;
-}
-
-.g-share-card__score-num strong {
-  font-family: var(--font-en), sans-serif;
-  font-size: 38px;
-  color: var(--elem-color);
-  font-variant-numeric: tabular-nums;
-}
-
-.g-share-card__score-num span {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--sc-muted);
-}
-
-.g-share-card__basis {
-  margin: -4px 0 2px;
-  font-size: 11px;
-  color: var(--sc-muted);
-}
-
-.g-share-card__pieces {
+/* 5部位内訳 */
+.g-art-card__pieces {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1045,28 +1287,43 @@ body:has(.g-theme) .lab-footer a {
   gap: 6px;
 }
 
-.g-share-card__pieces li {
+.g-art-card__pieces li {
   display: grid;
   grid-template-columns: 36px 1fr auto 24px;
   align-items: center;
-  gap: 7px;
-  padding: 6px 8px;
+  gap: 8px;
+  padding: 7px 9px;
   border-radius: 8px;
   background: var(--sc-sub-bg);
-  font-size: 11px;
 }
 
-.g-share-card__slot-tag {
+.g-art-card__slot-tag {
   text-align: center;
-  padding: 2px 4px;
-  border-radius: 5px;
-  background: rgba(197, 155, 72, 0.16);
-  color: var(--sc-gold);
+  padding: 3px 4px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--sc-highlight) 18%, transparent);
+  color: var(--sc-highlight);
   font-weight: 700;
   font-size: 10.5px;
 }
 
-.g-share-card__piece-main {
+.g-art-card__piece-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.g-art-card__piece-meta span {
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.g-art-card__piece-meta small {
+  font-size: 9.5px;
   color: var(--sc-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -1075,20 +1332,21 @@ body:has(.g-theme) .lab-footer a {
 
 .g-share-card__piece-score {
   font-family: var(--font-en), sans-serif;
-  font-size: 12.5px;
+  font-size: 13.5px;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
 .g-share-card__piece-rank {
   text-align: right;
   font-family: var(--font-en), sans-serif;
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 800;
-  color: var(--elem-color);
+  color: var(--sc-highlight);
 }
 
-.g-share-card__piece-rank.is-ss { color: #d98218; }
-.g-share-card__piece-rank.is-s { color: #7c6cf0; }
+.g-share-card__piece-rank.is-ss { color: #f59e0b; }
+.g-share-card__piece-rank.is-s { color: #a855f7; }
 
 /* カードフッター */
 .g-share-card__footer {
