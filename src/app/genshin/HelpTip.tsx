@@ -21,7 +21,11 @@ export default function HelpTip({
 }: Props) {
   const [open, setOpen] = useState(false);
   const [useMobileSheet, setUseMobileSheet] = useState(false);
-  const wrapRef = useRef<HTMLDivElement>(null);
+  const [coords, setCoords] = useState<{ top: number; left: number } | null>(
+    null
+  );
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const checkViewport = () => {
@@ -32,6 +36,30 @@ export default function HelpTip({
     return () => window.removeEventListener("resize", checkViewport);
   }, []);
 
+  const updatePosition = () => {
+    if (!btnRef.current) return;
+    const rect = btnRef.current.getBoundingClientRect();
+    const popW = 280;
+    const margin = 12;
+    const top = rect.bottom + 8;
+    let left = align === "right" ? rect.right - popW : rect.left;
+    left = Math.max(margin, Math.min(left, window.innerWidth - popW - margin));
+    setCoords({ top, left });
+  };
+
+  useEffect(() => {
+    if (!open || useMobileSheet) return;
+    updatePosition();
+    const handleReposition = () => updatePosition();
+    window.addEventListener("scroll", handleReposition, { passive: true });
+    window.addEventListener("resize", handleReposition);
+    return () => {
+      window.removeEventListener("scroll", handleReposition);
+      window.removeEventListener("resize", handleReposition);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, useMobileSheet, align]);
+
   useEffect(() => {
     if (!open) return;
     const handleKey = (e: KeyboardEvent) => {
@@ -39,9 +67,14 @@ export default function HelpTip({
     };
     const handleOutside = (e: MouseEvent | TouchEvent) => {
       if (useMobileSheet) return;
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
-        setOpen(false);
+      const target = e.target as Node;
+      if (
+        btnRef.current?.contains(target) ||
+        popoverRef.current?.contains(target)
+      ) {
+        return;
       }
+      setOpen(false);
     };
     document.addEventListener("mousedown", handleOutside);
     document.addEventListener("touchstart", handleOutside);
@@ -53,70 +86,81 @@ export default function HelpTip({
     };
   }, [open, useMobileSheet]);
 
-  const mobileSheet =
-    open && useMobileSheet && typeof document !== "undefined"
-      ? createPortal(
-          <div
-            className="g-helptip-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-label={label}
-            onClick={() => setOpen(false)}
-          >
+  const portalContent =
+    open && typeof document !== "undefined"
+      ? useMobileSheet
+        ? createPortal(
             <div
-              className="g-helptip-modal__card"
-              onClick={(e) => e.stopPropagation()}
+              className="g-helptip-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-label={label}
+              onClick={() => setOpen(false)}
             >
-              <button
-                type="button"
-                className="g-helptip-modal__close"
-                aria-label="閉じる"
-                onClick={() => setOpen(false)}
+              <div
+                className="g-helptip-modal__card"
+                onClick={(e) => e.stopPropagation()}
               >
-                ✕
-              </button>
-              {children}
-            </div>
-          </div>,
-          document.body
-        )
+                <button
+                  type="button"
+                  className="g-helptip-modal__close"
+                  aria-label="閉じる"
+                  onClick={() => setOpen(false)}
+                >
+                  ✕
+                </button>
+                {children}
+              </div>
+            </div>,
+            document.body
+          )
+        : coords
+          ? createPortal(
+              <div
+                ref={popoverRef}
+                className="g-helptip__popover is-portal"
+                style={{ top: coords.top, left: coords.left }}
+                role="tooltip"
+                onMouseEnter={() => setOpen(true)}
+                onMouseLeave={() => setOpen(false)}
+                onClick={(e) => e.stopPropagation()}
+              >
+                {children}
+              </div>,
+              document.body
+            )
+          : null
       : null;
 
   return (
     <div
-      ref={wrapRef}
       className={`g-helptip ${open ? "is-open" : ""}`}
       onMouseEnter={() => {
-        if (!useMobileSheet && canHover()) setOpen(true);
+        if (!useMobileSheet && canHover()) {
+          updatePosition();
+          setOpen(true);
+        }
       }}
       onMouseLeave={() => {
         if (!useMobileSheet && canHover()) setOpen(false);
       }}
     >
       <button
+        ref={btnRef}
         type="button"
         className="g-helptip__btn"
         aria-label={label}
         aria-expanded={open}
         onClick={(e) => {
           e.stopPropagation();
+          if (!useMobileSheet) updatePosition();
           setOpen((prev) => !prev);
         }}
       >
         ?
       </button>
 
-      {open && !useMobileSheet && (
-        <div
-          className={`g-helptip__popover is-${align}`}
-          role="tooltip"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {children}
-        </div>
-      )}
-
-      {mobileSheet}
+      {portalContent}
     </div>
   );
 }
