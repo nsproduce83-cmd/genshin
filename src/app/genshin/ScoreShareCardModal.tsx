@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   SCORE_BASIS_OPTIONS,
   getPieceRank,
@@ -196,14 +197,19 @@ export default function ScoreShareCardModal({
 
   useEffect(() => {
     if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
   const elemMeta = ELEMENT_META[character.element];
   const splashUrl = splashFallback
@@ -759,7 +765,7 @@ export default function ScoreShareCardModal({
     }
   };
 
-  return (
+  return createPortal(
     <div
       className="g-card-modal-backdrop"
       role="dialog"
@@ -1083,6 +1089,7 @@ export default function ScoreShareCardModal({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
