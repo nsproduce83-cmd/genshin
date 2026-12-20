@@ -3348,3 +3348,104 @@ body:has(.g-char-dock) .lab-footer {
   line-height: 1.55;
   color: var(--g-muted);
 }
+
+/* =========================================================
+   Accordion Section Icons & Build Card Artifact Icons
+   ========================================================= */
+
+.g-acc-trigger__left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  flex: 1;
+}
+
+.g-acc-trigger__titles {
+  min-width: 0;
+  flex: 1;
+}
+
+.g-acc-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(197, 155, 72, 0.32);
+  background: rgba(255, 255, 255, 0.9);
+  color: #8f681d;
+  box-shadow: 0 3px 10px rgba(72, 112, 168, 0.08);
+}
+
+.g-acc-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.g-acc-icon.is-gold {
+  background: linear-gradient(135deg, #fff9e8 0%, #fef0c7 100%);
+  border-color: rgba(197, 155, 72, 0.48);
+  color: #9e6b14;
+}
+
+.g-acc-icon.is-teal {
+  background: linear-gradient(135deg, #ecfdf8 0%, #d1fae5 100%);
+  border-color: rgba(20, 160, 133, 0.35);
+  color: #0f8a72;
+}
+
+.g-acc-icon.is-elem {
+  background: color-mix(in srgb, var(--elem-color) 14%, #ffffff);
+  border-color: color-mix(in srgb, var(--elem-color) 42%, transparent);
+  color: var(--elem-color);
+}
+
+.g-acc-icon.is-amber {
+  background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+  border-color: rgba(234, 138, 28, 0.4);
+  color: #c2650c;
+}
+
+.g-acc-icon.is-purple {
+  background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+  border-color: rgba(139, 92, 246, 0.36);
+  color: #6d28d9;
+}
+
+.g-acc-icon.is-flame {
+  background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+  border-color: rgba(224, 90, 43, 0.38);
+  color: #d0441a;
+}
+
+/* 単体ビルドカード内の聖遺物アイコン */
+.g-art-card__piece-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: color-mix(in srgb, var(--sc-highlight) 16%, transparent);
+  border: 1px solid var(--sc-border-soft);
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .g-acc-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+
+  .g-acc-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .g-art-card__piece-icon {
+    width: 30px;
+    height: 30px;
+  }
+}

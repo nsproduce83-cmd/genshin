@@ -251,11 +251,15 @@ export default function ScoreShareCardModal({
       const isCelestia = cardTheme === "celestia";
       const isPrism = cardTheme === "prism";
 
-      const [rawSplashImg, charImg, weaponImg] = await Promise.all([
-        loadProxyImage(deriveSplashUrl(character.iconUrl)),
-        loadProxyImage(character.iconUrl),
-        loadProxyImage(character.weapon?.iconUrl),
-      ]);
+      const [rawSplashImg, charImg, weaponImg, ...artifactImgs] =
+        await Promise.all([
+          loadProxyImage(deriveSplashUrl(character.iconUrl)),
+          loadProxyImage(character.iconUrl),
+          loadProxyImage(character.weapon?.iconUrl),
+          ...artifactScores
+            .slice(0, 5)
+            .map(({ artifact }) => loadProxyImage(artifact.iconUrl)),
+        ]);
       const bgArtImg = rawSplashImg ?? charImg;
 
       // ===== 1. ベース背景グラデーション =====
@@ -667,23 +671,32 @@ export default function ScoreShareCardModal({
       artifactScores.slice(0, 5).forEach(({ artifact, score }, idx) => {
         const y = subY + 46 + idx * 64;
         const pRank = getPieceRank(score);
+        const artImg = artifactImgs[idx];
 
         drawRoundedRect(ctx, artX + 14, y, artW - 28, 54, 10);
         ctx.fillStyle = subFill;
         ctx.fill();
 
-        // 部位タグ
+        // 聖遺物アイコン（取得不可時は部位文字タグへフォールバック）
         const slotShort = SLOT_SHORT_LABELS[artifact.slot] ?? artifact.slotLabel;
-        drawRoundedRect(ctx, artX + 22, y + 13, 42, 28, 7);
+        drawRoundedRect(ctx, artX + 20, y + 6, 42, 42, 9);
         ctx.fillStyle = isCelestia
-          ? "rgba(197, 155, 72, 0.18)"
-          : `${elemMeta.glow}2c`;
+          ? "rgba(197, 155, 72, 0.16)"
+          : `${elemMeta.glow}24`;
         ctx.fill();
 
-        ctx.textAlign = "center";
-        ctx.fillStyle = highlightColor;
-        ctx.font = "700 12px 'Noto Sans JP', sans-serif";
-        ctx.fillText(slotShort, artX + 43, y + 31);
+        if (artImg) {
+          ctx.save();
+          drawRoundedRect(ctx, artX + 20, y + 6, 42, 42, 9);
+          ctx.clip();
+          ctx.drawImage(artImg, artX + 20, y + 6, 42, 42);
+          ctx.restore();
+        } else {
+          ctx.textAlign = "center";
+          ctx.fillStyle = highlightColor;
+          ctx.font = "700 12px 'Noto Sans JP', sans-serif";
+          ctx.fillText(slotShort, artX + 41, y + 31);
+        }
 
         // メインステ
         ctx.textAlign = "left";
@@ -695,15 +708,15 @@ export default function ScoreShareCardModal({
             `${artifact.mainStat.label} ${artifact.mainStat.value}${artifact.mainStat.isPercent ? "%" : ""}`,
             artW - 172
           ),
-          artX + 74,
+          artX + 72,
           y + 25
         );
 
         ctx.fillStyle = textMuted;
         ctx.font = "600 10.5px 'Noto Sans JP', sans-serif";
         ctx.fillText(
-          truncateText(ctx, artifact.setName, artW - 172),
-          artX + 74,
+          truncateText(ctx, `${slotShort} • ${artifact.setName}`, artW - 172),
+          artX + 72,
           y + 43
         );
 
@@ -985,19 +998,32 @@ export default function ScoreShareCardModal({
                       <ul className="g-art-card__pieces">
                         {artifactScores.slice(0, 5).map(({ artifact, score }) => {
                           const pRank = getPieceRank(score);
+                          const slotShort =
+                            SLOT_SHORT_LABELS[artifact.slot] ??
+                            artifact.slotLabel;
                           return (
                             <li key={artifact.slot}>
-                              <span className="g-art-card__slot-tag">
-                                {SLOT_SHORT_LABELS[artifact.slot] ??
-                                  artifact.slotLabel}
-                              </span>
+                              {artifact.iconUrl ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={artifact.iconUrl}
+                                  alt={artifact.slotLabel}
+                                  className="g-art-card__piece-icon"
+                                />
+                              ) : (
+                                <span className="g-art-card__slot-tag">
+                                  {slotShort}
+                                </span>
+                              )}
                               <div className="g-art-card__piece-meta">
                                 <span>
                                   {artifact.mainStat.label}{" "}
                                   {artifact.mainStat.value}
                                   {artifact.mainStat.isPercent ? "%" : ""}
                                 </span>
-                                <small>{artifact.setName}</small>
+                                <small>
+                                  {slotShort} • {artifact.setName}
+                                </small>
                               </div>
                               <strong className="g-share-card__piece-score">
                                 {score.toFixed(1)}

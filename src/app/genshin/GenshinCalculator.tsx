@@ -561,8 +561,15 @@ export default function GenshinCalculator() {
             onClick={() => toggleSection("vault")}
           >
             <div className="g-acc-trigger__left">
-              <span className="g-kicker">MY STORAGE (LOCAL)</span>
-              <h2 className="g-panel-title">保存済みビルド＆お気に入り編成</h2>
+              <span className="g-acc-icon is-gold" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                </svg>
+              </span>
+              <div className="g-acc-trigger__titles">
+                <span className="g-kicker">MY STORAGE (LOCAL)</span>
+                <h2 className="g-panel-title">保存済みビルド＆お気に入り編成</h2>
+              </div>
             </div>
             <div className="g-acc-trigger__right">
               <span className="g-acc-summary">
@@ -792,10 +799,20 @@ export default function GenshinCalculator() {
               onClick={() => toggleSection("party")}
             >
               <div className="g-acc-trigger__left">
-                <span className="g-kicker">PARTY BUILDER &amp; RESONANCE</span>
-                <h2 className="g-panel-title">
-                  4人編成＆元素共鳴チェック（{partyMembers.length}/4人）
-                </h2>
+                <span className="g-acc-icon is-teal" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg>
+                </span>
+                <div className="g-acc-trigger__titles">
+                  <span className="g-kicker">PARTY BUILDER &amp; RESONANCE</span>
+                  <h2 className="g-panel-title">
+                    4人編成＆元素共鳴チェック（{partyMembers.length}/4人）
+                  </h2>
+                </div>
               </div>
               <div className="g-acc-trigger__right">
                 <span className="g-acc-summary">
@@ -976,10 +993,19 @@ export default function GenshinCalculator() {
                   onClick={() => toggleSection("stats")}
                 >
                   <div className="g-acc-trigger__left">
-                    <span className="g-kicker">CHARACTER &amp; WEAPON</span>
-                    <h2 className="g-panel-title">
-                      {selectedChar.name} ステータス＆装備武器
-                    </h2>
+                    <span className="g-acc-icon is-elem" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        <path d="M12 8v8" />
+                        <path d="M8 12h8" />
+                      </svg>
+                    </span>
+                    <div className="g-acc-trigger__titles">
+                      <span className="g-kicker">CHARACTER &amp; WEAPON</span>
+                      <h2 className="g-panel-title">
+                        {selectedChar.name} ステータス＆装備武器
+                      </h2>
+                    </div>
                   </div>
                   <div className="g-acc-trigger__right">
                     <span className="g-acc-summary">
@@ -1098,8 +1124,15 @@ export default function GenshinCalculator() {
                   onClick={() => toggleSection("score")}
                 >
                   <div className="g-acc-trigger__left">
-                    <span className="g-kicker">ARTIFACT SCORE</span>
-                    <h3 className="g-panel-title">聖遺物トータルスコア＆計算基準</h3>
+                    <span className="g-acc-icon is-amber" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                      </svg>
+                    </span>
+                    <div className="g-acc-trigger__titles">
+                      <span className="g-kicker">ARTIFACT SCORE</span>
+                      <h3 className="g-panel-title">聖遺物トータルスコア＆計算基準</h3>
+                    </div>
                   </div>
                   <div className="g-acc-trigger__right">
                     <span className="g-acc-summary is-strong">
@@ -1176,8 +1209,15 @@ export default function GenshinCalculator() {
                   onClick={() => toggleSection("artifacts")}
                 >
                   <div className="g-acc-trigger__left">
-                    <span className="g-kicker">ARTIFACTS (5 PIECES)</span>
-                    <h3 className="g-panel-title">聖遺物内訳（5部位）</h3>
+                    <span className="g-acc-icon is-purple" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7z" />
+                      </svg>
+                    </span>
+                    <div className="g-acc-trigger__titles">
+                      <span className="g-kicker">ARTIFACTS (5 PIECES)</span>
+                      <h3 className="g-panel-title">聖遺物内訳（5部位）</h3>
+                    </div>
                   </div>
                   <div className="g-acc-trigger__right">
                     <span className="g-acc-summary">
@@ -1264,8 +1304,15 @@ export default function GenshinCalculator() {
                   onClick={() => toggleSection("damage")}
                 >
                   <div className="g-acc-trigger__left">
-                    <span className="g-kicker">DAMAGE SIMULATOR</span>
-                    <h3 className="g-panel-title">簡易ダメージ計算機</h3>
+                    <span className="g-acc-icon is-flame" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                      </svg>
+                    </span>
+                    <div className="g-acc-trigger__titles">
+                      <span className="g-kicker">DAMAGE SIMULATOR</span>
+                      <h3 className="g-panel-title">簡易ダメージ計算機</h3>
+                    </div>
                   </div>
                   <div className="g-acc-trigger__right">
                     {damageResult && (
