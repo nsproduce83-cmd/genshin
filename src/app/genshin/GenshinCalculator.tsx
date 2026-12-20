@@ -814,6 +814,21 @@ export default function GenshinCalculator() {
 
             {openSections.party && (
               <div className="g-acc-body">
+                {player.characters.length < 4 && (
+                  <div className="g-party-notice is-warn" role="note">
+                    <strong>
+                      展示棚の公開キャラが {player.characters.length}体 のみです
+                    </strong>
+                    <p>
+                      4人編成を組むには、原神ゲーム内のプロフィール「キャラクター展示棚」に4体以上（最大12体）を登録し、「キャラクター詳細を公開」をONにしてから数分後に再取得してください。
+                    </p>
+                  </div>
+                )}
+
+                <p className="g-party-showcase-note">
+                  ※編成候補には、原神ゲーム内のプロフィール「キャラクター展示棚（最大12体）」に登録＆公開中のキャラのみ表示されます。お目当てのキャラが見当たらない場合は展示棚へ追加後に再取得してください。
+                </p>
+
                 <div className="g-party-builder__head-actions">
                   <input
                     type="text"

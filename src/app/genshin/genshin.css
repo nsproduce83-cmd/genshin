@@ -3319,3 +3319,32 @@ body:has(.g-char-dock) .lab-footer {
   justify-content: center;
   cursor: pointer;
 }
+
+/* 編成ビルダー内の展示棚登録に関する注意書き */
+.g-party-notice {
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: rgba(255, 248, 228, 0.92);
+  border: 1px solid rgba(217, 154, 38, 0.48);
+  color: #6b4c12;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.g-party-notice strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 12.5px;
+  color: #8f5c0c;
+}
+
+.g-party-notice p {
+  margin: 0;
+}
+
+.g-party-showcase-note {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--g-muted);
+}
