@@ -110,6 +110,7 @@ export default function GenshinCalculator() {
   // メインタブ（キャラ分析 / 4人編成 / ランキング・保存）＆キャラ分析サブタブ
   const [mainTab, setMainTab] = useState<MainTab>("character");
   const [charSubTab, setCharSubTab] = useState<CharSubTab>("score");
+  const [isSearchOpen, setIsSearchOpen] = useState(true);
   const [openSections, setOpenSections] =
     useState<Record<SectionKey, boolean>>(INITIAL_SECTIONS);
   const [isDockExpanded, setIsDockExpanded] = useState(false);
@@ -159,6 +160,7 @@ export default function GenshinCalculator() {
 
     if (last && last.characters.length > 0) {
       setPlayer(last);
+      setIsSearchOpen(false);
       setSelectedIndex(0);
       setPartyIndices(last.characters.slice(0, 4).map((_, i) => i));
       const preset = inferCharacterPreset(last.characters[0]);
@@ -218,9 +220,11 @@ export default function GenshinCalculator() {
       };
       if (!res.ok) {
         setError(data.error || "データの取得に失敗しました。");
+        setIsSearchOpen(true);
         return;
       }
       setPlayer(data);
+      setIsSearchOpen(false);
       setSelectedIndex(0);
       setPartyIndices(data.characters.slice(0, 4).map((_, i) => i));
       if (data.characters[0]) {
@@ -238,6 +242,7 @@ export default function GenshinCalculator() {
       );
     } catch {
       setError("通信エラーが発生しました。時間をおいて再度お試しください。");
+      setIsSearchOpen(true);
     } finally {
       setLoading(false);
     }
@@ -274,6 +279,7 @@ export default function GenshinCalculator() {
     };
     setError(null);
     setPlayer(restoredPlayer);
+    setIsSearchOpen(false);
     setSelectedIndex(0);
     setPartyIndices([0]);
     setScoreBasis(entry.scoreBasis);
@@ -327,6 +333,7 @@ export default function GenshinCalculator() {
   const handleLoadDemo = () => {
     setError(null);
     setPlayer(DEMO_PLAYER_DATA);
+    setIsSearchOpen(false);
     setSelectedIndex(0);
     setPartyIndices(DEMO_PLAYER_DATA.characters.slice(0, 4).map((_, i) => i));
     const preset = inferCharacterPreset(DEMO_PLAYER_DATA.characters[0]);
@@ -473,99 +480,155 @@ export default function GenshinCalculator() {
         </li>
       </ol>
 
-      {/* STEP 1: UID 検索フォーム */}
-      <section className="g-search-card">
-        <form onSubmit={handleFetchUid} className="g-search-form">
-          <div className="g-search-input-wrap">
-            <label htmlFor="uid-input" className="g-sr-only">
-              原神 UID
-            </label>
-            <input
-              id="uid-input"
-              type="text"
-              inputMode="numeric"
-              value={uidInput}
-              onChange={(e) => setUidInput(e.target.value)}
-              placeholder="原神の UID（9〜10桁の数字）を入力 例：800000000"
-              className="g-search-input"
-              maxLength={10}
-            />
-            <button
-              type="submit"
-              className="g-btn g-btn--primary"
-              disabled={loading}
-            >
-              {loading ? "取得中..." : "ビルドを取得"}
-            </button>
-          </div>
-          <div className="g-search-actions">
-            <button
-              type="button"
-              className="g-btn g-btn--ghost"
-              onClick={handleLoadDemo}
-            >
-              サンプルで試す（4キャラ編成）
-            </button>
-            <div className="g-search-tip-inline">
-              <span>公開設定について</span>
-              <HelpTip label="キャラ取得の注意点" align="left">
-                <strong>取得できないときは？</strong>
-                <p>
-                  原神ゲーム内の「プロフィール編集」で
-                  <strong>キャラクター詳細を公開</strong>
-                  を ON にしてから、約1〜2分後に再取得してください。
-                </p>
-              </HelpTip>
+      {/* STEP 1: UID 検索フォーム（取得済み時は自動でコンパクトに折りたたむ） */}
+      <section
+        className={`g-search-card ${player && !isSearchOpen ? "is-collapsed" : ""}`}
+      >
+        {player && !isSearchOpen ? (
+          <div className="g-search-collapsed-bar">
+            <div className="g-search-collapsed-info">
+              <span className="g-search-done-badge">✓ 取得済み</span>
+              <strong className="g-search-collapsed-name">
+                {player.nickname}
+              </strong>
+              <span className="g-search-collapsed-uid">
+                {player.isDemo ? "デモデータ" : `UID: ${player.uid}`}
+              </span>
             </div>
-          </div>
-        </form>
-
-        {error && (
-          <p className="g-alert" role="alert">
-            {error}
-          </p>
-        )}
-
-        {/* 保存済みマイUID＆履歴 */}
-        {savedUids.length > 0 && (
-          <div className="g-saved-uids">
-            <span className="g-saved-uids__label">保存済み UID（タップで最新取得）</span>
-            <div className="g-saved-uids__list">
-              {savedUids.map((item) => (
-                <div
-                  key={item.uid}
-                  className={`g-uid-chip ${item.isMine ? "is-mine" : ""}`}
+            <div className="g-search-collapsed-actions">
+              {!player.isDemo && (
+                <button
+                  type="button"
+                  className="g-btn g-btn--mini"
+                  onClick={() => fetchByUid(player.uid)}
+                  disabled={loading}
                 >
-                  <button
-                    type="button"
-                    className="g-uid-chip__star"
-                    onClick={() => setSavedUids(toggleMyUid(item.uid))}
-                    title={item.isMine ? "マイUIDを解除" : "マイUIDに設定"}
-                    aria-label="マイUID切替"
-                  >
-                    {item.isMine ? "★" : "☆"}
-                  </button>
-                  <button
-                    type="button"
-                    className="g-uid-chip__main"
-                    onClick={() => fetchByUid(item.uid)}
-                    disabled={loading}
-                  >
-                    <strong>{item.nickname}</strong>
-                    <span>{item.uid}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="g-uid-chip__del"
-                    onClick={() => setSavedUids(deleteSavedUid(item.uid))}
-                    aria-label={`${item.uid}を履歴から削除`}
-                  >
-                    ×
-                  </button>
-                </div>
-              ))}
+                  {loading ? "更新中..." : "↻ 最新を取得"}
+                </button>
+              )}
+              <button
+                type="button"
+                className="g-btn g-btn--mini"
+                onClick={() => setIsSearchOpen(true)}
+                aria-expanded={false}
+              >
+                UID変更・検索 ▾
+              </button>
             </div>
           </div>
+        ) : (
+          <>
+            {player && (
+              <div className="g-search-open-head">
+                <span className="g-search-open-head__label">
+                  別のUIDを検索・切り替え
+                </span>
+                <button
+                  type="button"
+                  className="g-btn g-btn--mini"
+                  onClick={() => setIsSearchOpen(false)}
+                  aria-expanded={true}
+                >
+                  閉じる ▴
+                </button>
+              </div>
+            )}
+
+            <form onSubmit={handleFetchUid} className="g-search-form">
+              <div className="g-search-input-wrap">
+                <label htmlFor="uid-input" className="g-sr-only">
+                  原神 UID
+                </label>
+                <input
+                  id="uid-input"
+                  type="text"
+                  inputMode="numeric"
+                  value={uidInput}
+                  onChange={(e) => setUidInput(e.target.value)}
+                  placeholder="原神の UID（9〜10桁の数字）を入力 例：800000000"
+                  className="g-search-input"
+                  maxLength={10}
+                />
+                <button
+                  type="submit"
+                  className="g-btn g-btn--primary"
+                  disabled={loading}
+                >
+                  {loading ? "取得中..." : "ビルドを取得"}
+                </button>
+              </div>
+              <div className="g-search-actions">
+                <button
+                  type="button"
+                  className="g-btn g-btn--ghost"
+                  onClick={handleLoadDemo}
+                >
+                  サンプルで試す（4キャラ編成）
+                </button>
+                <div className="g-search-tip-inline">
+                  <span>公開設定について</span>
+                  <HelpTip label="キャラ取得の注意点" align="left">
+                    <strong>取得できないときは？</strong>
+                    <p>
+                      原神ゲーム内の「プロフィール編集」で
+                      <strong>キャラクター詳細を公開</strong>
+                      を ON にしてから、約1〜2分後に再取得してください。
+                    </p>
+                  </HelpTip>
+                </div>
+              </div>
+            </form>
+
+            {error && (
+              <p className="g-alert" role="alert">
+                {error}
+              </p>
+            )}
+
+            {/* 保存済みマイUID＆履歴 */}
+            {savedUids.length > 0 && (
+              <div className="g-saved-uids">
+                <span className="g-saved-uids__label">
+                  保存済み UID（タップで最新取得）
+                </span>
+                <div className="g-saved-uids__list">
+                  {savedUids.map((item) => (
+                    <div
+                      key={item.uid}
+                      className={`g-uid-chip ${item.isMine ? "is-mine" : ""}`}
+                    >
+                      <button
+                        type="button"
+                        className="g-uid-chip__star"
+                        onClick={() => setSavedUids(toggleMyUid(item.uid))}
+                        title={item.isMine ? "マイUIDを解除" : "マイUIDに設定"}
+                        aria-label="マイUID切替"
+                      >
+                        {item.isMine ? "★" : "☆"}
+                      </button>
+                      <button
+                        type="button"
+                        className="g-uid-chip__main"
+                        onClick={() => fetchByUid(item.uid)}
+                        disabled={loading}
+                      >
+                        <strong>{item.nickname}</strong>
+                        <span>{item.uid}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="g-uid-chip__del"
+                        onClick={() => setSavedUids(deleteSavedUid(item.uid))}
+                        aria-label={`${item.uid}を履歴から削除`}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
         )}
       </section>
 

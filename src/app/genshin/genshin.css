@@ -5022,6 +5022,74 @@ body:has(.g-char-dock) .lab-footer {
   font-weight: 700;
 }
 
+/* UID取得済み時の折りたたみ検索バー */
+.g-search-card.is-collapsed {
+  padding: 10px 14px;
+}
+
+.g-search-collapsed-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.g-search-collapsed-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.g-search-done-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgba(78, 140, 111, 0.14);
+  color: #367357;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.g-search-collapsed-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #2f271e;
+}
+
+.g-search-collapsed-uid {
+  font-size: 11.5px;
+  color: #776956;
+  font-family: var(--font-en), sans-serif;
+}
+
+.g-search-collapsed-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.g-search-open-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(186, 150, 82, 0.22);
+}
+
+.g-search-open-head__label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #6b5c48;
+}
+
 /* メイン3タブ切替（キャラ分析 / 4人編成 / ランキング・保存） */
 .g-main-tabs {
   display: grid;
