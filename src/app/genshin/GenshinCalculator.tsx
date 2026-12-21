@@ -40,6 +40,7 @@ import type {
 } from "@/libs/genshin/types";
 import HelpTip from "./HelpTip";
 import PartyShareCardModal from "./PartyShareCardModal";
+import RankingSection from "./RankingSection";
 import ScoreShareCardModal from "./ScoreShareCardModal";
 
 type SectionKey =
@@ -1542,6 +1543,17 @@ export default function GenshinCalculator() {
           )}
         </>
       )}
+
+      {/* 最大スコアランキング（自分の順位・全国キャラTOP・全国編成TOP） */}
+      <RankingSection
+        player={player}
+        selectedChar={selectedChar}
+        scoreBasis={scoreBasis}
+        totalScore={totalScore}
+        partyMembers={partyMembers}
+        partyName={partyNameInput}
+        onSelectCharacterIndex={handleSelectCharacter}
+      />
 
       {/* スマホアプリ化（PWA）ガイドバナー */}
       {showPwaBanner && (

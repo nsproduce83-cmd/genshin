@@ -4372,3 +4372,172 @@ body:has(.g-char-dock) .lab-footer {
   font-size: 11px !important;
   flex-shrink: 0;
 }
+
+/* =========================================================
+   Score Ranking Leaderboard (自分の順位・全国キャラ＆編成TOP)
+   ========================================================= */
+
+.g-ranking-entry-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.g-ranking-hint {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--g-muted);
+}
+
+.g-ranking-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.g-ranking-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(154, 178, 212, 0.28);
+  text-align: left;
+  color: var(--g-text);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.g-ranking-row.is-clickable {
+  cursor: pointer;
+}
+
+.g-ranking-row.is-clickable:hover {
+  border-color: var(--g-gold);
+  box-shadow: 0 4px 14px rgba(197, 155, 72, 0.16);
+}
+
+.g-ranking-medal {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-en), sans-serif;
+  font-size: 12.5px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.g-ranking-medal.is-pos-1 {
+  background: linear-gradient(135deg, #fde047 0%, #d97706 100%);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(217, 119, 6, 0.35);
+}
+
+.g-ranking-medal.is-pos-2 {
+  background: linear-gradient(135deg, #e2e8f0 0%, #64748b 100%);
+  color: #ffffff;
+}
+
+.g-ranking-medal.is-pos-3 {
+  background: linear-gradient(135deg, #fdba74 0%, #9a3412 100%);
+  color: #ffffff;
+}
+
+.g-ranking-medal.is-pos-other {
+  background: rgba(240, 246, 255, 0.95);
+  border: 1px solid rgba(154, 178, 212, 0.42);
+  color: #53627c;
+}
+
+.g-ranking-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #eaf2fb;
+  border: 1.5px solid rgba(197, 155, 72, 0.35);
+  flex-shrink: 0;
+}
+
+.g-ranking-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.g-ranking-info strong {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+  color: #1e2a42;
+}
+
+.g-ranking-info strong span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--g-muted);
+}
+
+.g-ranking-info small {
+  font-size: 11px;
+  color: var(--g-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.g-ranking-score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.g-ranking-score strong {
+  font-family: var(--font-en), sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: #9e6b14;
+  font-variant-numeric: tabular-nums;
+}
+
+.g-ranking-score.is-col {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+
+.g-ranking-score.is-col small {
+  font-size: 10px;
+  color: var(--g-muted);
+}
+
+@media (max-width: 640px) {
+  .g-ranking-entry-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .g-ranking-row {
+    padding: 9px 10px;
+    gap: 8px;
+  }
+
+  .g-ranking-avatar {
+    width: 34px;
+    height: 34px;
+  }
+
+  .g-ranking-score strong {
+    font-size: 14.5px;
+  }
+}
