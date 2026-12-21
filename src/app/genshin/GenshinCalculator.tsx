@@ -11,6 +11,7 @@ import {
   getTotalRank,
   inferCharacterPreset,
   isLunarOrStellarReaction,
+  isTransformativeReaction,
 } from "@/libs/genshin/calculator";
 import {
   type SavedBuildEntry,
@@ -71,20 +72,55 @@ const ELEMENT_COLORS: Record<ElementType, string> = {
   Unknown: "#64748b",
 };
 
-const REACTION_OPTIONS: { id: ReactionType; label: string }[] = [
-  { id: "none", label: "反応なし" },
-  { id: "vaporize_15", label: "蒸発（炎→水 1.5倍）" },
-  { id: "vaporize_20", label: "蒸発（水→炎 2.0倍）" },
-  { id: "melt_15", label: "溶解（氷→炎 1.5倍）" },
-  { id: "melt_20", label: "溶解（炎→氷 2.0倍）" },
-  { id: "aggravate", label: "超激化（雷＋草）" },
-  { id: "spread", label: "草激化（草＋雷）" },
-  { id: "lunar_charged", label: "☽ 月感電・扱いダメージ（雷×水・防御無視）" },
-  { id: "lunar_charged_react", label: "☽ 月感電・反応ダメージ（Lv＆熟知・防御無視）" },
-  { id: "lunar_bloom", label: "☽ 月開花・扱いダメージ（草×水・防御無視）" },
-  { id: "lunar_crystallize", label: "☽ 月結晶・扱いダメージ（岩×水・防御無視）" },
-  { id: "stellar_superconduct", label: "✦ 星電導・扱いダメージ（氷×雷・防御無視）" },
-  { id: "stellar_swirl", label: "✦ 星拡散・扱いダメージ（氷×風・防御無視）" },
+const REACTION_GROUPS: {
+  group: string;
+  items: { id: ReactionType; label: string }[];
+}[] = [
+  {
+    group: "通常",
+    items: [{ id: "none", label: "反応なし" }],
+  },
+  {
+    group: "増幅反応（蒸発・溶解）",
+    items: [
+      { id: "vaporize_15", label: "蒸発（炎→水 1.5倍）" },
+      { id: "vaporize_20", label: "蒸発（水→炎 2.0倍）" },
+      { id: "melt_15", label: "溶解（氷→炎 1.5倍）" },
+      { id: "melt_20", label: "溶解（炎→氷 2.0倍）" },
+    ],
+  },
+  {
+    group: "激化反応（加算）",
+    items: [
+      { id: "aggravate", label: "超激化（雷＋草）" },
+      { id: "spread", label: "草激化（草＋雷）" },
+    ],
+  },
+  {
+    group: "劇変反応（Lv＆熟知依存・防御無視・会心なし）",
+    items: [
+      { id: "swirl", label: "拡散（風×炎/水/雷/氷）" },
+      { id: "overloaded", label: "過負荷（炎×雷）" },
+      { id: "electro_charged", label: "感電（雷×水）" },
+      { id: "superconduct", label: "超電導（氷×雷）" },
+      { id: "burning", label: "燃焼（炎×草・継続）" },
+      { id: "shatter", label: "氷砕き（凍結×破砕）" },
+      { id: "bloom", label: "開花（水×草）" },
+      { id: "hyperbloom", label: "超開花（草原核×雷）" },
+      { id: "burgeon", label: "烈開花（草原核×炎）" },
+    ],
+  },
+  {
+    group: "月反応・星反応（防御無視・会心対応）",
+    items: [
+      { id: "lunar_charged", label: "☽ 月感電・扱いダメージ（雷×水）" },
+      { id: "lunar_charged_react", label: "☽ 月感電・反応ダメージ（Lv＆熟知）" },
+      { id: "lunar_bloom", label: "☽ 月開花・扱いダメージ（草×水）" },
+      { id: "lunar_crystallize", label: "☽ 月結晶・扱いダメージ（岩×水）" },
+      { id: "stellar_superconduct", label: "✦ 星電導・扱いダメージ（氷×雷）" },
+      { id: "stellar_swirl", label: "✦ 星拡散・扱いダメージ（氷×風）" },
+    ],
+  },
 ];
 
 export default function GenshinCalculator() {
@@ -416,6 +452,10 @@ export default function GenshinCalculator() {
 
   // ダメージ計算結果
   const isSpecialReaction = isLunarOrStellarReaction(reaction);
+  const isTransformative = isTransformativeReaction(reaction);
+  const isDefIgnored = isSpecialReaction || isTransformative;
+  const isLvOnlyReaction =
+    isTransformative || reaction === "lunar_charged_react";
 
   const damageResult = useMemo(() => {
     if (!selectedChar) return null;
@@ -1545,7 +1585,7 @@ export default function GenshinCalculator() {
                         onChange={(e) =>
                           setScalingStat(e.target.value as ScalingStat)
                         }
-                        disabled={reaction === "lunar_charged_react"}
+                        disabled={isLvOnlyReaction}
                       >
                         <option value="atk">
                           攻撃力（現在 {selectedChar.stats.atk.toLocaleString()}）
@@ -1569,7 +1609,7 @@ export default function GenshinCalculator() {
                         step="0.1"
                         min="0"
                         value={skillMultiplier}
-                        disabled={reaction === "lunar_charged_react"}
+                        disabled={isLvOnlyReaction}
                         onChange={(e) =>
                           setSkillMultiplier(Number(e.target.value) || 0)
                         }
@@ -1584,10 +1624,14 @@ export default function GenshinCalculator() {
                           setReaction(e.target.value as ReactionType)
                         }
                       >
-                        {REACTION_OPTIONS.map((opt) => (
-                          <option key={opt.id} value={opt.id}>
-                            {opt.label}
-                          </option>
+                        {REACTION_GROUPS.map((grp) => (
+                          <optgroup key={grp.group} label={grp.group}>
+                            {grp.items.map((opt) => (
+                              <option key={opt.id} value={opt.id}>
+                                {opt.label}
+                              </option>
+                            ))}
+                          </optgroup>
                         ))}
                       </select>
                     </label>
@@ -1598,6 +1642,7 @@ export default function GenshinCalculator() {
                         type="number"
                         step="10"
                         value={extraFlatBuff}
+                        disabled={isLvOnlyReaction}
                         onChange={(e) =>
                           setExtraFlatBuff(Number(e.target.value) || 0)
                         }
@@ -1610,6 +1655,7 @@ export default function GenshinCalculator() {
                         type="number"
                         step="1"
                         value={extraPercentBuff}
+                        disabled={isLvOnlyReaction}
                         onChange={(e) =>
                           setExtraPercentBuff(Number(e.target.value) || 0)
                         }
@@ -1618,9 +1664,11 @@ export default function GenshinCalculator() {
 
                     <label className="g-field">
                       <span>
-                        {isSpecialReaction
-                          ? "月／星反応バフ %（聖遺物・天賦等）"
-                          : "追加ダメバフ %（例：万葉・フリーナ）"}
+                        {isTransformative
+                          ? "反応ダメージバフ %（翠緑・雷怒・楽園等）"
+                          : isSpecialReaction
+                            ? "月／星反応バフ %（聖遺物・天賦等）"
+                            : "追加ダメバフ %（例：万葉・フリーナ）"}
                       </span>
                       <input
                         type="number"
@@ -1639,7 +1687,7 @@ export default function GenshinCalculator() {
                         min="1"
                         max="110"
                         value={enemyLevel}
-                        disabled={isSpecialReaction}
+                        disabled={isDefIgnored}
                         onChange={(e) =>
                           setEnemyLevel(Number(e.target.value) || 90)
                         }
@@ -1673,8 +1721,8 @@ export default function GenshinCalculator() {
 
                     <label className="g-field">
                       <span>
-                        {isSpecialReaction
-                          ? "防御ダウン %（月・星反応は防御無視）"
+                        {isDefIgnored
+                          ? "防御ダウン %（この反応は防御無視）"
                           : "防御ダウン / 無視 %（例：雷電2凸 60%）"}
                       </span>
                       <input
@@ -1683,7 +1731,7 @@ export default function GenshinCalculator() {
                         min="0"
                         max="100"
                         value={defShred}
-                        disabled={isSpecialReaction}
+                        disabled={isDefIgnored}
                         onChange={(e) =>
                           setDefShred(Number(e.target.value) || 0)
                         }

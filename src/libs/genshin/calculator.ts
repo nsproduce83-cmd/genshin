@@ -413,6 +413,22 @@ export type DamageCalcResult = {
 
 const LEVEL_MULTIPLIER_90 = 1446.85;
 
+const TRANSFORMATIVE_FACTORS: Partial<Record<ReactionType, number>> = {
+  swirl: 0.6,
+  overloaded: 2.75,
+  electro_charged: 2.0,
+  superconduct: 1.5,
+  burning: 0.25,
+  shatter: 3.0,
+  bloom: 2.0,
+  hyperbloom: 3.0,
+  burgeon: 3.0,
+};
+
+export function isTransformativeReaction(reaction: ReactionType): boolean {
+  return reaction in TRANSFORMATIVE_FACTORS;
+}
+
 export function isLunarOrStellarReaction(reaction: ReactionType): boolean {
   return (
     reaction === "lunar_charged" ||
@@ -444,15 +460,37 @@ export function calculateGenshinDamage(
   }
 
   const clampedCritRate = Math.min(100, Math.max(0, input.critRate)) / 100;
+  const levelScale =
+    input.charLevel >= 90
+      ? LEVEL_MULTIPLIER_90
+      : LEVEL_MULTIPLIER_90 * Math.max(0.2, input.charLevel / 90);
+
+  // 劇変反応（拡散・過負荷・感電・超電導・燃焼・氷砕き・開花・超開花・烈開花）
+  // Lv＆元素熟知依存・防御無視・会心なし・通常ダメバフ非適用（extraDmgBonusを反応バフ%として適用）
+  const transformativeFactor = TRANSFORMATIVE_FACTORS[input.reaction];
+  if (transformativeFactor !== undefined) {
+    const emBonus = (16 * input.em) / (input.em + 2000);
+    const reactionBonusMult = 1 + emBonus + input.extraDmgBonus / 100;
+    const raw =
+      levelScale * transformativeFactor * reactionBonusMult * resMultiplier;
+    const rounded = Math.round(raw);
+
+    return {
+      effectiveStat: Math.round(input.em),
+      nonCrit: rounded,
+      crit: rounded,
+      expected: rounded,
+      reactionMultiplier: Math.round(reactionBonusMult * 100) / 100,
+      defMultiplier: 1,
+      resMultiplier: Math.round(resMultiplier * 1000) / 1000,
+      modeNote: `劇変反応（反応係数×${transformativeFactor}）：Lv＆熟知依存・防御無視・会心なし・熟知補正 +${(emBonus * 100).toFixed(1)}%`,
+    };
+  }
 
   // 月反応・星反応（防御無視・通常ダメバフ非適用・会心適用・熟知補正 6×EM/(EM+2000)）
   if (isLunarOrStellarReaction(input.reaction)) {
     const emBonus = (6 * input.em) / (input.em + 2000);
     const reactionBonusMult = 1 + emBonus + input.extraDmgBonus / 100;
-    const levelScale =
-      input.charLevel >= 90
-        ? LEVEL_MULTIPLIER_90
-        : LEVEL_MULTIPLIER_90 * Math.max(0.2, input.charLevel / 90);
 
     let baseDamage = 0;
     let reactFactor = 1.0;
