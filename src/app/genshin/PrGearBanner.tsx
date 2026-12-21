@@ -1,14 +1,41 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
+  type AffiliateItem,
   GENSHIN_AFFILIATE_ITEMS,
   buildAmazonAffiliateUrl,
   buildRakutenAffiliateUrl,
 } from "@/libs/genshin/affiliates";
 
+function pickRandomItems(
+  pool: AffiliateItem[],
+  count: number,
+  excludeIds: string[] = []
+): AffiliateItem[] {
+  const preferred = pool.filter((item) => !excludeIds.includes(item.id));
+  const source = preferred.length >= count ? [...preferred] : [...pool];
+  for (let i = source.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [source[i], source[j]] = [source[j], source[i]];
+  }
+  return source.slice(0, count);
+}
+
 export default function PrGearBanner() {
   const [open, setOpen] = useState(false);
+  const [displayedItems, setDisplayedItems] = useState<AffiliateItem[]>(() =>
+    GENSHIN_AFFILIATE_ITEMS.slice(0, 2)
+  );
+
+  useEffect(() => {
+    setDisplayedItems(pickRandomItems(GENSHIN_AFFILIATE_ITEMS, 2));
+  }, []);
+
+  const handleShuffle = () => {
+    const currentIds = displayedItems.map((i) => i.id);
+    setDisplayedItems(pickRandomItems(GENSHIN_AFFILIATE_ITEMS, 2, currentIds));
+  };
 
   return (
     <section className="g-panel g-acc-panel g-pr-panel g-pr-top-banner">
@@ -52,11 +79,20 @@ export default function PrGearBanner() {
 
       {open && (
         <div className="g-acc-body">
-          <p className="g-pr-note">
-            ※当セクションには広告（Amazonアソシエイト・もしもアフィリエイト等）のPRリンクを含みます。収益はツールのサーバー維持費に充てられます。
-          </p>
+          <div className="g-pr-meta-row">
+            <p className="g-pr-note">
+              ※当セクションには広告（PR）リンクを含みます（全{GENSHIN_AFFILIATE_ITEMS.length}種から2件をピックアップ）。
+            </p>
+            <button
+              type="button"
+              className="g-btn g-btn--mini g-pr-shuffle-btn"
+              onClick={handleShuffle}
+            >
+              ↻ 他のアイテムを見る
+            </button>
+          </div>
           <div className="g-pr-grid">
-            {GENSHIN_AFFILIATE_ITEMS.map((item) => (
+            {displayedItems.map((item) => (
               <article key={item.id} className="g-pr-card">
                 <div className="g-pr-card__top">
                   <div className="g-pr-card__thumb">

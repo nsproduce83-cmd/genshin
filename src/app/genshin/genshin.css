@@ -4358,3 +4358,17 @@ body:has(.g-char-dock) .lab-footer {
     width: 82px;
   }
 }
+
+.g-pr-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.g-pr-shuffle-btn {
+  padding: 5px 11px !important;
+  font-size: 11px !important;
+  flex-shrink: 0;
+}

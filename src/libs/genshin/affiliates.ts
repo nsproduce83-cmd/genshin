@@ -61,6 +61,42 @@ export const GENSHIN_AFFILIATE_ITEMS: AffiliateItem[] = [
     amazonQuery: "Anker モバイルバッテリー PD 急速充電 10000mAh",
     rakutenQuery: "Anker モバイルバッテリー PD 急速充電",
   },
+  {
+    id: "gaming-earbuds",
+    tag: "高音質＆低遅延",
+    title: "低遅延ワイヤレスゲーミングイヤホン",
+    desc: "テイワットのBGMや戦闘SEを音ズレなくクリアに楽しめる低遅延ワイヤレスイヤホン。",
+    imageUrl: "/images/pr/earbuds.jpg",
+    amazonQuery: "ゲーミングイヤホン ワイヤレス 低遅延",
+    rakutenQuery: "ゲーミングイヤホン ワイヤレス 低遅延",
+  },
+  {
+    id: "gaming-mouse",
+    tag: "PC勢おすすめ",
+    title: "軽量ワイヤレスゲーミングマウス",
+    desc: "キャラ切替やカメラ操作が軽快になる軽量・多ボタン対応のワイヤレスマウス。",
+    imageUrl: "/images/pr/mouse.jpg",
+    amazonQuery: "ワイヤレス ゲーミングマウス 軽量 ロジクール",
+    rakutenQuery: "ワイヤレス ゲーミングマウス 軽量",
+  },
+  {
+    id: "gaming-keyboard",
+    tag: "長時間プレイ向け",
+    title: "コンパクト静音ゲーミングキーボード",
+    desc: "デスクが広く使えるテンキーレス＆軽い打鍵感で、螺旋や探索の長時間プレイも快適。",
+    imageUrl: "/images/pr/keyboard.jpg",
+    amazonQuery: "ゲーミングキーボード テンキーレス 静音 赤軸",
+    rakutenQuery: "ゲーミングキーボード テンキーレス 静音",
+  },
+  {
+    id: "desk-stand",
+    tag: "姿勢・手首ケア",
+    title: "角度調整アルミ スマホ＆タブレットスタンド",
+    desc: "コントローラー操作時やビルド確認中に画面を見やすい角度でしっかり固定。",
+    imageUrl: "/images/pr/stand.jpg",
+    amazonQuery: "アルミ スマホ タブレット スタンド 角度調整",
+    rakutenQuery: "アルミ スマホ タブレット スタンド 折りたたみ",
+  },
 ];
 
 export function buildAmazonAffiliateUrl(query: string): string {
