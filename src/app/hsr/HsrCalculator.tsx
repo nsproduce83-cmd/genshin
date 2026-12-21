@@ -1,0 +1,1151 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import {
+  HSR_DEMO_PLAYER,
+  HSR_ELEMENT_COLORS,
+  HSR_SCORE_BASIS_OPTIONS,
+  HSR_SPEED_BREAKPOINTS,
+  calcHsrRelicScore,
+  calcSpeedAnalysis,
+  calculateHsrDamage,
+  getHsrPieceRank,
+  getHsrTotalRank,
+  inferHsrPreset,
+} from "@/libs/hsr/calculator";
+import type {
+  HsrDamageMode,
+  HsrPlayerResponse,
+  HsrScalingStat,
+  HsrScoreBasis,
+} from "@/libs/hsr/types";
+import HsrPartyCardModal from "./HsrPartyCardModal";
+import HsrShareCardModal from "./HsrShareCardModal";
+
+type MainTab = "character" | "party";
+type CharSubTab = "score" | "stats" | "relics" | "speed" | "damage";
+
+const STORAGE_UIDS_KEY = "nsproduce_hsr_uids_v1";
+const STORAGE_LAST_KEY = "nsproduce_hsr_last_player_v1";
+
+type SavedUid = { uid: string; nickname: string };
+
+export default function HsrCalculator() {
+  const [uidInput, setUidInput] = useState("");
+  const [player, setPlayer] = useState<HsrPlayerResponse | null>(null);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [isSearchOpen, setIsSearchOpen] = useState(true);
+  const [savedUids, setSavedUids] = useState<SavedUid[]>([]);
+
+  const [mainTab, setMainTab] = useState<MainTab>("character");
+  const [charSubTab, setCharSubTab] = useState<CharSubTab>("score");
+  const [scoreBasis, setScoreBasis] = useState<HsrScoreBasis>("crit_atk");
+  const [partyIndices, setPartyIndices] = useState<number[]>([]);
+  const [isShareOpen, setIsShareOpen] = useState(false);
+  const [isPartyCardOpen, setIsPartyCardOpen] = useState(false);
+
+  // ダメージ計算機ステート
+  const [damageMode, setDamageMode] = useState<HsrDamageMode>("normal");
+  const [scalingStat, setScalingStat] = useState<HsrScalingStat>("atk");
+  const [skillMultiplier, setSkillMultiplier] = useState(300);
+  const [toughnessReduction, setToughnessReduction] = useState(30);
+  const [extraPercentBuff, setExtraPercentBuff] = useState(0);
+  const [extraDmgBonus, setExtraDmgBonus] = useState(0);
+  const [vulnerability, setVulnerability] = useState(0);
+  const [defShred, setDefShred] = useState(0);
+  const [resPen, setResPen] = useState(0);
+  const [enemyLevel, setEnemyLevel] = useState(95);
+  const [enemyRes, setEnemyRes] = useState(0);
+  const [enemyBroken, setEnemyBroken] = useState(false);
+
+  useEffect(() => {
+    try {
+      const rawUids = window.localStorage.getItem(STORAGE_UIDS_KEY);
+      if (rawUids) {
+        const parsed = JSON.parse(rawUids) as SavedUid[];
+        if (Array.isArray(parsed)) {
+          setSavedUids(parsed);
+          if (parsed[0]) setUidInput(parsed[0].uid);
+        }
+      }
+      const rawLast = window.localStorage.getItem(STORAGE_LAST_KEY);
+      if (rawLast) {
+        const last = JSON.parse(rawLast) as HsrPlayerResponse;
+        if (last && Array.isArray(last.characters) && last.characters.length > 0) {
+          setPlayer(last);
+          setIsSearchOpen(false);
+          setSelectedIndex(0);
+          setPartyIndices(last.characters.slice(0, 4).map((_, i) => i));
+          const preset = inferHsrPreset(last.characters[0]);
+          setScoreBasis(preset.scoreBasis);
+          setScalingStat(preset.scalingStat);
+          setDamageMode(preset.damageMode);
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const selectedChar = player?.characters[selectedIndex] ?? null;
+
+  const applyPresetForChar = (idx: number, sourcePlayer: HsrPlayerResponse) => {
+    const ch = sourcePlayer.characters[idx];
+    if (!ch) return;
+    const preset = inferHsrPreset(ch);
+    setScoreBasis(preset.scoreBasis);
+    setScalingStat(preset.scalingStat);
+    setDamageMode(preset.damageMode);
+    if (preset.damageMode === "super_break") {
+      setSkillMultiplier(100);
+      setEnemyBroken(true);
+    }
+  };
+
+  const fetchByUid = async (targetUid: string) => {
+    const cleaned = targetUid.trim();
+    if (!/^\d{9,10}$/.test(cleaned)) {
+      setError("UIDは9〜10桁の半角数字で入力してください。");
+      setIsSearchOpen(true);
+      return;
+    }
+
+    setUidInput(cleaned);
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/hsr/${cleaned}`);
+      const data = (await res.json()) as HsrPlayerResponse & { error?: string };
+      if (!res.ok) {
+        setError(data.error || "データの取得に失敗しました。");
+        setIsSearchOpen(true);
+        return;
+      }
+      setPlayer(data);
+      setIsSearchOpen(false);
+      setSelectedIndex(0);
+      setPartyIndices(data.characters.slice(0, 4).map((_, i) => i));
+      applyPresetForChar(0, data);
+
+      try {
+        window.localStorage.setItem(STORAGE_LAST_KEY, JSON.stringify(data));
+        const nextUids = [
+          { uid: data.uid, nickname: data.nickname },
+          ...savedUids.filter((u) => u.uid !== data.uid),
+        ].slice(0, 6);
+        setSavedUids(nextUids);
+        window.localStorage.setItem(STORAGE_UIDS_KEY, JSON.stringify(nextUids));
+      } catch {
+        // ignore
+      }
+    } catch {
+      setError("通信エラーが発生しました。時間をおいて再度お試しください。");
+      setIsSearchOpen(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleLoadDemo = () => {
+    setError(null);
+    setPlayer(HSR_DEMO_PLAYER);
+    setIsSearchOpen(false);
+    setSelectedIndex(0);
+    setPartyIndices([0, 1, 2, 3]);
+    applyPresetForChar(0, HSR_DEMO_PLAYER);
+  };
+
+  const handleSelectChar = (idx: number) => {
+    setSelectedIndex(idx);
+    if (player) applyPresetForChar(idx, player);
+  };
+
+  const handleToggleParty = (idx: number) => {
+    setPartyIndices((prev) => {
+      if (prev.includes(idx)) return prev.filter((i) => i !== idx);
+      if (prev.length >= 4) return prev;
+      return [...prev, idx];
+    });
+  };
+
+  const relicScores = useMemo(() => {
+    if (!selectedChar) return [];
+    return selectedChar.relics.map((relic) => ({
+      relic,
+      score: calcHsrRelicScore(relic, scoreBasis),
+    }));
+  }, [selectedChar, scoreBasis]);
+
+  const totalScore = useMemo(() => {
+    const sum = relicScores.reduce((acc, r) => acc + r.score, 0);
+    return Math.round(sum * 10) / 10;
+  }, [relicScores]);
+
+  const totalRank = getHsrTotalRank(totalScore);
+
+  const speedInfo = useMemo(() => {
+    if (!selectedChar) return null;
+    return calcSpeedAnalysis(selectedChar.stats.spd);
+  }, [selectedChar]);
+
+  const damageResult = useMemo(() => {
+    if (!selectedChar) return null;
+    const statTotal =
+      scalingStat === "hp"
+        ? selectedChar.stats.hp
+        : scalingStat === "def"
+          ? selectedChar.stats.def
+          : selectedChar.stats.atk;
+    const statBase =
+      scalingStat === "hp"
+        ? selectedChar.stats.baseHp
+        : scalingStat === "def"
+          ? selectedChar.stats.baseDef
+          : selectedChar.stats.baseAtk;
+
+    return calculateHsrDamage({
+      charLevel: selectedChar.level,
+      mode: damageMode,
+      scalingStat,
+      statTotal,
+      statBase,
+      skillMultiplier,
+      critRate: selectedChar.stats.critRate,
+      critDmg: selectedChar.stats.critDmg,
+      breakEffect: selectedChar.stats.breakEffect,
+      toughnessReduction,
+      elemDmgBonus: selectedChar.stats.elemDmgBonus,
+      extraDmgBonus,
+      extraPercentBuff,
+      vulnerability,
+      defShred,
+      resPen,
+      enemyLevel,
+      enemyRes,
+      enemyBroken,
+    });
+  }, [
+    selectedChar,
+    damageMode,
+    scalingStat,
+    skillMultiplier,
+    toughnessReduction,
+    extraDmgBonus,
+    extraPercentBuff,
+    vulnerability,
+    defShred,
+    resPen,
+    enemyLevel,
+    enemyRes,
+    enemyBroken,
+  ]);
+
+  const partyMembers = useMemo(() => {
+    if (!player) return [];
+    return partyIndices
+      .map((i) => player.characters[i])
+      .filter((c): c is NonNullable<typeof c> => Boolean(c));
+  }, [player, partyIndices]);
+
+  const partyTotalScore = useMemo(() => {
+    return Math.round(
+      partyMembers.reduce((sum, m) => {
+        const preset = inferHsrPreset(m);
+        return (
+          sum +
+          m.relics.reduce(
+            (a, r) => a + calcHsrRelicScore(r, preset.scoreBasis),
+            0
+          )
+        );
+      }, 0) * 10
+    ) / 10;
+  }, [partyMembers]);
+
+  return (
+    <div className="h-app">
+      {/* UID検索フォーム（取得済み時は自動折りたたみ） */}
+      <section className={`h-panel ${player && !isSearchOpen ? "is-collapsed" : ""}`}>
+        {player && !isSearchOpen ? (
+          <div className="h-collapsed-bar">
+            <div className="h-collapsed-info">
+              <span className="h-done-badge">✓ 取得済み</span>
+              <strong>{player.nickname}</strong>
+              <span className="h-note">
+                {player.isDemo ? "デモデータ" : `UID: ${player.uid}`} ／ 開拓Lv.{player.level}
+              </span>
+            </div>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              {!player.isDemo && (
+                <button
+                  type="button"
+                  className="h-btn h-btn--mini"
+                  onClick={() => fetchByUid(player.uid)}
+                  disabled={loading}
+                >
+                  {loading ? "更新中..." : "↻ 最新を取得"}
+                </button>
+              )}
+              <button
+                type="button"
+                className="h-btn h-btn--mini"
+                onClick={() => setIsSearchOpen(true)}
+              >
+                UID変更・検索 ▾
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            {player && (
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: 10,
+                }}
+              >
+                <span className="h-note">別のUIDを検索・切り替え</span>
+                <button
+                  type="button"
+                  className="h-btn h-btn--mini"
+                  onClick={() => setIsSearchOpen(false)}
+                >
+                  閉じる ▴
+                </button>
+              </div>
+            )}
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                fetchByUid(uidInput);
+              }}
+              className="h-search-form"
+            >
+              <div className="h-search-row">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  className="h-input"
+                  value={uidInput}
+                  onChange={(e) => setUidInput(e.target.value)}
+                  placeholder="スターレイル UID（9〜10桁の数字）を入力 例：800000000"
+                  maxLength={10}
+                />
+                <button
+                  type="submit"
+                  className="h-btn h-btn--primary"
+                  disabled={loading}
+                >
+                  {loading ? "取得中..." : "ビルドを取得"}
+                </button>
+              </div>
+              <div className="h-search-sub">
+                <button
+                  type="button"
+                  className="h-btn h-btn--mini"
+                  onClick={handleLoadDemo}
+                >
+                  サンプルで試す（黄泉・ホタル・ロビン・アベンチュリン）
+                </button>
+                <p className="h-note">
+                  ※漫遊プロフィールの「サポートキャラ」「星海同行」登録キャラを取得します。
+                </p>
+              </div>
+            </form>
+
+            {error && (
+              <p className="h-alert" role="alert">
+                {error}
+              </p>
+            )}
+
+            {savedUids.length > 0 && (
+              <div className="h-uid-chips">
+                {savedUids.map((item) => (
+                  <button
+                    key={item.uid}
+                    type="button"
+                    className="h-uid-chip"
+                    onClick={() => fetchByUid(item.uid)}
+                    disabled={loading}
+                  >
+                    <strong>{item.nickname}</strong>
+                    <span>{item.uid}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+      </section>
+
+      {player && (
+        <>
+          {/* メイン2タブ（ラインアイコン統一） */}
+          <nav className="h-main-tabs" role="tablist" aria-label="機能切替">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mainTab === "character"}
+              className={`h-main-tab ${mainTab === "character" ? "is-active" : ""}`}
+              onClick={() => setMainTab("character")}
+            >
+              <span className="h-tab-title">
+                <svg className="h-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 2l2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6L12 2z" />
+                </svg>
+                キャラ分析
+              </span>
+              <small>遺物スコア・速度・ダメ計算</small>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mainTab === "party"}
+              className={`h-main-tab ${mainTab === "party" ? "is-active" : ""}`}
+              onClick={() => setMainTab("party")}
+            >
+              <span className="h-tab-title">
+                <svg className="h-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+                4人編成＆速度 ({partyMembers.length}/4)
+              </span>
+              <small>行動順比較・編成カットインカード</small>
+            </button>
+          </nav>
+
+          {/* キャラ分析タブ */}
+          {mainTab === "character" && selectedChar && (
+            <>
+              <section className="h-panel">
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    gap: 10,
+                    flexWrap: "wrap",
+                    marginBottom: 10,
+                  }}
+                >
+                  <span className="h-kicker">CHARACTER SELECT</span>
+                  <button
+                    type="button"
+                    className="h-btn h-btn--primary h-btn--mini"
+                    onClick={() => setIsShareOpen(true)}
+                  >
+                    ✦ ビルドカードを作成・PNG保存
+                  </button>
+                </div>
+
+                <div className="h-char-tabs" role="tablist">
+                  {player.characters.map((ch, idx) => {
+                    const active = idx === selectedIndex;
+                    return (
+                      <button
+                        key={`${ch.id}-${idx}`}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        className={`h-char-tab ${active ? "is-active" : ""}`}
+                        style={
+                          active
+                            ? { borderColor: HSR_ELEMENT_COLORS[ch.element] }
+                            : undefined
+                        }
+                        onClick={() => handleSelectChar(idx)}
+                      >
+                        {ch.iconUrl && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={ch.iconUrl}
+                            alt={ch.name}
+                            className="h-char-tab__img"
+                          />
+                        )}
+                        <div className="h-char-tab__info">
+                          <span className="h-char-tab__name">{ch.name}</span>
+                          <span className="h-char-tab__sub">
+                            Lv.{ch.level} / {ch.rank}凸・SPD {ch.stats.spd.toFixed(0)}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* キャラ分析5サブタブ */}
+              <nav className="h-sub-tabs" role="tablist" aria-label="分析項目">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={charSubTab === "score"}
+                  className={`h-sub-tab ${charSubTab === "score" ? "is-active" : ""}`}
+                  onClick={() => setCharSubTab("score")}
+                >
+                  <span className="h-sub-tab__label">
+                    <svg className="h-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                    </svg>
+                    スコア
+                  </span>
+                  <small>{totalScore.toFixed(1)}pt</small>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={charSubTab === "stats"}
+                  className={`h-sub-tab ${charSubTab === "stats" ? "is-active" : ""}`}
+                  onClick={() => setCharSubTab("stats")}
+                >
+                  <span className="h-sub-tab__label">
+                    <svg className="h-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    </svg>
+                    ステータス
+                  </span>
+                  <small>Lv.{selectedChar.level}</small>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={charSubTab === "relics"}
+                  className={`h-sub-tab ${charSubTab === "relics" ? "is-active" : ""}`}
+                  onClick={() => setCharSubTab("relics")}
+                >
+                  <span className="h-sub-tab__label">
+                    <svg className="h-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7z" />
+                    </svg>
+                    遺物(6)
+                  </span>
+                  <small>{relicScores.length}部位</small>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={charSubTab === "speed"}
+                  className={`h-sub-tab ${charSubTab === "speed" ? "is-active" : ""}`}
+                  onClick={() => setCharSubTab("speed")}
+                >
+                  <span className="h-sub-tab__label">
+                    <svg className="h-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10" />
+                      <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                    速度・行動
+                  </span>
+                  <small>SPD {selectedChar.stats.spd.toFixed(1)}</small>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={charSubTab === "damage"}
+                  className={`h-sub-tab ${charSubTab === "damage" ? "is-active" : ""}`}
+                  onClick={() => setCharSubTab("damage")}
+                >
+                  <span className="h-sub-tab__label">
+                    <svg className="h-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                    </svg>
+                    ダメ計算
+                  </span>
+                  <small>
+                    {damageResult ? damageResult.expected.toLocaleString() : "-"}
+                  </small>
+                </button>
+              </nav>
+
+              {/* サブタブ1：遺物スコア */}
+              {charSubTab === "score" && (
+                <section className="h-panel">
+                  <div className="h-panel-head">
+                    <div>
+                      <span className="h-kicker">RELIC TOTAL SCORE (6 PIECES)</span>
+                      <h2 className="h-panel-title">
+                        {selectedChar.name} 遺物トータルスコア＆計算基準
+                      </h2>
+                    </div>
+                    <span className={`h-rank is-${totalRank.tone}`}>
+                      {totalRank.rank}
+                    </span>
+                  </div>
+
+                  <p className="h-score-val">
+                    <strong>{totalScore.toFixed(1)}</strong>
+                    <span>pt</span>
+                  </p>
+
+                  <div className="h-basis-pills">
+                    {HSR_SCORE_BASIS_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        className={`h-basis-pill ${
+                          scoreBasis === opt.id ? "is-active" : ""
+                        }`}
+                        onClick={() => setScoreBasis(opt.id)}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="h-note" style={{ marginBottom: 14 }}>
+                    計算式：
+                    {HSR_SCORE_BASIS_OPTIONS.find((o) => o.id === scoreBasis)?.formula}
+                    （ランク目安：150pt〜A / 190pt〜S / 220pt〜SS / 250pt〜SS+）
+                  </p>
+
+                  <button
+                    type="button"
+                    className="h-btn h-btn--primary"
+                    onClick={() => setIsShareOpen(true)}
+                  >
+                    ✦ 立ち絵ビルドカードを作成・PNG保存
+                  </button>
+                </section>
+              )}
+
+              {/* サブタブ2：ステータス＆光円錐 */}
+              {charSubTab === "stats" && (
+                <section className="h-panel">
+                  <div className="h-panel-head">
+                    <div>
+                      <span className="h-kicker">CHARACTER &amp; LIGHT CONE</span>
+                      <h2 className="h-panel-title">
+                        {selectedChar.name} ステータス＆光円錐
+                      </h2>
+                    </div>
+                    <span className="h-note">
+                      {selectedChar.elementLabel} ／ {selectedChar.pathLabel}
+                    </span>
+                  </div>
+
+                  <div className="h-char-hero">
+                    {selectedChar.iconUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={selectedChar.iconUrl}
+                        alt={selectedChar.name}
+                        className="h-char-hero__img"
+                      />
+                    )}
+                    <div>
+                      <h3 style={{ margin: "0 0 4px", fontSize: 18 }}>
+                        {selectedChar.name}
+                      </h3>
+                      <p className="h-note">
+                        Lv.{selectedChar.level} ／ 星魂 {selectedChar.rank}凸 ／ 軌跡{" "}
+                        {selectedChar.skillLevels.join(" / ")}
+                      </p>
+                      {selectedChar.setBonuses.length > 0 && (
+                        <p className="h-note" style={{ color: "#e4c378", marginTop: 4 }}>
+                          {selectedChar.setBonuses
+                            .map((s) => `${s.name}(${s.count})`)
+                            .join(" ／ ")}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <dl className="h-stat-grid">
+                    <div>
+                      <dt>HP</dt>
+                      <dd>{selectedChar.stats.hp.toLocaleString()}</dd>
+                    </div>
+                    <div>
+                      <dt>攻撃力</dt>
+                      <dd>{selectedChar.stats.atk.toLocaleString()}</dd>
+                    </div>
+                    <div>
+                      <dt>防御力</dt>
+                      <dd>{selectedChar.stats.def.toLocaleString()}</dd>
+                    </div>
+                    <div>
+                      <dt>速度（SPD）</dt>
+                      <dd>{selectedChar.stats.spd.toFixed(1)}</dd>
+                    </div>
+                    <div>
+                      <dt>会心率</dt>
+                      <dd>{selectedChar.stats.critRate.toFixed(1)}%</dd>
+                    </div>
+                    <div>
+                      <dt>会心ダメージ</dt>
+                      <dd>{selectedChar.stats.critDmg.toFixed(1)}%</dd>
+                    </div>
+                    <div>
+                      <dt>撃破特効</dt>
+                      <dd>{selectedChar.stats.breakEffect.toFixed(1)}%</dd>
+                    </div>
+                    <div>
+                      <dt>効果命中 / 抵抗</dt>
+                      <dd>
+                        {selectedChar.stats.effectHit.toFixed(1)}% /{" "}
+                        {selectedChar.stats.effectRes.toFixed(1)}%
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>EP回復効率</dt>
+                      <dd>{selectedChar.stats.energyRegen.toFixed(1)}%</dd>
+                    </div>
+                    <div>
+                      <dt>{selectedChar.stats.elemDmgLabel}</dt>
+                      <dd>{selectedChar.stats.elemDmgBonus.toFixed(1)}%</dd>
+                    </div>
+                  </dl>
+
+                  {selectedChar.lightCone && (
+                    <div className="h-lc-box">
+                      {selectedChar.lightCone.iconUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={selectedChar.lightCone.iconUrl}
+                          alt={selectedChar.lightCone.name}
+                        />
+                      )}
+                      <div>
+                        <span className="h-kicker">LIGHT CONE</span>
+                        <strong style={{ display: "block", fontSize: 15 }}>
+                          {selectedChar.lightCone.name}
+                        </strong>
+                        <span className="h-note">
+                          Lv.{selectedChar.lightCone.level} ／ 重畳ランク{" "}
+                          {selectedChar.lightCone.rank}（基礎HP{" "}
+                          {selectedChar.lightCone.baseHp} / 攻撃{" "}
+                          {selectedChar.lightCone.baseAtk} / 防御{" "}
+                          {selectedChar.lightCone.baseDef}）
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </section>
+              )}
+
+              {/* サブタブ3：遺物6部位 */}
+              {charSubTab === "relics" && (
+                <section className="h-panel">
+                  <div className="h-panel-head">
+                    <div>
+                      <span className="h-kicker">RELICS &amp; ORNAMENTS</span>
+                      <h2 className="h-panel-title">遺物＆オーナメント内訳（6部位）</h2>
+                    </div>
+                    <span className="h-note">合計 {totalScore.toFixed(1)} pt</span>
+                  </div>
+
+                  <div className="h-relic-grid">
+                    {relicScores.map(({ relic, score }) => {
+                      const rank = getHsrPieceRank(score);
+                      return (
+                        <div key={relic.id} className="h-relic-card">
+                          <div className="h-relic-card__head">
+                            {relic.iconUrl && (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={relic.iconUrl} alt={relic.name} />
+                            )}
+                            <div style={{ minWidth: 0, flex: 1 }}>
+                              <span className="h-kicker">
+                                {relic.slotLabel} +{relic.level}
+                              </span>
+                              <strong style={{ fontSize: 12.5, display: "block" }}>
+                                {relic.setName || relic.name}
+                              </strong>
+                            </div>
+                            <span className={`h-rank is-sm is-${rank.tone}`}>
+                              {rank.rank}
+                            </span>
+                          </div>
+
+                          <div className="h-relic-card__main">
+                            <span>{relic.mainStat.label}</span>
+                            <strong>{relic.mainStat.display}</strong>
+                          </div>
+
+                          <ul className="h-relic-card__subs">
+                            {relic.substats.map((sub, i) => (
+                              <li key={`${sub.field}-${i}`}>
+                                <span>{sub.label}</span>
+                                <strong>{sub.display}</strong>
+                              </li>
+                            ))}
+                          </ul>
+
+                          <div className="h-relic-card__foot">
+                            <span>部位スコア</span>
+                            <strong>{score.toFixed(1)} pt</strong>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+
+              {/* サブタブ4：速度＆行動値チェッカー */}
+              {charSubTab === "speed" && speedInfo && (
+                <section className="h-panel">
+                  <div className="h-panel-head">
+                    <div>
+                      <span className="h-kicker">SPEED &amp; ACTION VALUE</span>
+                      <h2 className="h-panel-title">
+                        {selectedChar.name} 速度＆裏庭ラウンド行動回数
+                      </h2>
+                    </div>
+                  </div>
+
+                  <div className="h-spd-hero">
+                    <div className="h-spd-box">
+                      <span>現在速度（SPD）</span>
+                      <strong>{selectedChar.stats.spd.toFixed(1)}</strong>
+                    </div>
+                    <div className="h-spd-box">
+                      <span>1行動あたり行動値（AV）</span>
+                      <strong>{speedInfo.actionValue}</strong>
+                    </div>
+                    <div className="h-spd-box">
+                      <span>次の速度目標まで</span>
+                      <strong>
+                        {speedInfo.nextBreakpoint
+                          ? `+${(
+                              speedInfo.nextBreakpoint.spd -
+                              selectedChar.stats.spd
+                            ).toFixed(1)}`
+                          : "最大帯達成"}
+                      </strong>
+                    </div>
+                  </div>
+
+                  <p className="h-note" style={{ marginBottom: 12 }}>
+                    忘却の庭（裏庭）累積行動回数：
+                    {speedInfo.actionsByCycle
+                      .map((c) => `${c.cycle}R目=${c.actions}回`)
+                      .join(" ／ ")}
+                  </p>
+
+                  <div className="h-bp-list">
+                    {HSR_SPEED_BREAKPOINTS.map((bp) => {
+                      const reached = selectedChar.stats.spd >= bp.spd;
+                      return (
+                        <div
+                          key={bp.label}
+                          className={`h-bp-row ${reached ? "is-reached" : ""}`}
+                        >
+                          <span>
+                            <strong>SPD {bp.label}</strong> — {bp.note}
+                          </span>
+                          <span style={{ color: reached ? "#6ee7b7" : "#9aa7c4" }}>
+                            {reached ? "達成 ✓" : `あと +${(bp.spd - selectedChar.stats.spd).toFixed(1)}`}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+
+              {/* サブタブ5：簡易ダメージ計算機 */}
+              {charSubTab === "damage" && damageResult && (
+                <section className="h-panel">
+                  <div className="h-panel-head">
+                    <div>
+                      <span className="h-kicker">DAMAGE SIMULATOR</span>
+                      <h2 className="h-panel-title">簡易ダメージ計算機</h2>
+                    </div>
+                  </div>
+
+                  <div className="h-dmg-results">
+                    <div className="h-dmg-box">
+                      <span>非会心ダメージ</span>
+                      <strong>{damageResult.nonCrit.toLocaleString()}</strong>
+                    </div>
+                    <div className="h-dmg-box">
+                      <span>会心ダメージ</span>
+                      <strong>{damageResult.crit.toLocaleString()}</strong>
+                    </div>
+                    <div className="h-dmg-box is-expected">
+                      <span>期待値ダメージ</span>
+                      <strong>{damageResult.expected.toLocaleString()}</strong>
+                    </div>
+                  </div>
+                  <p className="h-note" style={{ marginBottom: 14 }}>
+                    {damageResult.note}
+                  </p>
+
+                  <div className="h-dmg-controls">
+                    <label className="h-field">
+                      <span>計算モード</span>
+                      <select
+                        value={damageMode}
+                        onChange={(e) =>
+                          setDamageMode(e.target.value as HsrDamageMode)
+                        }
+                      >
+                        <option value="normal">通常・必殺・追加攻撃（会心あり）</option>
+                        <option value="super_break">超撃破ダメージ（会心なし）</option>
+                        <option value="dot">持続ダメージ（会心なし）</option>
+                      </select>
+                    </label>
+
+                    <label className="h-field">
+                      <span>参照ステータス</span>
+                      <select
+                        value={scalingStat}
+                        disabled={damageMode === "super_break"}
+                        onChange={(e) =>
+                          setScalingStat(e.target.value as HsrScalingStat)
+                        }
+                      >
+                        <option value="atk">
+                          攻撃力（{selectedChar.stats.atk.toLocaleString()}）
+                        </option>
+                        <option value="hp">
+                          HP（{selectedChar.stats.hp.toLocaleString()}）
+                        </option>
+                        <option value="def">
+                          防御力（{selectedChar.stats.def.toLocaleString()}）
+                        </option>
+                      </select>
+                    </label>
+
+                    <label className="h-field">
+                      <span>
+                        {damageMode === "super_break"
+                          ? "超撃破倍率 %（例：100〜160%）"
+                          : "スキル倍率（%）"}
+                      </span>
+                      <input
+                        type="number"
+                        step="5"
+                        value={skillMultiplier}
+                        onChange={(e) =>
+                          setSkillMultiplier(Number(e.target.value) || 0)
+                        }
+                      />
+                    </label>
+
+                    {damageMode === "super_break" && (
+                      <label className="h-field">
+                        <span>削靭値（例：通常10 / スキル20〜30）</span>
+                        <input
+                          type="number"
+                          step="5"
+                          value={toughnessReduction}
+                          onChange={(e) =>
+                            setToughnessReduction(Number(e.target.value) || 0)
+                          }
+                        />
+                      </label>
+                    )}
+
+                    <label className="h-field">
+                      <span>追加 % バフ（攻撃/HP/防御%）</span>
+                      <input
+                        type="number"
+                        step="5"
+                        value={extraPercentBuff}
+                        disabled={damageMode === "super_break"}
+                        onChange={(e) =>
+                          setExtraPercentBuff(Number(e.target.value) || 0)
+                        }
+                      />
+                    </label>
+
+                    <label className="h-field">
+                      <span>
+                        {damageMode === "super_break"
+                          ? "撃破ダメバフ %"
+                          : "追加与ダメバフ %（ロビン・サンデー等）"}
+                      </span>
+                      <input
+                        type="number"
+                        step="5"
+                        value={extraDmgBonus}
+                        onChange={(e) =>
+                          setExtraDmgBonus(Number(e.target.value) || 0)
+                        }
+                      />
+                    </label>
+
+                    <label className="h-field">
+                      <span>被ダメージアップ %（椒丘・トパーズ等）</span>
+                      <input
+                        type="number"
+                        step="5"
+                        value={vulnerability}
+                        onChange={(e) =>
+                          setVulnerability(Number(e.target.value) || 0)
+                        }
+                      />
+                    </label>
+
+                    <label className="h-field">
+                      <span>防御ダウン・無視 %（ペラ・銀狼等）</span>
+                      <input
+                        type="number"
+                        step="5"
+                        min="0"
+                        max="100"
+                        value={defShred}
+                        onChange={(e) =>
+                          setDefShred(Number(e.target.value) || 0)
+                        }
+                      />
+                    </label>
+
+                    <label className="h-field">
+                      <span>耐性貫通 %（ルアン・メェイ等）</span>
+                      <input
+                        type="number"
+                        step="5"
+                        value={resPen}
+                        onChange={(e) =>
+                          setResPen(Number(e.target.value) || 0)
+                        }
+                      />
+                    </label>
+
+                    <label className="h-field">
+                      <span>敵レベル / 敵耐性(%)</span>
+                      <div style={{ display: "flex", gap: 6 }}>
+                        <input
+                          type="number"
+                          style={{ width: "50%" }}
+                          value={enemyLevel}
+                          onChange={(e) =>
+                            setEnemyLevel(Number(e.target.value) || 95)
+                          }
+                        />
+                        <input
+                          type="number"
+                          style={{ width: "50%" }}
+                          value={enemyRes}
+                          onChange={(e) =>
+                            setEnemyRes(Number(e.target.value) || 0)
+                          }
+                        />
+                      </div>
+                    </label>
+
+                    <label className="h-field">
+                      <span>弱点撃破状態</span>
+                      <select
+                        value={enemyBroken ? "yes" : "no"}
+                        onChange={(e) => setEnemyBroken(e.target.value === "yes")}
+                      >
+                        <option value="no">非撃破（×0.9）</option>
+                        <option value="yes">弱点撃破中（×1.0）</option>
+                      </select>
+                    </label>
+                  </div>
+                </section>
+              )}
+            </>
+          )}
+
+          {/* 4人編成＆速度タブ */}
+          {mainTab === "party" && (
+            <section className="h-panel">
+              <div className="h-panel-head">
+                <div>
+                  <span className="h-kicker">4-PARTY BUILDER &amp; SPEED ORDER</span>
+                  <h2 className="h-panel-title">
+                    4人編成＆行動順チェック（{partyMembers.length}/4人）
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  className="h-btn h-btn--primary h-btn--mini"
+                  disabled={partyMembers.length === 0}
+                  onClick={() => setIsPartyCardOpen(true)}
+                >
+                  ✦ 編成カットインカード作成
+                </button>
+              </div>
+
+              <div className="h-party-picker">
+                {player.characters.map((ch, idx) => {
+                  const isSel = partyIndices.includes(idx);
+                  const disabled = partyIndices.length >= 4 && !isSel;
+                  return (
+                    <button
+                      key={`pick-${ch.id}-${idx}`}
+                      type="button"
+                      className={`h-party-pill ${isSel ? "is-selected" : ""}`}
+                      disabled={disabled}
+                      onClick={() => handleToggleParty(idx)}
+                    >
+                      {ch.iconUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={ch.iconUrl} alt="" />
+                      )}
+                      <span>{ch.name}</span>
+                      <small style={{ color: "#e4c378" }}>
+                        SPD {ch.stats.spd.toFixed(0)}
+                      </small>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {partyMembers.length > 0 && (
+                <>
+                  <p className="h-note" style={{ marginBottom: 10 }}>
+                    編成合計スコア（役割別自動計算）：
+                    <strong style={{ color: "#e4c378", fontSize: 15 }}>
+                      {" "}
+                      {partyTotalScore.toFixed(1)} pt
+                    </strong>
+                  </p>
+
+                  <div className="h-bp-list">
+                    {[...partyMembers]
+                      .sort((a, b) => b.stats.spd - a.stats.spd)
+                      .map((m, rankIdx) => (
+                        <div key={`order-${m.id}`} className="h-bp-row is-reached">
+                          <span>
+                            <strong>#{rankIdx + 1} {m.name}</strong>（{m.pathLabel}・
+                            {m.elementLabel}）
+                          </span>
+                          <span>
+                            SPD <strong>{m.stats.spd.toFixed(1)}</strong> ／ AV{" "}
+                            {calcSpeedAnalysis(m.stats.spd).actionValue}
+                          </span>
+                        </div>
+                      ))}
+                  </div>
+                </>
+              )}
+            </section>
+          )}
+
+          {selectedChar && (
+            <HsrShareCardModal
+              open={isShareOpen}
+              onClose={() => setIsShareOpen(false)}
+              player={player}
+              character={selectedChar}
+              scoreBasis={scoreBasis}
+              totalScore={totalScore}
+            />
+          )}
+
+          <HsrPartyCardModal
+            open={isPartyCardOpen}
+            onClose={() => setIsPartyCardOpen(false)}
+            player={player}
+            members={partyMembers}
+          />
+        </>
+      )}
+    </div>
+  );
+}

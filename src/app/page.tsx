@@ -40,29 +40,34 @@ export default function LabHomePage() {
 
         <section className="lab-cards">
           <Link href="/genshin" className="lab-card is-active">
-            <span className="lab-card__tag">NEW / 公開中</span>
+            <span className="lab-card__tag">公開中</span>
             <h2 className="lab-card__title">
               原神 ビルド＆スコア・ダメージ計算機
             </h2>
             <p className="lab-card__desc">
-              UID を入力するだけでキャラ・武器・聖遺物を自動取得。ビルド別の聖遺物スコア判定と、元素反応・バフ込みの簡易ダメージ計算ができます。
+              UID を入力するだけでキャラ・武器・聖遺物を自動取得。サポート向け会心なし判定、月・星反応対応ダメ計算、立ち絵ビルド＆編成カード作成ができます。
+            </p>
+            <span className="lab-card__cta">ツールを開く →</span>
+          </Link>
+
+          <Link href="/hsr" className="lab-card is-active">
+            <span className="lab-card__tag">NEW / 公開中</span>
+            <h2 className="lab-card__title">
+              崩壊：スターレイル 遺物スコア＆速度計算機
+            </h2>
+            <p className="lab-card__desc">
+              UID 入力でキャラ・光円錐・遺物6部位を取得。会心・撃破特効・持続・速度サポ自動判定、裏庭ラウンド行動回数チェック、編成カットインカード作成に対応。
             </p>
             <span className="lab-card__cta">ツールを開く →</span>
           </Link>
 
           <div className="lab-card is-coming">
             <span className="lab-card__tag">COMING SOON</span>
-            <h2 className="lab-card__title">ティア表メーカー</h2>
+            <h2 className="lab-card__title">
+              ゼンレスゾーンゼロ ディスクスコア計算機
+            </h2>
             <p className="lab-card__desc">
-              ドラッグ＆ドロップで自分だけのティア表を作成・画像保存できるツールを準備中です。
-            </p>
-          </div>
-
-          <div className="lab-card is-coming">
-            <span className="lab-card__tag">COMING SOON</span>
-            <h2 className="lab-card__title">タイプ別診断コンテンツ</h2>
-            <p className="lab-card__desc">
-              質問に答えるだけでタイプ診断＆結果シェアができるインタラクティブ企画を準備中です。
+              エージェント・音動機・ドライバディスク6枚のスコア判定＆3人編成カットインカード作成ツールを準備中です。
             </p>
           </div>
         </section>
