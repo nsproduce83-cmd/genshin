@@ -3,6 +3,7 @@ import Link from "next/link";
 import CommunitySection from "./CommunitySection";
 import GenshinCalculator from "./GenshinCalculator";
 import HelpTip from "./HelpTip";
+import PrGearBanner from "./PrGearBanner";
 
 export const metadata: Metadata = {
   title: "原神 ビルド＆スコア・ダメージ計算機",
@@ -36,6 +37,8 @@ export default function GenshinPage() {
             </p>
           </HelpTip>
         </header>
+
+        <PrGearBanner />
 
         <GenshinCalculator />
 

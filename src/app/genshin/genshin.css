@@ -4291,3 +4291,31 @@ body:has(.g-char-dock) .lab-footer {
 .g-art-card.is-tilting .g-foil-spotlight {
   opacity: 1;
 }
+
+/* 上部配置のスリム PR バナー（ファーストビューを圧迫せず目に入る高さ） */
+.g-pr-top-banner {
+  margin-bottom: 12px;
+}
+
+.g-pr-top-trigger {
+  padding: 10px 14px;
+}
+
+.g-pr-top-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.g-pr-top-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.g-pr-top-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e2a42;
+  line-height: 1.3;
+}
