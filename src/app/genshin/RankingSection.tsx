@@ -30,6 +30,7 @@ type Props = {
   partyName: string;
   onSelectCharacterIndex: (index: number) => void;
   onInspectUid?: (uid: string) => void;
+  defaultOpen?: boolean;
 };
 
 function getMedalLabel(index: number): string {
@@ -48,8 +49,9 @@ export default function RankingSection({
   partyName,
   onSelectCharacterIndex,
   onInspectUid,
+  defaultOpen = false,
 }: Props) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const [tab, setTab] = useState<RankingTab>("mine");
   const [charRanking, setCharRanking] = useState<CharacterRankingEntry[]>([]);
   const [partyRanking, setPartyRanking] = useState<PartyRankingEntry[]>([]);

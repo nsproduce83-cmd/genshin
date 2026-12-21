@@ -44,6 +44,8 @@ import RankingSection from "./RankingSection";
 import ScoreCompareSection from "./ScoreCompareSection";
 import ScoreShareCardModal from "./ScoreShareCardModal";
 
+type MainTab = "character" | "party" | "ranking";
+
 type SectionKey =
   | "vault"
   | "party"
@@ -54,7 +56,7 @@ type SectionKey =
 
 const INITIAL_SECTIONS: Record<SectionKey, boolean> = {
   vault: false,
-  party: false,
+  party: true,
   stats: false,
   score: false,
   artifacts: false,
@@ -114,7 +116,8 @@ export default function GenshinCalculator() {
   const [buildSavedFlash, setBuildSavedFlash] = useState(false);
   const [partySavedFlash, setPartySavedFlash] = useState(false);
 
-  // アコーディオン開閉（普段は閉じておき、必要な項目だけ開く）＆下部固定ドック
+  // メインタブ（キャラ分析 / 4人編成 / ランキング・保存）＆アコーディオン開閉
+  const [mainTab, setMainTab] = useState<MainTab>("character");
   const [openSections, setOpenSections] =
     useState<Record<SectionKey, boolean>>(INITIAL_SECTIONS);
   const [isDockExpanded, setIsDockExpanded] = useState(false);
@@ -473,7 +476,25 @@ export default function GenshinCalculator() {
 
   return (
     <div className="g-app">
-      {/* UID 検索フォーム */}
+      {/* 使い方 3ステップガイド */}
+      <ol className="g-steps-bar" aria-label="使い方ステップ">
+        <li className={`g-step-item ${!player ? "is-current" : "is-done"}`}>
+          <span className="g-step-num">{player ? "✓" : "1"}</span>
+          <span>UID取得</span>
+        </li>
+        <li className="g-step-sep" aria-hidden="true">›</li>
+        <li className={`g-step-item ${player ? "is-current" : ""}`}>
+          <span className="g-step-num">2</span>
+          <span>キャラ / 編成を選択</span>
+        </li>
+        <li className="g-step-sep" aria-hidden="true">›</li>
+        <li className={`g-step-item ${player ? "is-current" : ""}`}>
+          <span className="g-step-num">3</span>
+          <span>スコア＆カード確認</span>
+        </li>
+      </ol>
+
+      {/* STEP 1: UID 検索フォーム */}
       <section className="g-search-card">
         <form onSubmit={handleFetchUid} className="g-search-form">
           <div className="g-search-input-wrap">
@@ -569,8 +590,8 @@ export default function GenshinCalculator() {
         )}
       </section>
 
-      {/* マイキャラ帳＆お気に入り編成（ローカル保存） */}
-      {(savedBuilds.length > 0 || savedParties.length > 0) && (
+      {/* マイキャラ帳＆お気に入り編成（未読み込み時はここに表示、読み込み後は「ランキング・保存」タブへ集約） */}
+      {!player && (savedBuilds.length > 0 || savedParties.length > 0) && (
         <section className="g-panel g-acc-panel">
           <button
             type="button"
@@ -737,78 +758,117 @@ export default function GenshinCalculator() {
         </section>
       )}
 
-      {/* プレイヤー情報＆キャラセレクター */}
+      {/* STEP 2 & 3: メインタブ切替（キャラ分析 / 4人編成 / ランキング・保存） */}
       {player && (
         <>
-          <section className="g-player-bar">
-            <div className="g-player-bar__top">
-              <div className="g-player-meta">
-                <strong>{player.nickname}</strong>
-                <span className="g-pill">UID: {player.uid}</span>
-                <span className="g-pill">冒険ランク {player.level}</span>
-                <span className="g-pill">世界ランク {player.worldLevel}</span>
-                {player.isDemo && (
-                  <span className="g-pill is-demo">デモ表示中</span>
+          <nav className="g-main-tabs" role="tablist" aria-label="機能切替タブ">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mainTab === "character"}
+              className={`g-main-tab ${mainTab === "character" ? "is-active" : ""}`}
+              onClick={() => setMainTab("character")}
+            >
+              <span className="g-main-tab__title">✦ キャラ分析</span>
+              <small>ステータス・スコア・計算</small>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mainTab === "party"}
+              className={`g-main-tab ${mainTab === "party" ? "is-active" : ""}`}
+              onClick={() => setMainTab("party")}
+            >
+              <span className="g-main-tab__title">
+                ⚔️ 4人編成 ({partyMembers.length}/4)
+              </span>
+              <small>元素共鳴・編成カード</small>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mainTab === "ranking"}
+              className={`g-main-tab ${mainTab === "ranking" ? "is-active" : ""}`}
+              onClick={() => setMainTab("ranking")}
+            >
+              <span className="g-main-tab__title">🏆 ランキング・保存</span>
+              <small>順位比較・マイキャラ帳</small>
+            </button>
+          </nav>
+
+          {/* プレイヤー情報＆キャラセレクター（キャラ分析タブで表示） */}
+          {mainTab === "character" && (
+            <section className="g-player-bar">
+              <div className="g-player-bar__top">
+                <div className="g-player-meta">
+                  <strong>{player.nickname}</strong>
+                  <span className="g-pill">UID: {player.uid}</span>
+                  <span className="g-pill">冒険ランク {player.level}</span>
+                  <span className="g-pill">世界ランク {player.worldLevel}</span>
+                  {player.isDemo && (
+                    <span className="g-pill is-demo">デモ表示中</span>
+                  )}
+                </div>
+                {selectedChar && (
+                  <div className="g-player-bar__btns">
+                    <button
+                      type="button"
+                      className="g-btn g-btn--mini"
+                      onClick={handleToggleAllSections}
+                    >
+                      {allExpanded ? "全項目を閉じる" : "全項目を開く"}
+                    </button>
+                    <button
+                      type="button"
+                      className="g-btn g-btn--card-launch"
+                      onClick={() => setIsShareCardOpen(true)}
+                    >
+                      ✦ シェア用ビルドカードを見る
+                    </button>
+                  </div>
                 )}
               </div>
-              {selectedChar && (
-                <div className="g-player-bar__btns">
-                  <button
-                    type="button"
-                    className="g-btn g-btn--mini"
-                    onClick={handleToggleAllSections}
-                  >
-                    {allExpanded ? "全項目を閉じる" : "全項目を開く"}
-                  </button>
-                  <button
-                    type="button"
-                    className="g-btn g-btn--card-launch"
-                    onClick={() => setIsShareCardOpen(true)}
-                  >
-                    ✦ シェア用ビルドカードを見る
-                  </button>
-                </div>
-              )}
-            </div>
 
-            <div className="g-char-tabs" role="tablist" aria-label="キャラクター選択">
-              {player.characters.map((char, idx) => {
-                const isActive = idx === selectedIndex;
-                return (
-                  <button
-                    key={`${char.avatarId}-${idx}`}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    className={`g-char-tab ${isActive ? "is-active" : ""}`}
-                    style={
-                      isActive
-                        ? { borderColor: ELEMENT_COLORS[char.element] }
-                        : undefined
-                    }
-                    onClick={() => handleSelectCharacter(idx)}
-                  >
-                    {char.iconUrl && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={char.iconUrl}
-                        alt={char.name}
-                        className="g-char-tab__img"
-                      />
-                    )}
-                    <div className="g-char-tab__info">
-                      <span className="g-char-tab__name">{char.name}</span>
-                      <span className="g-char-tab__sub">
-                        Lv.{char.level} / {char.constellation}凸
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
+              <div className="g-char-tabs" role="tablist" aria-label="キャラクター選択">
+                {player.characters.map((char, idx) => {
+                  const isActive = idx === selectedIndex;
+                  return (
+                    <button
+                      key={`${char.avatarId}-${idx}`}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      className={`g-char-tab ${isActive ? "is-active" : ""}`}
+                      style={
+                        isActive
+                          ? { borderColor: ELEMENT_COLORS[char.element] }
+                          : undefined
+                      }
+                      onClick={() => handleSelectCharacter(idx)}
+                    >
+                      {char.iconUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={char.iconUrl}
+                          alt={char.name}
+                          className="g-char-tab__img"
+                        />
+                      )}
+                      <div className="g-char-tab__info">
+                        <span className="g-char-tab__name">{char.name}</span>
+                        <span className="g-char-tab__sub">
+                          Lv.{char.level} / {char.constellation}凸
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
-          {/* 編成ビルダー＆元素共鳴チェック（最大4人・開閉式） */}
+          {/* 編成ビルダー＆元素共鳴チェック（4人編成タブで表示） */}
+          {mainTab === "party" && (
           <section className="g-panel g-acc-panel g-party-builder">
             <button
               type="button"
@@ -995,9 +1055,10 @@ export default function GenshinCalculator() {
               </div>
             )}
           </section>
+          )}
 
-          {/* 選択キャラの詳細・スコア・ダメージ計算（各項目開閉式） */}
-          {selectedChar && (
+          {/* 選択キャラの詳細・スコア・ダメージ計算（キャラ分析タブで表示） */}
+          {mainTab === "character" && selectedChar && (
             <div
               className="g-workspace"
               style={{ "--elem-color": accentColor } as React.CSSProperties}
@@ -1522,6 +1583,162 @@ export default function GenshinCalculator() {
             </div>
           )}
 
+          {/* ランキング・保存タブ */}
+          {mainTab === "ranking" && (
+            <div className="g-col-stack">
+              <RankingSection
+                player={player}
+                selectedChar={selectedChar}
+                scoreBasis={scoreBasis}
+                totalScore={totalScore}
+                partyMembers={partyMembers}
+                partyName={partyNameInput}
+                onSelectCharacterIndex={(idx) => {
+                  handleSelectCharacter(idx);
+                  setMainTab("character");
+                }}
+                onInspectUid={(uid) => {
+                  fetchByUid(uid);
+                  setMainTab("character");
+                }}
+                defaultOpen
+              />
+
+              {(savedBuilds.length > 0 || savedParties.length > 0) && (
+                <section className="g-panel g-vault-panel">
+                  <div className="g-vault-head">
+                    <div>
+                      <span className="g-kicker">MY STORAGE (LOCAL)</span>
+                      <h2 className="g-panel-title">保存済みビルド＆お気に入り編成</h2>
+                    </div>
+                    <div className="g-card-segmented">
+                      <button
+                        type="button"
+                        className={vaultTab === "builds" ? "is-active" : ""}
+                        onClick={() => setVaultTab("builds")}
+                      >
+                        マイキャラ帳（{savedBuilds.length}）
+                      </button>
+                      <button
+                        type="button"
+                        className={vaultTab === "parties" ? "is-active" : ""}
+                        onClick={() => setVaultTab("parties")}
+                      >
+                        お気に入り編成（{savedParties.length}）
+                      </button>
+                    </div>
+                  </div>
+
+                  {vaultTab === "builds" ? (
+                    savedBuilds.length > 0 ? (
+                      <div className="g-vault-grid">
+                        {savedBuilds.map((item) => {
+                          const r = getTotalRank(item.totalScore);
+                          return (
+                            <div key={item.id} className="g-vault-card">
+                              <button
+                                type="button"
+                                className="g-vault-card__body"
+                                onClick={() => {
+                                  handleLoadSavedBuild(item);
+                                  setMainTab("character");
+                                }}
+                              >
+                                {item.character.iconUrl && (
+                                  // eslint-disable-next-line @next/next/no-img-element
+                                  <img
+                                    src={item.character.iconUrl}
+                                    alt={item.character.name}
+                                    className="g-vault-card__img"
+                                  />
+                                )}
+                                <div className="g-vault-card__info">
+                                  <strong>{item.character.name}</strong>
+                                  <span>
+                                    Lv.{item.character.level} /{" "}
+                                    {item.character.constellation}凸 •{" "}
+                                    {item.totalScore.toFixed(1)}pt ({r.rank})
+                                  </span>
+                                  <small>
+                                    {new Date(item.savedAt).toLocaleDateString("ja-JP")} 保存
+                                  </small>
+                                </div>
+                              </button>
+                              <button
+                                type="button"
+                                className="g-vault-card__del"
+                                onClick={() => setSavedBuilds(deleteSavedBuild(item.id))}
+                                aria-label="保存ビルドを削除"
+                              >
+                                ×
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="g-resonance-empty">
+                        保存されたキャラビルドはまだありません。
+                      </p>
+                    )
+                  ) : savedParties.length > 0 ? (
+                    <div className="g-vault-grid">
+                      {savedParties.map((entry) => {
+                        const resList = getElementalResonances(entry.members);
+                        return (
+                          <div key={entry.id} className="g-vault-card">
+                            <button
+                              type="button"
+                              className="g-vault-card__body"
+                              onClick={() => handleOpenSavedPartyCard(entry)}
+                            >
+                              <div className="g-vault-party-icons">
+                                {entry.members.slice(0, 4).map((m, i) =>
+                                  m.iconUrl ? (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img
+                                      key={`${m.avatarId}-${i}`}
+                                      src={m.iconUrl}
+                                      alt={m.name}
+                                    />
+                                  ) : null
+                                )}
+                              </div>
+                              <div className="g-vault-card__info">
+                                <strong>{entry.name}</strong>
+                                <span>
+                                  {entry.members.map((m) => m.name).join(" / ")}
+                                </span>
+                                <small>
+                                  {resList.length > 0
+                                    ? resList.map((r) => r.name).join("・")
+                                    : "共鳴なし"}{" "}
+                                  • タップでカード表示
+                                </small>
+                              </div>
+                            </button>
+                            <button
+                              type="button"
+                              className="g-vault-card__del"
+                              onClick={() => setSavedParties(deleteSavedParty(entry.id))}
+                              aria-label="保存編成を削除"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="g-resonance-empty">
+                      保存された編成はまだありません。
+                    </p>
+                  )}
+                </section>
+              )}
+            </div>
+          )}
+
           {selectedChar && (
             <ScoreShareCardModal
               open={isShareCardOpen}
@@ -1554,17 +1771,19 @@ export default function GenshinCalculator() {
         </>
       )}
 
-      {/* 最大スコアランキング（自分の順位・全国キャラTOP・全国編成TOP） */}
-      <RankingSection
-        player={player}
-        selectedChar={selectedChar}
-        scoreBasis={scoreBasis}
-        totalScore={totalScore}
-        partyMembers={partyMembers}
-        partyName={partyNameInput}
-        onSelectCharacterIndex={handleSelectCharacter}
-        onInspectUid={(uid) => fetchByUid(uid)}
-      />
+      {/* 未読み込み時のみ全国ランキングを下にコンパクト表示 */}
+      {!player && (
+        <RankingSection
+          player={player}
+          selectedChar={selectedChar}
+          scoreBasis={scoreBasis}
+          totalScore={totalScore}
+          partyMembers={partyMembers}
+          partyName={partyNameInput}
+          onSelectCharacterIndex={handleSelectCharacter}
+          onInspectUid={(uid) => fetchByUid(uid)}
+        />
+      )}
 
       {/* スマホアプリ化（PWA）ガイドバナー */}
       {showPwaBanner && (
