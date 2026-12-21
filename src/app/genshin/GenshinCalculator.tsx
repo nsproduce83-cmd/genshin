@@ -9,6 +9,7 @@ import {
   getElementalResonances,
   getPieceRank,
   getTotalRank,
+  inferCharacterPreset,
 } from "@/libs/genshin/calculator";
 import {
   type SavedBuildEntry,
@@ -176,6 +177,9 @@ export default function GenshinCalculator() {
       setPlayer(last);
       setSelectedIndex(0);
       setPartyIndices(last.characters.slice(0, 4).map((_, i) => i));
+      const preset = inferCharacterPreset(last.characters[0]);
+      setScoreBasis(preset.scoreBasis);
+      setScalingStat(preset.scalingStat);
     }
 
     const isStandalone =
@@ -235,6 +239,11 @@ export default function GenshinCalculator() {
       setPlayer(data);
       setSelectedIndex(0);
       setPartyIndices(data.characters.slice(0, 4).map((_, i) => i));
+      if (data.characters[0]) {
+        const preset = inferCharacterPreset(data.characters[0]);
+        setScoreBasis(preset.scoreBasis);
+        setScalingStat(preset.scalingStat);
+      }
       saveLastPlayer(data);
       setSavedUids(
         saveUidEntry({
@@ -336,8 +345,9 @@ export default function GenshinCalculator() {
     setPlayer(DEMO_PLAYER_DATA);
     setSelectedIndex(0);
     setPartyIndices(DEMO_PLAYER_DATA.characters.slice(0, 4).map((_, i) => i));
-    setScoreBasis("atk");
-    setScalingStat("atk");
+    const preset = inferCharacterPreset(DEMO_PLAYER_DATA.characters[0]);
+    setScoreBasis(preset.scoreBasis);
+    setScalingStat(preset.scalingStat);
     setSkillMultiplier(721.4);
     setReaction("none");
   };
@@ -356,6 +366,12 @@ export default function GenshinCalculator() {
 
   const handleSelectCharacter = (index: number) => {
     setSelectedIndex(index);
+    const nextChar = player?.characters[index];
+    if (nextChar) {
+      const preset = inferCharacterPreset(nextChar);
+      setScoreBasis(preset.scoreBasis);
+      setScalingStat(preset.scalingStat);
+    }
   };
 
   // 聖遺物スコア集計

@@ -21,6 +21,104 @@ export const SCORE_BASIS_OPTIONS: {
   { id: "crit", label: "会心のみ", formula: "会心率×2 + 会心ダメ" },
 ];
 
+const HP_SCALING_CHARS = new Set([
+  "胡桃",
+  "夜蘭",
+  "フリーナ",
+  "ヌヴィレット",
+  "鍾離",
+  "ニィロウ",
+  "珊瑚宮心海",
+  "白朮",
+  "シグウィン",
+  "ムアラニ",
+  "ディシア",
+  "キャンディス",
+  "レイラ",
+  "綺良々",
+  "ヨォーヨ",
+  "バーバラ",
+  "ディオナ",
+  "トーマ",
+  "ミカ",
+  "シュヴルーズ",
+]);
+
+const DEF_SCALING_CHARS = new Set([
+  "荒瀧一斗",
+  "アルベド",
+  "千織",
+  "ノエル",
+  "ゴロー",
+  "雲菫",
+  "シロネン",
+  "カチーナ",
+]);
+
+const EM_SCALING_CHARS = new Set([
+  "ナヒーダ",
+  "楓原万葉",
+  "スクロース",
+  "ティナリ",
+  "アルハイゼン",
+  "セノ",
+  "久岐忍",
+  "シトラリ",
+]);
+
+const ER_SCALING_CHARS = new Set([
+  "雷電将軍",
+  "モナ",
+  "香菱",
+  "行秋",
+  "ベネット",
+  "九条裟羅",
+  "ファルザン",
+]);
+
+/** キャラクター名と実ステータス・時計メインステから最適なスコア基準＆参照ステを自動判定 */
+export function inferCharacterPreset(character: GenshinCharacter): {
+  scoreBasis: ScoreBasis;
+  scalingStat: ScalingStat;
+} {
+  const { name, stats, artifacts } = character;
+
+  if (HP_SCALING_CHARS.has(name)) {
+    return { scoreBasis: "hp", scalingStat: "hp" };
+  }
+  if (DEF_SCALING_CHARS.has(name)) {
+    return { scoreBasis: "def", scalingStat: "def" };
+  }
+  if (EM_SCALING_CHARS.has(name)) {
+    return { scoreBasis: "em", scalingStat: "atk" };
+  }
+  if (ER_SCALING_CHARS.has(name)) {
+    return { scoreBasis: "er", scalingStat: "atk" };
+  }
+
+  // 辞書未登録の最新キャラは時計（時の砂）のメインステ＆実ステータスから自動推論
+  const sandsMain = artifacts.find((a) => a.slot === "EQUIP_SHOES")?.mainStat
+    .propId;
+
+  if (
+    sandsMain === "FIGHT_PROP_HP_PERCENT" ||
+    (stats.maxHp >= 28000 && stats.atk < 1650)
+  ) {
+    return { scoreBasis: "hp", scalingStat: "hp" };
+  }
+  if (sandsMain === "FIGHT_PROP_DEFENSE_PERCENT" || stats.def >= 1800) {
+    return { scoreBasis: "def", scalingStat: "def" };
+  }
+  if (sandsMain === "FIGHT_PROP_ELEMENT_MASTERY" || stats.em >= 450) {
+    return { scoreBasis: "em", scalingStat: "atk" };
+  }
+  if (sandsMain === "FIGHT_PROP_CHARGE_EFFICIENCY" && stats.er >= 210) {
+    return { scoreBasis: "er", scalingStat: "atk" };
+  }
+
+  return { scoreBasis: "atk", scalingStat: "atk" };
+}
+
 export function calcArtifactScore(
   artifact: GenshinArtifact,
   basis: ScoreBasis
