@@ -3,6 +3,7 @@ export type AffiliateItem = {
   tag: string;
   title: string;
   desc: string;
+  imageUrl: string;
   amazonQuery: string;
   rakutenQuery: string;
 };
@@ -29,6 +30,7 @@ export const GENSHIN_AFFILIATE_ITEMS: AffiliateItem[] = [
     tag: "スマホ勢おすすめ",
     title: "スマホ用ゲームコントローラー",
     desc: "螺旋や探索をCS機感覚で操作。Type-C / Lightning対応の直挿しモデルが低遅延で快適です。",
+    imageUrl: "/images/pr/controller.jpg",
     amazonQuery: "スマホ コントローラー GameSir Backbone",
     rakutenQuery: "スマホ コントローラー GameSir Backbone",
   },
@@ -37,6 +39,7 @@ export const GENSHIN_AFFILIATE_ITEMS: AffiliateItem[] = [
     tag: "発熱・カクつき対策",
     title: "マグネット式スマホ冷却ファン",
     desc: "高画質・60fpsプレイやマルチ中の発熱によるフレーム低下を防ぐペルチェ素子クーラー。",
+    imageUrl: "/images/pr/cooler.jpg",
     amazonQuery: "スマホ 冷却ファン ペルチェ マグネット",
     rakutenQuery: "スマホ 冷却ファン ペルチェ マグネット",
   },
@@ -45,6 +48,7 @@ export const GENSHIN_AFFILIATE_ITEMS: AffiliateItem[] = [
     tag: "大画面で快適",
     title: "iPad / 高リフレッシュレートタブレット",
     desc: "スマホより大画面で聖遺物厳選やテイワットの景色を楽しめる人気タブレット。",
+    imageUrl: "/images/pr/tablet.jpg",
     amazonQuery: "iPad Air 本体",
     rakutenQuery: "iPad Air 本体",
   },
@@ -53,6 +57,7 @@ export const GENSHIN_AFFILIATE_ITEMS: AffiliateItem[] = [
     tag: "外出先デイリー用",
     title: "PD急速充電 モバイルバッテリー",
     desc: "外出先での樹脂消費やデイリー消化でも安心の大容量・急速充電バッテリー。",
+    imageUrl: "/images/pr/battery.jpg",
     amazonQuery: "Anker モバイルバッテリー PD 急速充電 10000mAh",
     rakutenQuery: "Anker モバイルバッテリー PD 急速充電",
   },

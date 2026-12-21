@@ -58,9 +58,17 @@ export default function PrGearBanner() {
           <div className="g-pr-grid">
             {GENSHIN_AFFILIATE_ITEMS.map((item) => (
               <article key={item.id} className="g-pr-card">
-                <span className="g-pr-card__tag">{item.tag}</span>
-                <h3 className="g-pr-card__title">{item.title}</h3>
-                <p className="g-pr-card__desc">{item.desc}</p>
+                <div className="g-pr-card__top">
+                  <div className="g-pr-card__thumb">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={item.imageUrl} alt={item.title} loading="lazy" />
+                  </div>
+                  <div className="g-pr-card__body">
+                    <span className="g-pr-card__tag">{item.tag}</span>
+                    <h3 className="g-pr-card__title">{item.title}</h3>
+                    <p className="g-pr-card__desc">{item.desc}</p>
+                  </div>
+                </div>
                 <div className="g-pr-card__links">
                   <a
                     href={buildAmazonAffiliateUrl(item.amazonQuery)}
