@@ -23,7 +23,7 @@ function pickRandomItems(
 }
 
 export default function PrGearBanner() {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const [displayedItems, setDisplayedItems] = useState<AffiliateItem[]>(() =>
     GENSHIN_AFFILIATE_ITEMS.slice(0, 2)
   );
