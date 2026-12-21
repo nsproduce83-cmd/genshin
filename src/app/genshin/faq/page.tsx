@@ -54,42 +54,72 @@ export default function GenshinFaqPage() {
           </div>
 
           <div className="g-faq-body">
-            <div className="g-faq-item">
-              <h3>聖遺物スコアの計算式とランク目安</h3>
-              <p>
-                アタッカー向けでは一般的な「会心率×2 ＋ 会心ダメージ ＋ 参照ステータス（攻撃力% / HP% / 防御力% / 元素チャージ効率% / 元素熟知÷4）」で部位ごとのスコアを算出しています。5部位合計のランク目安は、
-                <strong>150pt〜：A / 180pt〜：S / 200pt〜：SS / 220pt〜：SS+</strong>
-                です。
-              </p>
-            </div>
+            <details className="g-faq-item" open>
+              <summary className="g-faq-item__q">
+                <span className="g-faq-q-badge" aria-hidden="true">Q</span>
+                <span>聖遺物スコアの計算式とランク目安</span>
+                <span className="g-faq-item__chevron" aria-hidden="true">▾</span>
+              </summary>
+              <div className="g-faq-item__a">
+                <p>
+                  アタッカー向けでは一般的な「会心率×2 ＋ 会心ダメージ ＋ 参照ステータス（攻撃力% / HP% / 防御力% / 元素チャージ効率% / 元素熟知÷4）」で部位ごとのスコアを算出しています。5部位合計のランク目安は、
+                  <strong>150pt〜：A / 180pt〜：S / 200pt〜：SS / 220pt〜：SS+</strong>
+                  です。
+                </p>
+              </div>
+            </details>
 
-            <div className="g-faq-item">
-              <h3>心海や万葉など会心が不要なサポートキャラのスコアは？</h3>
-              <p>
-                会心を盛らないサポート・ヒーラー・シールド系キャラには、会心を除外し必要ステータスのみ（HP%＋元チャ%、元素熟知＋元チャ%、攻撃力%＋元チャ%、防御力%＋元チャ%）を1伸びあたり会心と同等価値に正規化した「サポート向け（会心なし）」基準を自動適用します。もちろん手動で任意の基準へ切り替えることも可能です。
-              </p>
-            </div>
+            <details className="g-faq-item">
+              <summary className="g-faq-item__q">
+                <span className="g-faq-q-badge" aria-hidden="true">Q</span>
+                <span>心海や万葉など会心が不要なサポートキャラのスコアは？</span>
+                <span className="g-faq-item__chevron" aria-hidden="true">▾</span>
+              </summary>
+              <div className="g-faq-item__a">
+                <p>
+                  会心を盛らないサポート・ヒーラー・シールド系キャラには、会心を除外し必要ステータスのみ（HP%＋元チャ%、元素熟知＋元チャ%、攻撃力%＋元チャ%、防御力%＋元チャ%）を1伸びあたり会心と同等価値に正規化した「サポート向け（会心なし）」基準を自動適用します。もちろん手動で任意の基準へ切り替えることも可能です。
+                </p>
+              </div>
+            </details>
 
-            <div className="g-faq-item">
-              <h3>月反応・星反応や劇変反応（拡散・過負荷・超開花等）にも対応していますか？</h3>
-              <p>
-                はい、簡易ダメージ計算機では蒸発・溶解・激化に加えて、劇変反応9種（拡散・過負荷・感電・超電導・燃焼・氷砕き・開花・超開花・烈開花）および最新の月反応（月感電・月開花・月結晶）・星反応（星電導・星拡散）の専用計算式（防御無視・熟知補正・会心有無）に対応しています。
-              </p>
-            </div>
+            <details className="g-faq-item">
+              <summary className="g-faq-item__q">
+                <span className="g-faq-q-badge" aria-hidden="true">Q</span>
+                <span>月反応・星反応や劇変反応（拡散・過負荷・超開花等）にも対応していますか？</span>
+                <span className="g-faq-item__chevron" aria-hidden="true">▾</span>
+              </summary>
+              <div className="g-faq-item__a">
+                <p>
+                  はい、簡易ダメージ計算機では蒸発・溶解・激化に加えて、劇変反応9種（拡散・過負荷・感電・超電導・燃焼・氷砕き・開花・超開花・烈開花）および最新の月反応（月感電・月開花・月結晶）・星反応（星電導・星拡散）の専用計算式（防御無視・熟知補正・会心有無）に対応しています。
+                </p>
+              </div>
+            </details>
 
-            <div className="g-faq-item">
-              <h3>UIDを入れてもキャラが表示されない・最新にならない</h3>
-              <p>
-                原神ゲーム内のプロフィール編集から「キャラクター展示棚」にキャラを登録し、「キャラクター詳細を公開」を ON にしてください。変更直後は Enka.Network 側のキャッシュ更新に 1〜2 分ほどかかる場合があります。
-              </p>
-            </div>
+            <details className="g-faq-item">
+              <summary className="g-faq-item__q">
+                <span className="g-faq-q-badge" aria-hidden="true">Q</span>
+                <span>UIDを入れてもキャラが表示されない・最新にならない</span>
+                <span className="g-faq-item__chevron" aria-hidden="true">▾</span>
+              </summary>
+              <div className="g-faq-item__a">
+                <p>
+                  原神ゲーム内のプロフィール編集から「キャラクター展示棚」にキャラを登録し、「キャラクター詳細を公開」を ON にしてください。変更直後は Enka.Network 側のキャッシュ更新に 1〜2 分ほどかかる場合があります。
+                </p>
+              </div>
+            </details>
 
-            <div className="g-faq-item">
-              <h3>スマホのホーム画面にアプリとして追加できますか？</h3>
-              <p>
-                はい、PWA に対応しています。iPhone（Safari）は画面下の共有ボタンから「ホーム画面に追加」、Android（Chrome）はメニューから「アプリをインストール」を選ぶと、URLバーなしの全画面で起動できます。
-              </p>
-            </div>
+            <details className="g-faq-item">
+              <summary className="g-faq-item__q">
+                <span className="g-faq-q-badge" aria-hidden="true">Q</span>
+                <span>スマホのホーム画面にアプリとして追加できますか？</span>
+                <span className="g-faq-item__chevron" aria-hidden="true">▾</span>
+              </summary>
+              <div className="g-faq-item__a">
+                <p>
+                  はい、PWA に対応しています。iPhone（Safari）は画面下の共有ボタンから「ホーム画面に追加」、Android（Chrome）はメニューから「アプリをインストール」を選ぶと、URLバーなしの全画面で起動できます。
+                </p>
+              </div>
+            </details>
           </div>
         </section>
 

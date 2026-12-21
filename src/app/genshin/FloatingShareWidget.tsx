@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 const PAGE_URL = "https://lab.nsproduce.com/genshin";
 const SHARE_TEXT =
   "UIDを入れるだけで聖遺物スコア・ダメージ計算・立ち絵ビルドカード＆4人編成カードが作れる無料ツール！ #原神 #原神ビルドカード";
 
 export default function FloatingShareWidget() {
+  const [mounted, setMounted] = useState(false);
   const [canNativeShare, setCanNativeShare] = useState(false);
   const [urlCopied, setUrlCopied] = useState(false);
   // モバイルではデフォルト閉じ（タップで開閉）
@@ -15,6 +17,7 @@ export default function FloatingShareWidget() {
   const [pcMinimized, setPcMinimized] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
     setCanNativeShare(
       typeof navigator !== "undefined" && typeof navigator.share === "function"
     );
@@ -75,7 +78,9 @@ export default function FloatingShareWidget() {
     </svg>
   );
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <>
       {/* PC用：画面右下に追従するシェアウィジェット */}
       <aside
@@ -209,6 +214,7 @@ export default function FloatingShareWidget() {
           )}
         </button>
       </div>
-    </>
+    </>,
+    document.body
   );
 }
