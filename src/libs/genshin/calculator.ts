@@ -173,6 +173,38 @@ export function getTotalRank(score: number): {
   return { rank: "B", tone: "b" };
 }
 
+/**
+ * 聖遺物スコアの理論値（★5・初期4オプ・全伸び最大値ベース）
+ * - 花/羽/時計/杯: 会心率最大(3.9%×6=23.4%→×2=46.8) + 会心ダメ(7.8%) + 参照オプ(5.8%) ≒ 60.4pt
+ * - 冠（メイン会心想定）: 片方の会心最大(46.8%) + 参照オプ(5.8%) = 52.6pt
+ * - 会心のみ基準: 花/羽/時計/杯 54.6pt、冠 46.8pt
+ */
+export function getTheoreticalMaxScore(basis: ScoreBasis): {
+  normalPieceMax: number;
+  circletMax: number;
+  totalMax: number;
+} {
+  if (basis === "crit") {
+    return {
+      normalPieceMax: 54.6,
+      circletMax: 46.8,
+      totalMax: 265.2,
+    };
+  }
+  if (basis === "er") {
+    return {
+      normalPieceMax: 61.1,
+      circletMax: 53.3,
+      totalMax: 297.7,
+    };
+  }
+  return {
+    normalPieceMax: 60.4,
+    circletMax: 52.6,
+    totalMax: 294.2,
+  };
+}
+
 export type DamageCalcInput = {
   charLevel: number;
   scalingStat: ScalingStat;

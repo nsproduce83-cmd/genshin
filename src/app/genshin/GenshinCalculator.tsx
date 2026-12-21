@@ -41,6 +41,7 @@ import type {
 import HelpTip from "./HelpTip";
 import PartyShareCardModal from "./PartyShareCardModal";
 import RankingSection from "./RankingSection";
+import ScoreCompareSection from "./ScoreCompareSection";
 import ScoreShareCardModal from "./ScoreShareCardModal";
 
 type SectionKey =
@@ -1311,6 +1312,15 @@ export default function GenshinCalculator() {
                   </div>
                 )}
               </section>
+
+              {/* 項目3.5：理論値＆全国上位ランカー比較 */}
+              <ScoreCompareSection
+                character={selectedChar}
+                scoreBasis={scoreBasis}
+                totalScore={totalScore}
+                artifactScores={artifactScores}
+                onInspectUid={(uid) => fetchByUid(uid)}
+              />
 
               {/* 項目4：簡易ダメージ計算機 */}
               <section className="g-panel g-acc-panel g-dmg-panel">
