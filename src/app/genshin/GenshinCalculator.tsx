@@ -864,7 +864,12 @@ export default function GenshinCalculator() {
               className={`g-main-tab ${mainTab === "character" ? "is-active" : ""}`}
               onClick={() => setMainTab("character")}
             >
-              <span className="g-main-tab__title">✦ キャラ分析</span>
+              <span className="g-main-tab__title">
+                <svg className="g-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 2l2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6L12 2z" />
+                </svg>
+                キャラ分析
+              </span>
               <small>ステータス・スコア・計算</small>
             </button>
             <button
@@ -875,7 +880,13 @@ export default function GenshinCalculator() {
               onClick={() => setMainTab("party")}
             >
               <span className="g-main-tab__title">
-                ⚔️ 4人編成 ({partyMembers.length}/4)
+                <svg className="g-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+                4人編成 ({partyMembers.length}/4)
               </span>
               <small>元素共鳴・編成カード</small>
             </button>
@@ -886,7 +897,17 @@ export default function GenshinCalculator() {
               className={`g-main-tab ${mainTab === "ranking" ? "is-active" : ""}`}
               onClick={() => setMainTab("ranking")}
             >
-              <span className="g-main-tab__title">🏆 ランキング・保存</span>
+              <span className="g-main-tab__title">
+                <svg className="g-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                  <path d="M4 22h16" />
+                  <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                  <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                  <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                </svg>
+                ランキング・保存
+              </span>
               <small>順位比較・マイキャラ帳</small>
             </button>
           </nav>
@@ -1164,7 +1185,12 @@ export default function GenshinCalculator() {
                   className={`g-sub-tab ${charSubTab === "score" ? "is-active" : ""}`}
                   onClick={() => setCharSubTab("score")}
                 >
-                  <span className="g-sub-tab__label">★ スコア</span>
+                  <span className="g-sub-tab__label">
+                    <svg className="g-tab-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                    </svg>
+                    スコア
+                  </span>
                   <small>{totalScore.toFixed(1)}pt</small>
                 </button>
                 <button
@@ -1174,7 +1200,14 @@ export default function GenshinCalculator() {
                   className={`g-sub-tab ${charSubTab === "stats" ? "is-active" : ""}`}
                   onClick={() => setCharSubTab("stats")}
                 >
-                  <span className="g-sub-tab__label">🛡️ ステータス</span>
+                  <span className="g-sub-tab__label">
+                    <svg className="g-tab-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                      <path d="M12 8v8" />
+                      <path d="M8 12h8" />
+                    </svg>
+                    ステータス
+                  </span>
                   <small>Lv.{selectedChar.level}</small>
                 </button>
                 <button
@@ -1184,7 +1217,12 @@ export default function GenshinCalculator() {
                   className={`g-sub-tab ${charSubTab === "artifacts" ? "is-active" : ""}`}
                   onClick={() => setCharSubTab("artifacts")}
                 >
-                  <span className="g-sub-tab__label">✦ 聖遺物</span>
+                  <span className="g-sub-tab__label">
+                    <svg className="g-tab-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7z" />
+                    </svg>
+                    聖遺物
+                  </span>
                   <small>{artifactScores.length}部位</small>
                 </button>
                 <button
@@ -1194,7 +1232,14 @@ export default function GenshinCalculator() {
                   className={`g-sub-tab ${charSubTab === "compare" ? "is-active" : ""}`}
                   onClick={() => setCharSubTab("compare")}
                 >
-                  <span className="g-sub-tab__label">📊 理論値比較</span>
+                  <span className="g-sub-tab__label">
+                    <svg className="g-tab-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <line x1="18" y1="20" x2="18" y2="10" />
+                      <line x1="12" y1="20" x2="12" y2="4" />
+                      <line x1="6" y1="20" x2="6" y2="14" />
+                    </svg>
+                    理論値比較
+                  </span>
                   <small>VS上位</small>
                 </button>
                 <button
@@ -1204,7 +1249,12 @@ export default function GenshinCalculator() {
                   className={`g-sub-tab ${charSubTab === "damage" ? "is-active" : ""}`}
                   onClick={() => setCharSubTab("damage")}
                 >
-                  <span className="g-sub-tab__label">⚡ ダメ計算</span>
+                  <span className="g-sub-tab__label">
+                    <svg className="g-tab-icon is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                    </svg>
+                    ダメ計算
+                  </span>
                   <small>
                     {damageResult
                       ? damageResult.expected.toLocaleString()

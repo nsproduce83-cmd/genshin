@@ -5232,9 +5232,25 @@ body:has(.g-char-dock) .lab-footer {
 }
 
 .g-main-tab__title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   font-size: 13px;
   font-weight: 700;
   line-height: 1.25;
+}
+
+.g-tab-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+
+.g-tab-icon.is-sm {
+  width: 13.5px;
+  height: 13.5px;
 }
 
 .g-main-tab small {
@@ -5289,6 +5305,10 @@ body:has(.g-char-dock) .lab-footer {
 }
 
 .g-sub-tab__label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   font-size: 12px;
   font-weight: 700;
   line-height: 1.25;
