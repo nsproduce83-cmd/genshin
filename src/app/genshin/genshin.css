@@ -5121,10 +5121,12 @@ body:has(.g-char-dock) .lab-footer {
 .g-party-cutin {
   position: relative;
   width: 100%;
-  min-height: 520px;
-  border-radius: 22px;
+  border-radius: 20px;
   overflow: hidden;
+  border: 2px solid var(--sc-border);
   box-shadow: 0 24px 60px rgba(15, 23, 42, 0.36);
+  display: flex;
+  flex-direction: column;
 }
 
 .g-party-cutin.is-splash {
@@ -5132,6 +5134,7 @@ body:has(.g-char-dock) .lab-footer {
   --sc-muted: #cbd5e1;
   --sc-gold: #fde047;
   --sc-border: rgba(253, 224, 71, 0.72);
+  --sc-bar-bg: #090e1c;
   background: #080d1a;
   color: var(--sc-text);
 }
@@ -5141,6 +5144,7 @@ body:has(.g-char-dock) .lab-footer {
   --sc-muted: #d8c8f6;
   --sc-gold: #f9a8d4;
   --sc-border: rgba(236, 72, 153, 0.8);
+  --sc-bar-bg: #140a2c;
   background: #120829;
   color: var(--sc-text);
 }
@@ -5150,14 +5154,36 @@ body:has(.g-char-dock) .lab-footer {
   --sc-muted: #4b5b76;
   --sc-gold: #a07424;
   --sc-border: rgba(197, 155, 72, 0.78);
+  --sc-bar-bg: #f4f8ff;
   background: #eef6ff;
   color: var(--sc-text);
 }
 
-/* 4人の斜めカットイン分割コンテナ */
+/* 独立した上部ヘッダー帯（キャラの顔に一切かぶらない） */
+.g-party-cutin__top-bar {
+  position: relative;
+  z-index: 2;
+  padding: 14px 20px 12px;
+  background: var(--sc-bar-bg);
+  border-bottom: 1.5px solid var(--sc-border);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* 4人の斜めカットイン全面ステージ */
+.g-party-cutin__stage {
+  position: relative;
+  width: 100%;
+  height: 450px;
+  overflow: hidden;
+}
+
 .g-party-cutin__slices {
   position: absolute;
-  inset: 0 -28px;
+  inset: 0 -24px;
   display: grid;
   grid-template-columns: repeat(var(--party-cols, 4), minmax(0, 1fr));
 }
@@ -5165,7 +5191,7 @@ body:has(.g-char-dock) .lab-footer {
 .g-cutin-slice {
   position: relative;
   overflow: hidden;
-  transform: skewX(-6deg);
+  transform: skewX(-5deg);
   border-left: 3px solid rgba(255, 255, 255, 0.9);
   box-shadow: inset 3px 0 0 var(--slot-glow);
   background: linear-gradient(
@@ -5201,11 +5227,11 @@ body:has(.g-char-dock) .lab-footer {
 
 .g-cutin-slice__wm {
   position: absolute;
-  top: 42%;
+  top: 40%;
   right: -28px;
-  transform: skewX(6deg) rotate(90deg);
+  transform: skewX(5deg) rotate(90deg);
   font-family: var(--font-en), sans-serif;
-  font-size: 56px;
+  font-size: 52px;
   font-weight: 900;
   letter-spacing: 0.08em;
   color: rgba(255, 255, 255, 0.1);
@@ -5219,16 +5245,16 @@ body:has(.g-char-dock) .lab-footer {
 
 .g-cutin-slice__art {
   position: absolute;
-  inset: -6% -14%;
+  inset: -4% -14%;
   width: 128%;
-  height: 112%;
+  height: 108%;
   object-fit: cover;
-  object-position: center 18%;
-  transform: skewX(6deg);
+  object-position: center 15%;
+  transform: skewX(5deg);
 }
 
 .g-cutin-slice__art.is-echo {
-  transform: skewX(6deg) translateX(10px);
+  transform: skewX(5deg) translateX(10px);
   opacity: 0.34;
   filter: hue-rotate(55deg) saturate(2);
   mix-blend-mode: screen;
@@ -5237,30 +5263,41 @@ body:has(.g-char-dock) .lab-footer {
 .g-cutin-slice__shade {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(180deg, rgba(6, 10, 22, 0.78) 0%, transparent 26%),
-    linear-gradient(180deg, transparent 58%, rgba(6, 10, 22, 0.82) 82%, rgba(6, 10, 22, 0.96) 100%);
+  background: linear-gradient(
+    180deg,
+    transparent 56%,
+    rgba(6, 10, 22, 0.82) 82%,
+    rgba(6, 10, 22, 0.96) 100%
+  );
 }
 
 .g-party-cutin.is-celestia .g-cutin-slice__shade {
-  background:
-    linear-gradient(180deg, rgba(250, 252, 255, 0.86) 0%, transparent 26%),
-    linear-gradient(180deg, transparent 60%, rgba(250, 251, 255, 0.84) 84%, rgba(250, 249, 244, 0.96) 100%);
+  background: linear-gradient(
+    180deg,
+    transparent 58%,
+    rgba(250, 251, 255, 0.84) 84%,
+    rgba(250, 249, 244, 0.96) 100%
+  );
 }
 
 .g-cutin-slice__caption {
   position: absolute;
-  left: 16px;
-  right: 12px;
+  left: 20px;
+  right: 16px;
   bottom: 22px;
-  transform: skewX(6deg);
+  transform: skewX(5deg);
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
+/* 一番左・一番右のスライスは傾き分の余白をしっかり確保して見切れ防止 */
 .g-cutin-slice:first-child .g-cutin-slice__caption {
-  left: 42px;
+  left: 52px;
+}
+
+.g-cutin-slice:last-child .g-cutin-slice__caption {
+  right: 36px;
 }
 
 .g-cutin-slice__elem {
@@ -5299,7 +5336,7 @@ body:has(.g-char-dock) .lab-footer {
 
 .g-cutin-slice__score strong {
   font-family: var(--font-en), sans-serif;
-  font-size: clamp(20px, 2.4vw, 27px);
+  font-size: clamp(19px, 2.3vw, 26px);
   font-weight: 900;
   line-height: 1;
   color: #fde047;
@@ -5317,51 +5354,30 @@ body:has(.g-char-dock) .lab-footer {
   color: var(--sc-muted);
 }
 
-/* オーバーレイ枠＆上部ヘッダー */
-.g-party-cutin__overlay {
-  position: relative;
-  z-index: 2;
-  min-height: 520px;
-  padding: 16px 22px 12px;
-  pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.g-party-cutin__overlay::before {
-  content: "";
-  position: absolute;
-  inset: 10px;
-  border-radius: 15px;
-  border: 1.5px solid var(--sc-border);
-  pointer-events: none;
-}
-
-.g-party-cutin__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
 .g-party-cutin__watermark {
-  align-self: flex-end;
+  position: absolute;
+  right: 14px;
+  bottom: 6px;
+  z-index: 3;
   font-family: var(--font-en), sans-serif;
   font-size: 10px;
   font-weight: 600;
   color: var(--sc-muted);
+  pointer-events: none;
 }
 
 @media (max-width: 720px) {
-  .g-party-cutin,
-  .g-party-cutin__overlay {
-    min-height: 460px;
+  .g-party-cutin__top-bar {
+    padding: 12px 14px 10px;
   }
 
-  /* スマホ時は2×2の迫力アートパネルへ切替（全員の顔がくっきり見える） */
+  .g-party-cutin__stage {
+    height: auto;
+  }
+
+  /* スマホ時は2×2の迫力アートパネルへ切替（全員の顔と名前がくっきり見える） */
   .g-party-cutin__slices {
+    position: relative;
     inset: 0;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -5369,8 +5385,9 @@ body:has(.g-char-dock) .lab-footer {
   .g-cutin-slice {
     transform: none;
     border-left: none;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    min-height: 230px;
+    box-shadow: none;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    min-height: 220px;
   }
 
   .g-cutin-slice__art,
@@ -5387,14 +5404,15 @@ body:has(.g-char-dock) .lab-footer {
   }
 
   .g-cutin-slice:first-child .g-cutin-slice__caption,
+  .g-cutin-slice:last-child .g-cutin-slice__caption,
   .g-cutin-slice__caption {
     left: 10px;
     right: 10px;
-    bottom: 10px;
+    bottom: 12px;
   }
 
   .g-cutin-slice__caption h4 {
-    font-size: 16px;
+    font-size: 15.5px;
   }
 
   .g-cutin-slice__score strong {

@@ -357,10 +357,62 @@ export default function PartyShareCardModal({
       const count = memberSummaries.length;
 
       if (cardLayout === "cutin") {
-        // 迫力カットイン：4人の立ち絵をカード全面（高さ100%）に斜めスラッシュ分割で配置
-        const slant = count > 1 ? 58 : 0;
+        // 迫力カットイン：上部ヘッダー帯（112px）を分離し、その下（563px）を4人の全面斜めカットインに
+        const headerH = 112;
+        const cutH = H - headerH;
+        const slant = count > 1 ? 52 : 0;
         const sliceW = (W + slant) / count;
 
+        // 上部専用ヘッダー帯（キャラの顔に一切かぶらない）
+        ctx.fillStyle = isCelestia ? "#f4f8ff" : isPrism ? "#140a2c" : "#090e1c";
+        ctx.fillRect(0, 0, W, headerH);
+
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = goldText;
+        ctx.font = "800 11px 'Montserrat', sans-serif";
+        ctx.fillText(`✦ GENSHIN PARTY CUT-IN  •  ${basisLabel}`, 34, 34);
+
+        ctx.fillStyle = textMain;
+        ctx.font = "800 26px 'Noto Sans JP', sans-serif";
+        ctx.fillText(truncateText(ctx, displayTitle, 460), 34, 68);
+
+        if (resonances.length > 0) {
+          let rX = 34;
+          resonances.forEach((res) => {
+            const label = `✦ ${res.name}：${res.shortEffect}`;
+            ctx.font = "700 11px 'Noto Sans JP', sans-serif";
+            const rw = ctx.measureText(label).width + 20;
+            drawRoundedRect(ctx, rX, 78, rw, 23, 11.5);
+            ctx.fillStyle = isCelestia ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.08)";
+            ctx.fill();
+            ctx.strokeStyle = res.color;
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+            ctx.fillStyle = isCelestia ? res.color : "#ffffff";
+            ctx.fillText(label, rX + 10, 93);
+            rX += rw + 8;
+          });
+        }
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = textMain;
+        ctx.font = "700 17px 'Noto Sans JP', sans-serif";
+        ctx.fillText(player.nickname, W - 34, 42);
+
+        ctx.fillStyle = textMuted;
+        ctx.font = "600 12px 'Noto Sans JP', sans-serif";
+        ctx.fillText(
+          showUid ? `UID: ${player.uid}` : `冒険ランク ${player.level}`,
+          W - 34,
+          62
+        );
+
+        ctx.fillStyle = isCelestia ? "#a07424" : "#fde047";
+        ctx.font = "900 18px 'Montserrat', sans-serif";
+        ctx.fillText(`TOTAL ${partyTotalScore.toFixed(1)} pt`, W - 34, 92);
+
+        // 下部全面：4人の斜めカットイン
         memberSummaries.forEach(({ char, score, rank, elem }, idx) => {
           const asset = loadedAssets[idx];
           const topLeft = idx === 0 ? 0 : idx * sliceW;
@@ -370,15 +422,15 @@ export default function PartyShareCardModal({
 
           ctx.save();
           ctx.beginPath();
-          ctx.moveTo(topLeft, 0);
-          ctx.lineTo(topRight, 0);
+          ctx.moveTo(topLeft, headerH);
+          ctx.lineTo(topRight, headerH);
           ctx.lineTo(botRight, H);
           ctx.lineTo(botLeft, H);
           ctx.closePath();
           ctx.clip();
 
           // 各キャラの元素背景グラデーション
-          const cGrad = ctx.createLinearGradient(topLeft, 0, botRight, H);
+          const cGrad = ctx.createLinearGradient(topLeft, headerH, botRight, H);
           if (isCelestia) {
             cGrad.addColorStop(0, `${elem.glow}45`);
             cGrad.addColorStop(0.55, "#ffffff");
@@ -393,15 +445,15 @@ export default function PartyShareCardModal({
             cGrad.addColorStop(1, "#080d1a");
           }
           ctx.fillStyle = cGrad;
-          ctx.fillRect(0, 0, W, H);
+          ctx.fillRect(0, headerH, W, cutH);
 
           // 巨大縦向き元素英字透かし
           const midX = (topLeft + topRight + botLeft + botRight) / 4;
           ctx.save();
-          ctx.translate(midX + sliceW * 0.22, H * 0.45);
+          ctx.translate(midX + sliceW * 0.2, headerH + cutH * 0.45);
           ctx.rotate(Math.PI / 2);
           ctx.textAlign = "center";
-          ctx.font = "900 72px 'Montserrat', sans-serif";
+          ctx.font = "900 66px 'Montserrat', sans-serif";
           ctx.fillStyle = isCelestia
             ? `${elem.color}1e`
             : "rgba(255, 255, 255, 0.11)";
@@ -409,32 +461,23 @@ export default function PartyShareCardModal({
           ctx.restore();
 
           // 立ち絵アートを全面に大きくドーンと描画
-          const boxLeft = Math.min(topLeft, botLeft) - 24;
-          const boxW = Math.max(topRight, botRight) - boxLeft + 24;
+          const boxLeft = Math.min(topLeft, botLeft) - 20;
+          const boxW = Math.max(topRight, botRight) - boxLeft + 20;
           if (asset?.art) {
             if (isPrism) {
               ctx.save();
               ctx.globalAlpha = 0.3;
-              drawImageCover(ctx, asset.art, boxLeft + 14, -10, boxW, H + 20, 0.5, 0.18);
+              drawImageCover(ctx, asset.art, boxLeft + 12, headerH - 6, boxW, cutH + 16, 0.5, 0.15);
               ctx.restore();
             }
             ctx.save();
             ctx.globalAlpha = 0.98;
-            drawImageCover(ctx, asset.art, boxLeft, -14, boxW, H + 28, 0.5, 0.18);
+            drawImageCover(ctx, asset.art, boxLeft, headerH - 8, boxW, cutH + 20, 0.5, 0.15);
             ctx.restore();
           }
 
-          // 上部＆下部のシャープな可読性グラデーション
-          const topShade = ctx.createLinearGradient(0, 0, 0, 140);
-          topShade.addColorStop(
-            0,
-            isCelestia ? "rgba(250, 252, 255, 0.88)" : "rgba(6, 10, 22, 0.84)"
-          );
-          topShade.addColorStop(1, "rgba(0, 0, 0, 0)");
-          ctx.fillStyle = topShade;
-          ctx.fillRect(0, 0, W, 140);
-
-          const botShade = ctx.createLinearGradient(0, H - 220, 0, H);
+          // 下部のみのシャープな可読性グラデーション
+          const botShade = ctx.createLinearGradient(0, H - 195, 0, H);
           botShade.addColorStop(0, "rgba(0, 0, 0, 0)");
           botShade.addColorStop(
             0.55,
@@ -445,34 +488,34 @@ export default function PartyShareCardModal({
             isCelestia ? "rgba(250, 249, 244, 0.96)" : "rgba(6, 10, 22, 0.95)"
           );
           ctx.fillStyle = botShade;
-          ctx.fillRect(0, H - 220, W, 220);
+          ctx.fillRect(0, H - 195, W, 195);
 
-          // 下部：キャラ名・凸数・スコア・ランクだけをシンプル＆迫力表示
-          const labelX = botLeft + 22;
-          const maxLabelW = Math.max(140, botRight - botLeft - 42);
+          // 下部：キャラ名・凸数・スコア・ランク（左端にしっかり余白確保）
+          const labelX = idx === 0 ? 34 : botLeft + 24;
+          const maxLabelW = Math.max(140, botRight - labelX - 24);
 
           ctx.textAlign = "left";
           ctx.fillStyle = isCelestia ? elem.color : elem.glow;
           ctx.font = "800 11px 'Montserrat', 'Noto Sans JP', sans-serif";
-          ctx.fillText(`#${idx + 1} ${elem.en} / ${char.constellation}凸`, labelX, H - 116);
+          ctx.fillText(`#${idx + 1} ${elem.en} / ${char.constellation}凸`, labelX, H - 108);
 
           ctx.fillStyle = textMain;
-          ctx.font = "800 28px 'Noto Sans JP', sans-serif";
-          ctx.fillText(truncateText(ctx, char.name, maxLabelW), labelX, H - 82);
+          ctx.font = "800 26px 'Noto Sans JP', sans-serif";
+          ctx.fillText(truncateText(ctx, char.name, maxLabelW), labelX, H - 76);
 
           // スコア＆ランク
           ctx.fillStyle = isCelestia ? elem.color : "#fde047";
-          ctx.font = "900 32px 'Montserrat', sans-serif";
+          ctx.font = "900 30px 'Montserrat', sans-serif";
           const scText = `${score.toFixed(1)}`;
-          ctx.fillText(scText, labelX, H - 44);
+          ctx.fillText(scText, labelX, H - 40);
           const scW = ctx.measureText(scText).width;
           ctx.fillStyle = textMuted;
-          ctx.font = "700 13px 'Montserrat', sans-serif";
-          ctx.fillText("pt", labelX + scW + 5, H - 45);
+          ctx.font = "700 12px 'Montserrat', sans-serif";
+          ctx.fillText("pt", labelX + scW + 4, H - 41);
 
           // ランクピル
-          const rBadgeX = labelX + scW + 28;
-          drawRoundedRect(ctx, rBadgeX, H - 66, 44, 24, 12);
+          const rBadgeX = labelX + scW + 26;
+          drawRoundedRect(ctx, rBadgeX, H - 62, 44, 24, 12);
           ctx.fillStyle =
             rank.tone === "ss"
               ? "#ea580c"
@@ -485,7 +528,7 @@ export default function PartyShareCardModal({
           ctx.textAlign = "center";
           ctx.fillStyle = "#ffffff";
           ctx.font = "800 12px 'Montserrat', sans-serif";
-          ctx.fillText(rank.rank, rBadgeX + 22, H - 49);
+          ctx.fillText(rank.rank, rBadgeX + 22, H - 45);
 
           ctx.restore();
 
@@ -493,7 +536,7 @@ export default function PartyShareCardModal({
           if (idx > 0) {
             ctx.save();
             ctx.beginPath();
-            ctx.moveTo(topLeft, 0);
+            ctx.moveTo(topLeft, headerH);
             ctx.lineTo(botLeft, H);
             ctx.strokeStyle = isCelestia
               ? "rgba(255, 255, 255, 0.95)"
@@ -502,7 +545,7 @@ export default function PartyShareCardModal({
             ctx.stroke();
 
             ctx.beginPath();
-            ctx.moveTo(topLeft + 4, 0);
+            ctx.moveTo(topLeft + 4, headerH);
             ctx.lineTo(botLeft + 4, H);
             ctx.strokeStyle = elem.glow;
             ctx.lineWidth = 2;
@@ -511,65 +554,23 @@ export default function PartyShareCardModal({
           }
         });
 
-        // 外枠＆ヘッダー・フッターを最前面にシャープに配置
-        drawRoundedRect(ctx, 14, 14, W - 28, H - 28, 20);
+        // ヘッダー区切り線＆外枠
+        ctx.beginPath();
+        ctx.moveTo(0, headerH);
+        ctx.lineTo(W, headerH);
+        ctx.strokeStyle = borderMain;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        drawRoundedRect(ctx, 12, 12, W - 24, H - 24, 18);
         ctx.strokeStyle = borderMain;
         ctx.lineWidth = 2.4;
         ctx.stroke();
 
-        ctx.textAlign = "left";
-        ctx.textBaseline = "alphabetic";
-        ctx.fillStyle = goldText;
-        ctx.font = "800 11px 'Montserrat', sans-serif";
-        ctx.fillText(`✦ GENSHIN PARTY CUT-IN  •  ${basisLabel}`, 38, 46);
-
-        ctx.fillStyle = textMain;
-        ctx.font = "800 28px 'Noto Sans JP', sans-serif";
-        ctx.fillText(truncateText(ctx, displayTitle, 460), 38, 82);
-
-        if (resonances.length > 0) {
-          let rX = 38;
-          resonances.forEach((res) => {
-            const label = `✦ ${res.name}：${res.shortEffect}`;
-            ctx.font = "700 11px 'Noto Sans JP', sans-serif";
-            const rw = ctx.measureText(label).width + 20;
-            drawRoundedRect(ctx, rX, 94, rw, 24, 12);
-            ctx.fillStyle = isCelestia ? "rgba(255,255,255,0.88)" : "rgba(10,14,28,0.78)";
-            ctx.fill();
-            ctx.strokeStyle = res.color;
-            ctx.lineWidth = 1.2;
-            ctx.stroke();
-            ctx.fillStyle = isCelestia ? res.color : "#ffffff";
-            ctx.fillText(label, rX + 10, 110);
-            rX += rw + 8;
-          });
-        }
-
-        ctx.textAlign = "right";
-        ctx.fillStyle = textMain;
-        ctx.font = "700 17px 'Noto Sans JP', sans-serif";
-        ctx.fillText(player.nickname, W - 38, 52);
-
-        ctx.fillStyle = textMuted;
-        ctx.font = "600 12px 'Noto Sans JP', sans-serif";
-        ctx.fillText(
-          showUid ? `UID: ${player.uid}` : `冒険ランク ${player.level}`,
-          W - 38,
-          72
-        );
-
-        ctx.fillStyle = isCelestia ? "#a07424" : "#fde047";
-        ctx.font = "900 18px 'Montserrat', sans-serif";
-        ctx.fillText(
-          `TOTAL ${partyTotalScore.toFixed(1)} pt`,
-          W - 38,
-          102
-        );
-
         ctx.textAlign = "right";
         ctx.fillStyle = textMuted;
         ctx.font = "600 11px 'Montserrat', sans-serif";
-        ctx.fillText("lab.nsproduce.com/genshin", W - 32, H - 22);
+        ctx.fillText("lab.nsproduce.com/genshin", W - 26, H - 18);
 
         const dataUrl = canvas.toDataURL("image/png");
         const link = document.createElement("a");
@@ -925,41 +926,90 @@ export default function PartyShareCardModal({
         <div className="g-card-stage">
           {cardLayout === "cutin" ? (
             <article className={`g-party-cutin is-${cardTheme}`}>
-              <div
-                className="g-party-cutin__slices"
-                style={
-                  {
-                    "--party-cols": Math.min(4, memberSummaries.length),
-                  } as React.CSSProperties
-                }
-              >
-                {memberSummaries.map(({ char, score, rank, elem }, idx) => {
-                  const artUrl = fallbackIds[char.avatarId]
-                    ? char.iconUrl
-                    : deriveSplashUrl(char.iconUrl);
-                  return (
-                    <div
-                      key={`cutin-${char.avatarId}-${idx}`}
-                      className="g-cutin-slice"
-                      style={
-                        {
-                          "--slot-color": elem.color,
-                          "--slot-glow": elem.glow,
-                          "--slot-secondary": elem.secondary,
-                        } as React.CSSProperties
-                      }
-                    >
-                      <span className="g-cutin-slice__wm" aria-hidden="true">
-                        {elem.en}
-                      </span>
-                      {artUrl && (
-                        <>
-                          {cardTheme === "prism" && (
-                            // eslint-disable-next-line @next/next/no-img-element
+              {/* 独立した上部ヘッダー帯（キャラの顔に一切かぶらない） */}
+              <header className="g-party-cutin__top-bar">
+                <div>
+                  <span className="g-share-card__mini-kicker">
+                    ✦ GENSHIN PARTY CUT-IN • {basisLabel}
+                  </span>
+                  <h3 className="g-party-card__title">{displayTitle}</h3>
+                  {resonances.length > 0 && (
+                    <div className="g-party-card__resonances">
+                      {resonances.map((r) => (
+                        <span
+                          key={r.id}
+                          className="g-party-card__res-pill"
+                          style={{ "--res-color": r.color } as React.CSSProperties}
+                        >
+                          ✦ {r.name}：{r.shortEffect}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div className="g-party-card__meta-right">
+                  <strong>{player.nickname}</strong>
+                  <span>
+                    {showUid
+                      ? `UID: ${player.uid}`
+                      : `冒険ランク ${player.level}`}
+                  </span>
+                  <div className="g-party-card__totals">
+                    TOTAL <strong>{partyTotalScore.toFixed(1)}</strong> pt
+                  </div>
+                </div>
+              </header>
+
+              {/* 4人全面斜めカットインステージ */}
+              <div className="g-party-cutin__stage">
+                <div
+                  className="g-party-cutin__slices"
+                  style={
+                    {
+                      "--party-cols": Math.min(4, memberSummaries.length),
+                    } as React.CSSProperties
+                  }
+                >
+                  {memberSummaries.map(({ char, score, rank, elem }, idx) => {
+                    const artUrl = fallbackIds[char.avatarId]
+                      ? char.iconUrl
+                      : deriveSplashUrl(char.iconUrl);
+                    return (
+                      <div
+                        key={`cutin-${char.avatarId}-${idx}`}
+                        className="g-cutin-slice"
+                        style={
+                          {
+                            "--slot-color": elem.color,
+                            "--slot-glow": elem.glow,
+                            "--slot-secondary": elem.secondary,
+                          } as React.CSSProperties
+                        }
+                      >
+                        <span className="g-cutin-slice__wm" aria-hidden="true">
+                          {elem.en}
+                        </span>
+                        {artUrl && (
+                          <>
+                            {cardTheme === "prism" && (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={artUrl}
+                                alt=""
+                                className="g-cutin-slice__art is-echo"
+                                onError={() =>
+                                  setFallbackIds((prev) => ({
+                                    ...prev,
+                                    [char.avatarId]: true,
+                                  }))
+                                }
+                              />
+                            )}
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                               src={artUrl}
-                              alt=""
-                              className="g-cutin-slice__art is-echo"
+                              alt={char.name}
+                              className="g-cutin-slice__art"
                               onError={() =>
                                 setFallbackIds((prev) => ({
                                   ...prev,
@@ -967,77 +1017,33 @@ export default function PartyShareCardModal({
                                 }))
                               }
                             />
-                          )}
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={artUrl}
-                            alt={char.name}
-                            className="g-cutin-slice__art"
-                            onError={() =>
-                              setFallbackIds((prev) => ({
-                                ...prev,
-                                [char.avatarId]: true,
-                              }))
-                            }
-                          />
-                        </>
-                      )}
-                      <div className="g-cutin-slice__shade" aria-hidden="true" />
-                      <div className="g-cutin-slice__caption">
-                        <span className="g-cutin-slice__elem">
-                          #{idx + 1} {elem.en} / {char.constellation}凸
-                        </span>
-                        <h4>{char.name}</h4>
-                        <div className="g-cutin-slice__score">
-                          <strong>
-                            {score.toFixed(1)}
-                            <small>pt</small>
-                          </strong>
-                          <span className={`g-rank-badge is-sm is-${rank.tone}`}>
-                            {rank.rank}
+                          </>
+                        )}
+                        <div
+                          className="g-cutin-slice__shade"
+                          aria-hidden="true"
+                        />
+                        <div className="g-cutin-slice__caption">
+                          <span className="g-cutin-slice__elem">
+                            #{idx + 1} {elem.en} / {char.constellation}凸
                           </span>
+                          <h4>{char.name}</h4>
+                          <div className="g-cutin-slice__score">
+                            <strong>
+                              {score.toFixed(1)}
+                              <small>pt</small>
+                            </strong>
+                            <span
+                              className={`g-rank-badge is-sm is-${rank.tone}`}
+                            >
+                              {rank.rank}
+                            </span>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* オーバーレイ枠＆上部タイトル・共鳴・合計スコア */}
-              <div className="g-party-cutin__overlay">
-                <header className="g-party-cutin__header">
-                  <div>
-                    <span className="g-share-card__mini-kicker">
-                      ✦ GENSHIN PARTY CUT-IN • {basisLabel}
-                    </span>
-                    <h3 className="g-party-card__title">{displayTitle}</h3>
-                    {resonances.length > 0 && (
-                      <div className="g-party-card__resonances">
-                        {resonances.map((r) => (
-                          <span
-                            key={r.id}
-                            className="g-party-card__res-pill"
-                            style={{ "--res-color": r.color } as React.CSSProperties}
-                          >
-                            ✦ {r.name}：{r.shortEffect}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  <div className="g-party-card__meta-right">
-                    <strong>{player.nickname}</strong>
-                    <span>
-                      {showUid
-                        ? `UID: ${player.uid}`
-                        : `冒険ランク ${player.level}`}
-                    </span>
-                    <div className="g-party-card__totals">
-                      TOTAL <strong>{partyTotalScore.toFixed(1)}</strong> pt
-                    </div>
-                  </div>
-                </header>
-
+                    );
+                  })}
+                </div>
                 <span className="g-party-cutin__watermark">
                   lab.nsproduce.com/genshin
                 </span>
