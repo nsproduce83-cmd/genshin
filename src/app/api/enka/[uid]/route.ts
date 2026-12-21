@@ -13,6 +13,9 @@ const ENKA_CHAR_URL =
   "https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/characters.json";
 const ENKA_LOC_URL =
   "https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/loc.json";
+const YATTA_AVATAR_URL = "https://gi.yatta.moe/api/v2/jp/avatar";
+const YATTA_WEAPON_URL = "https://gi.yatta.moe/api/v2/jp/weapon";
+const YATTA_RELIQUARY_URL = "https://gi.yatta.moe/api/v2/jp/reliquary";
 
 type EnkaCharMeta = {
   Element?: string;
@@ -21,35 +24,82 @@ type EnkaCharMeta = {
   SkillOrder?: number[];
 };
 
+type YattaAvatarMeta = {
+  id?: string | number;
+  name?: string;
+  element?: string;
+  icon?: string;
+};
+
 type CachedDictionaries = {
   characters: Record<string, EnkaCharMeta>;
   jaLoc: Record<string, string>;
+  yattaAvatars: Record<string, YattaAvatarMeta>;
+  yattaWeaponByIcon: Record<string, string>;
+  yattaReliquaryBySetId: Record<string, string>;
   fetchedAt: number;
 };
 
 let dictCache: CachedDictionaries | null = null;
-const DICT_TTL_MS = 24 * 60 * 60 * 1000;
+const DICT_TTL_MS = 6 * 60 * 60 * 1000;
+
+async function fetchJsonSafe<T>(url: string): Promise<T | null> {
+  try {
+    const res = await fetch(url, {
+      headers: { "User-Agent": "NSproduceLab/1.0" },
+      next: { revalidate: 21600 },
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
 
 async function getEnkaDictionaries(): Promise<CachedDictionaries> {
   if (dictCache && Date.now() - dictCache.fetchedAt < DICT_TTL_MS) {
     return dictCache;
   }
 
-  const [charRes, locRes] = await Promise.all([
-    fetch(ENKA_CHAR_URL, { next: { revalidate: 86400 } }),
-    fetch(ENKA_LOC_URL, { next: { revalidate: 86400 } }),
-  ]);
+  const [charactersRaw, locRaw, yattaAvRaw, yattaWpRaw, yattaRelRaw] =
+    await Promise.all([
+      fetchJsonSafe<Record<string, EnkaCharMeta>>(ENKA_CHAR_URL),
+      fetchJsonSafe<{ ja?: Record<string, string> }>(ENKA_LOC_URL),
+      fetchJsonSafe<{ data?: { items?: Record<string, YattaAvatarMeta> } }>(
+        YATTA_AVATAR_URL
+      ),
+      fetchJsonSafe<{
+        data?: { items?: Record<string, { name?: string; icon?: string }> };
+      }>(YATTA_WEAPON_URL),
+      fetchJsonSafe<{
+        data?: { items?: Record<string, { id?: string | number; name?: string }> };
+      }>(YATTA_RELIQUARY_URL),
+    ]);
 
-  if (!charRes.ok || !locRes.ok) {
-    throw new Error("Enka マスターデータの取得に失敗しました。");
+  if (!charactersRaw && !yattaAvRaw) {
+    throw new Error("キャラクターマスターデータの取得に失敗しました。");
   }
 
-  const characters = (await charRes.json()) as Record<string, EnkaCharMeta>;
-  const loc = (await locRes.json()) as { ja?: Record<string, string> };
+  const yattaWeaponByIcon: Record<string, string> = {};
+  for (const item of Object.values(yattaWpRaw?.data?.items ?? {})) {
+    if (item?.icon && item?.name) {
+      yattaWeaponByIcon[item.icon] = item.name;
+    }
+  }
+
+  const yattaReliquaryBySetId: Record<string, string> = {};
+  for (const [key, item] of Object.entries(yattaRelRaw?.data?.items ?? {})) {
+    if (item?.name) {
+      yattaReliquaryBySetId[String(item.id ?? key)] = item.name;
+    }
+  }
 
   dictCache = {
-    characters,
-    jaLoc: loc.ja ?? {},
+    characters: charactersRaw ?? {},
+    jaLoc: locRaw?.ja ?? {},
+    yattaAvatars: yattaAvRaw?.data?.items ?? {},
+    yattaWeaponByIcon,
+    yattaReliquaryBySetId,
     fetchedAt: Date.now(),
   };
 
@@ -256,18 +306,25 @@ export async function GET(
         : String(av.avatarId);
       const charMeta =
         dicts.characters[depotKey] ?? dicts.characters[String(av.avatarId)];
+      const yattaMeta = dicts.yattaAvatars[String(av.avatarId)];
 
       const nameHash = charMeta?.NameTextMapHash
         ? String(charMeta.NameTextMapHash)
         : "";
-      const name = (nameHash && dicts.jaLoc[nameHash]) || `ID:${av.avatarId}`;
-      const element = mapElement(charMeta?.Element);
+      const name =
+        (nameHash && dicts.jaLoc[nameHash]) ||
+        yattaMeta?.name ||
+        `ID:${av.avatarId}`;
+      const element = mapElement(charMeta?.Element ?? yattaMeta?.element);
 
-      const iconName = charMeta?.SideIconName
+      const enkaIconName = charMeta?.SideIconName
         ? charMeta.SideIconName.replace("UI_AvatarIcon_Side_", "UI_AvatarIcon_")
         : "";
+      const iconName = enkaIconName || yattaMeta?.icon || "";
       const iconUrl = iconName
-        ? `https://enka.network/ui/${iconName}.png`
+        ? enkaIconName
+          ? `https://enka.network/ui/${iconName}.png`
+          : `https://gi.yatta.moe/assets/UI/${iconName}.png`
         : "";
 
       const level = Number(av.propMap?.["4001"]?.val ?? 1);
@@ -295,6 +352,7 @@ export async function GET(
         if (flat.itemType === "ITEM_WEAPON" && eq.weapon) {
           const wName =
             (flat.nameTextMapHash && dicts.jaLoc[flat.nameTextMapHash]) ||
+            (flat.icon && dicts.yattaWeaponByIcon[flat.icon]) ||
             "武器";
           const stats = flat.weaponStats ?? [];
           const baseAtk = stats[0]?.statValue ?? 0;
@@ -304,10 +362,15 @@ export async function GET(
           const affixVals = Object.values(eq.weapon.affixMap ?? {});
           const refinement = (affixVals[0] ?? 0) + 1;
 
+          const hasEnkaLoc = Boolean(
+            flat.nameTextMapHash && dicts.jaLoc[flat.nameTextMapHash]
+          );
           weapon = {
             name: wName,
             iconUrl: flat.icon
-              ? `https://enka.network/ui/${flat.icon}.png`
+              ? hasEnkaLoc
+                ? `https://enka.network/ui/${flat.icon}.png`
+                : `https://gi.yatta.moe/assets/UI/${flat.icon}.png`
               : "",
             level: eq.weapon.level ?? 1,
             refinement,
@@ -319,11 +382,18 @@ export async function GET(
           const slot = flat.equipType as ArtifactSlot;
           if (!SLOT_LABELS[slot]) continue;
 
+          const relicSetMatch = flat.icon?.match(/UI_RelicIcon_(\d+)_/);
+          const relicSetId = relicSetMatch?.[1] ?? "";
+          const hasEnkaSetLoc = Boolean(
+            flat.setNameTextMapHash && dicts.jaLoc[flat.setNameTextMapHash]
+          );
+
           const aName =
             (flat.nameTextMapHash && dicts.jaLoc[flat.nameTextMapHash]) ||
             SLOT_LABELS[slot];
           const setName =
             (flat.setNameTextMapHash && dicts.jaLoc[flat.setNameTextMapHash]) ||
+            (relicSetId && dicts.yattaReliquaryBySetId[relicSetId]) ||
             "聖遺物";
 
           setCountMap.set(setName, (setCountMap.get(setName) ?? 0) + 1);
@@ -345,7 +415,9 @@ export async function GET(
             name: aName,
             setName,
             iconUrl: flat.icon
-              ? `https://enka.network/ui/${flat.icon}.png`
+              ? hasEnkaSetLoc
+                ? `https://enka.network/ui/${flat.icon}.png`
+                : `https://gi.yatta.moe/assets/UI/${flat.icon}.png`
               : "",
             level: Math.max(0, (eq.reliquary.level ?? 1) - 1),
             rarity: flat.rankLevel ?? 5,
