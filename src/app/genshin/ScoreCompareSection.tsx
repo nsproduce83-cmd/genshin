@@ -18,6 +18,7 @@ type Props = {
   totalScore: number;
   artifactScores: { artifact: GenshinArtifact; score: number }[];
   onInspectUid?: (uid: string) => void;
+  embedded?: boolean;
 };
 
 export default function ScoreCompareSection({
@@ -26,8 +27,9 @@ export default function ScoreCompareSection({
   totalScore,
   artifactScores,
   onInspectUid,
+  embedded = false,
 }: Props) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(embedded);
   const [rankings, setRankings] = useState<CharacterRankingEntry[]>([]);
   const [selectedRivalId, setSelectedRivalId] = useState<string>("auto");
 
@@ -99,49 +101,53 @@ export default function ScoreCompareSection({
     ? Math.round((totalScore - activeRival.score) * 10) / 10
     : null;
 
-  return (
-    <section className="g-panel g-acc-panel g-compare-panel">
-      <button
-        type="button"
-        className="g-acc-trigger"
-        aria-expanded={open}
-        onClick={() => setOpen((prev) => !prev)}
-      >
-        <div className="g-acc-trigger__left">
-          <span className="g-acc-icon is-elem" aria-hidden="true">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <line x1="18" y1="20" x2="18" y2="10" />
-              <line x1="12" y1="20" x2="12" y2="4" />
-              <line x1="6" y1="20" x2="6" y2="14" />
-            </svg>
-          </span>
-          <div className="g-acc-trigger__titles">
-            <span className="g-kicker">BENCHMARK &amp; COMPARE</span>
-            <h3 className="g-panel-title">理論値＆上位ランカー比較</h3>
-          </div>
-        </div>
-        <div className="g-acc-trigger__right">
-          <span className="g-acc-summary is-strong">
-            理論値 {totalPercent.toFixed(1)}%
-          </span>
-          <span
-            className={`g-acc-chevron ${open ? "is-open" : ""}`}
-            aria-hidden="true"
-          >
-            ▾
-          </span>
-        </div>
-      </button>
+  const isExpanded = embedded || open;
 
-      {open && (
-        <div className="g-acc-body">
+  return (
+    <section className={`g-panel ${embedded ? "g-compare-embedded" : "g-acc-panel"} g-compare-panel`}>
+      {!embedded && (
+        <button
+          type="button"
+          className="g-acc-trigger"
+          aria-expanded={open}
+          onClick={() => setOpen((prev) => !prev)}
+        >
+          <div className="g-acc-trigger__left">
+            <span className="g-acc-icon is-elem" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <line x1="18" y1="20" x2="18" y2="10" />
+                <line x1="12" y1="20" x2="12" y2="4" />
+                <line x1="6" y1="20" x2="6" y2="14" />
+              </svg>
+            </span>
+            <div className="g-acc-trigger__titles">
+              <span className="g-kicker">BENCHMARK &amp; COMPARE</span>
+              <h3 className="g-panel-title">理論値＆上位ランカー比較</h3>
+            </div>
+          </div>
+          <div className="g-acc-trigger__right">
+            <span className="g-acc-summary is-strong">
+              理論値 {totalPercent.toFixed(1)}%
+            </span>
+            <span
+              className={`g-acc-chevron ${open ? "is-open" : ""}`}
+              aria-hidden="true"
+            >
+              ▾
+            </span>
+          </div>
+        </button>
+      )}
+
+      {isExpanded && (
+        <div className={embedded ? "g-compare-stack" : "g-acc-body"}>
           {/* 1. 理論値比較＆伸びしろ診断 */}
           <div className="g-compare-box">
             <div className="g-compare-box__head">

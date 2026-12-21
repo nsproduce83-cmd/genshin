@@ -45,22 +45,13 @@ import ScoreCompareSection from "./ScoreCompareSection";
 import ScoreShareCardModal from "./ScoreShareCardModal";
 
 type MainTab = "character" | "party" | "ranking";
+type CharSubTab = "score" | "stats" | "artifacts" | "compare" | "damage";
 
-type SectionKey =
-  | "vault"
-  | "party"
-  | "stats"
-  | "score"
-  | "artifacts"
-  | "damage";
+type SectionKey = "vault" | "party";
 
 const INITIAL_SECTIONS: Record<SectionKey, boolean> = {
   vault: false,
   party: true,
-  stats: false,
-  score: false,
-  artifacts: false,
-  damage: false,
 };
 
 interface BeforeInstallPromptEvent extends Event {
@@ -116,8 +107,9 @@ export default function GenshinCalculator() {
   const [buildSavedFlash, setBuildSavedFlash] = useState(false);
   const [partySavedFlash, setPartySavedFlash] = useState(false);
 
-  // メインタブ（キャラ分析 / 4人編成 / ランキング・保存）＆アコーディオン開閉
+  // メインタブ（キャラ分析 / 4人編成 / ランキング・保存）＆キャラ分析サブタブ
   const [mainTab, setMainTab] = useState<MainTab>("character");
+  const [charSubTab, setCharSubTab] = useState<CharSubTab>("score");
   const [openSections, setOpenSections] =
     useState<Record<SectionKey, boolean>>(INITIAL_SECTIONS);
   const [isDockExpanded, setIsDockExpanded] = useState(false);
@@ -143,19 +135,6 @@ export default function GenshinCalculator() {
 
   const toggleSection = (key: SectionKey) => {
     setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
-  };
-
-  const allExpanded = Object.values(openSections).every(Boolean);
-  const handleToggleAllSections = () => {
-    const nextVal = !allExpanded;
-    setOpenSections({
-      vault: nextVal,
-      party: nextVal,
-      stats: nextVal,
-      score: nextVal,
-      artifacts: nextVal,
-      damage: nextVal,
-    });
   };
 
   // PWA インストール案内
@@ -813,13 +792,6 @@ export default function GenshinCalculator() {
                   <div className="g-player-bar__btns">
                     <button
                       type="button"
-                      className="g-btn g-btn--mini"
-                      onClick={handleToggleAllSections}
-                    >
-                      {allExpanded ? "全項目を閉じる" : "全項目を開く"}
-                    </button>
-                    <button
-                      type="button"
                       className="g-btn g-btn--card-launch"
                       onClick={() => setIsShareCardOpen(true)}
                     >
@@ -1057,529 +1029,534 @@ export default function GenshinCalculator() {
           </section>
           )}
 
-          {/* 選択キャラの詳細・スコア・ダメージ計算（キャラ分析タブで表示） */}
+          {/* 選択キャラの詳細・スコア・ダメージ計算（キャラ分析タブで表示・サブタブ切替） */}
           {mainTab === "character" && selectedChar && (
             <div
               className="g-workspace"
               style={{ "--elem-color": accentColor } as React.CSSProperties}
             >
-              {/* 項目1：キャラステータス＆装備武器 */}
-              <section className="g-panel g-acc-panel">
+              {/* キャラ分析サブタブバー */}
+              <nav
+                className="g-sub-tabs"
+                role="tablist"
+                aria-label="キャラクター分析項目切替"
+              >
                 <button
                   type="button"
-                  className="g-acc-trigger"
-                  aria-expanded={openSections.stats}
-                  onClick={() => toggleSection("stats")}
+                  role="tab"
+                  aria-selected={charSubTab === "score"}
+                  className={`g-sub-tab ${charSubTab === "score" ? "is-active" : ""}`}
+                  onClick={() => setCharSubTab("score")}
                 >
-                  <div className="g-acc-trigger__left">
-                    <span className="g-acc-icon is-elem" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                        <path d="M12 8v8" />
-                        <path d="M8 12h8" />
-                      </svg>
-                    </span>
-                    <div className="g-acc-trigger__titles">
-                      <span className="g-kicker">CHARACTER &amp; WEAPON</span>
-                      <h2 className="g-panel-title">
-                        {selectedChar.name} ステータス＆装備武器
-                      </h2>
+                  <span className="g-sub-tab__label">★ スコア</span>
+                  <small>{totalScore.toFixed(1)}pt</small>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={charSubTab === "stats"}
+                  className={`g-sub-tab ${charSubTab === "stats" ? "is-active" : ""}`}
+                  onClick={() => setCharSubTab("stats")}
+                >
+                  <span className="g-sub-tab__label">🛡️ ステータス</span>
+                  <small>Lv.{selectedChar.level}</small>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={charSubTab === "artifacts"}
+                  className={`g-sub-tab ${charSubTab === "artifacts" ? "is-active" : ""}`}
+                  onClick={() => setCharSubTab("artifacts")}
+                >
+                  <span className="g-sub-tab__label">✦ 聖遺物</span>
+                  <small>{artifactScores.length}部位</small>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={charSubTab === "compare"}
+                  className={`g-sub-tab ${charSubTab === "compare" ? "is-active" : ""}`}
+                  onClick={() => setCharSubTab("compare")}
+                >
+                  <span className="g-sub-tab__label">📊 理論値比較</span>
+                  <small>VS上位</small>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={charSubTab === "damage"}
+                  className={`g-sub-tab ${charSubTab === "damage" ? "is-active" : ""}`}
+                  onClick={() => setCharSubTab("damage")}
+                >
+                  <span className="g-sub-tab__label">⚡ ダメ計算</span>
+                  <small>
+                    {damageResult
+                      ? damageResult.expected.toLocaleString()
+                      : "シミュ"}
+                  </small>
+                </button>
+              </nav>
+
+              {/* サブタブ1：聖遺物トータルスコア＆計算基準 */}
+              {charSubTab === "score" && (
+                <section className="g-panel g-score-hero">
+                  <div className="g-sub-panel-head">
+                    <div className="g-acc-trigger__left">
+                      <span className="g-acc-icon is-amber" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        </svg>
+                      </span>
+                      <div className="g-acc-trigger__titles">
+                        <span className="g-kicker">ARTIFACT SCORE</span>
+                        <h3 className="g-panel-title">
+                          {selectedChar.name} 聖遺物トータルスコア＆計算基準
+                        </h3>
+                      </div>
                     </div>
+                    <span className={`g-rank-badge is-${totalRank.tone}`}>
+                      {totalRank.rank}
+                    </span>
                   </div>
-                  <div className="g-acc-trigger__right">
+
+                  <p className="g-score-hero__value">
+                    <strong>{totalScore.toFixed(1)}</strong>
+                    <span>pt</span>
+                  </p>
+                  <div className="g-basis-pills">
+                    {SCORE_BASIS_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        className={`g-basis-pill ${
+                          scoreBasis === opt.id ? "is-active" : ""
+                        }`}
+                        onClick={() => setScoreBasis(opt.id)}
+                        title={opt.formula}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="g-formula-note">
+                    計算式：
+                    {
+                      SCORE_BASIS_OPTIONS.find((o) => o.id === scoreBasis)
+                        ?.formula
+                    }
+                  </p>
+                  <div className="g-score-hero__actions">
+                    <button
+                      type="button"
+                      className="g-btn g-btn--card-launch"
+                      onClick={() => setIsShareCardOpen(true)}
+                    >
+                      ✦ スコアカードを作成・保存
+                    </button>
+                    <button
+                      type="button"
+                      className="g-btn g-btn--mini"
+                      onClick={handleSaveCurrentBuild}
+                    >
+                      {buildSavedFlash
+                        ? "マイキャラ帳に保存しました ✓"
+                        : "★ このビルドを保存"}
+                    </button>
+                  </div>
+                </section>
+              )}
+
+              {/* サブタブ2：キャラステータス＆装備武器 */}
+              {charSubTab === "stats" && (
+                <section className="g-panel">
+                  <div className="g-sub-panel-head">
+                    <div className="g-acc-trigger__left">
+                      <span className="g-acc-icon is-elem" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                          <path d="M12 8v8" />
+                          <path d="M8 12h8" />
+                        </svg>
+                      </span>
+                      <div className="g-acc-trigger__titles">
+                        <span className="g-kicker">CHARACTER &amp; WEAPON</span>
+                        <h2 className="g-panel-title">
+                          {selectedChar.name} ステータス＆装備武器
+                        </h2>
+                      </div>
+                    </div>
                     <span className="g-acc-summary">
                       会心 {selectedChar.stats.critRate.toFixed(1)}% /{" "}
                       {selectedChar.stats.critDmg.toFixed(1)}%
                     </span>
-                    <span
-                      className={`g-acc-chevron ${openSections.stats ? "is-open" : ""}`}
-                      aria-hidden="true"
-                    >
-                      ▾
-                    </span>
                   </div>
-                </button>
 
-                {openSections.stats && (
-                  <div className="g-acc-body">
-                    <div className="g-char-hero">
-                      {selectedChar.iconUrl && (
+                  <div className="g-char-hero">
+                    {selectedChar.iconUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={selectedChar.iconUrl}
+                        alt={selectedChar.name}
+                        className="g-char-hero__img"
+                      />
+                    )}
+                    <div>
+                      <h3 className="g-char-hero__name">{selectedChar.name}</h3>
+                      <p className="g-char-hero__meta">
+                        Lv.{selectedChar.level} ／ 命ノ星座{" "}
+                        {selectedChar.constellation}凸 ／ 天賦{" "}
+                        {selectedChar.talents.join(" / ")}
+                      </p>
+                      {selectedChar.setBonuses.length > 0 && (
+                        <div className="g-set-tags">
+                          {selectedChar.setBonuses.map((s) => (
+                            <span key={s.name} className="g-set-tag">
+                              {s.name} ({s.count})
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <dl className="g-stat-grid">
+                    <div>
+                      <dt>HP上限</dt>
+                      <dd>{selectedChar.stats.maxHp.toLocaleString()}</dd>
+                    </div>
+                    <div>
+                      <dt>攻撃力</dt>
+                      <dd>{selectedChar.stats.atk.toLocaleString()}</dd>
+                    </div>
+                    <div>
+                      <dt>防御力</dt>
+                      <dd>{selectedChar.stats.def.toLocaleString()}</dd>
+                    </div>
+                    <div>
+                      <dt>元素熟知</dt>
+                      <dd>{selectedChar.stats.em.toLocaleString()}</dd>
+                    </div>
+                    <div>
+                      <dt>会心率</dt>
+                      <dd>{selectedChar.stats.critRate.toFixed(1)}%</dd>
+                    </div>
+                    <div>
+                      <dt>会心ダメージ</dt>
+                      <dd>{selectedChar.stats.critDmg.toFixed(1)}%</dd>
+                    </div>
+                    <div>
+                      <dt>元素チャージ効率</dt>
+                      <dd>{selectedChar.stats.er.toFixed(1)}%</dd>
+                    </div>
+                    <div>
+                      <dt>{selectedChar.stats.elemDmgLabel}</dt>
+                      <dd>{selectedChar.stats.elemDmgBonus.toFixed(1)}%</dd>
+                    </div>
+                  </dl>
+
+                  {selectedChar.weapon && (
+                    <div className="g-weapon-inline">
+                      {selectedChar.weapon.iconUrl && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
-                          src={selectedChar.iconUrl}
-                          alt={selectedChar.name}
-                          className="g-char-hero__img"
+                          src={selectedChar.weapon.iconUrl}
+                          alt={selectedChar.weapon.name}
+                          className="g-weapon-card__img"
                         />
                       )}
-                      <div>
-                        <h3 className="g-char-hero__name">{selectedChar.name}</h3>
-                        <p className="g-char-hero__meta">
-                          Lv.{selectedChar.level} ／ 命ノ星座{" "}
-                          {selectedChar.constellation}凸 ／ 天賦{" "}
-                          {selectedChar.talents.join(" / ")}
+                      <div className="g-weapon-card__body">
+                        <span className="g-kicker">WEAPON</span>
+                        <h3 className="g-weapon-card__name">
+                          {selectedChar.weapon.name}
+                        </h3>
+                        <p className="g-weapon-card__meta">
+                          Lv.{selectedChar.weapon.level} ／ 精錬ランク{" "}
+                          {selectedChar.weapon.refinement} ／ 基礎攻撃力{" "}
+                          {selectedChar.weapon.baseAtk}
+                          {selectedChar.weapon.subStat &&
+                            ` ／ ${selectedChar.weapon.subStat.label} ${selectedChar.weapon.subStat.value}${selectedChar.weapon.subStat.isPercent ? "%" : ""}`}
                         </p>
-                        {selectedChar.setBonuses.length > 0 && (
-                          <div className="g-set-tags">
-                            {selectedChar.setBonuses.map((s) => (
-                              <span key={s.name} className="g-set-tag">
-                                {s.name} ({s.count})
-                              </span>
-                            ))}
-                          </div>
-                        )}
                       </div>
                     </div>
+                  )}
+                </section>
+              )}
 
-                    <dl className="g-stat-grid">
-                      <div>
-                        <dt>HP上限</dt>
-                        <dd>{selectedChar.stats.maxHp.toLocaleString()}</dd>
+              {/* サブタブ3：聖遺物5部位カード */}
+              {charSubTab === "artifacts" && (
+                <section className="g-panel">
+                  <div className="g-sub-panel-head">
+                    <div className="g-acc-trigger__left">
+                      <span className="g-acc-icon is-purple" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7z" />
+                        </svg>
+                      </span>
+                      <div className="g-acc-trigger__titles">
+                        <span className="g-kicker">ARTIFACTS (5 PIECES)</span>
+                        <h3 className="g-panel-title">聖遺物内訳（5部位）</h3>
                       </div>
-                      <div>
-                        <dt>攻撃力</dt>
-                        <dd>{selectedChar.stats.atk.toLocaleString()}</dd>
-                      </div>
-                      <div>
-                        <dt>防御力</dt>
-                        <dd>{selectedChar.stats.def.toLocaleString()}</dd>
-                      </div>
-                      <div>
-                        <dt>元素熟知</dt>
-                        <dd>{selectedChar.stats.em.toLocaleString()}</dd>
-                      </div>
-                      <div>
-                        <dt>会心率</dt>
-                        <dd>{selectedChar.stats.critRate.toFixed(1)}%</dd>
-                      </div>
-                      <div>
-                        <dt>会心ダメージ</dt>
-                        <dd>{selectedChar.stats.critDmg.toFixed(1)}%</dd>
-                      </div>
-                      <div>
-                        <dt>元素チャージ効率</dt>
-                        <dd>{selectedChar.stats.er.toFixed(1)}%</dd>
-                      </div>
-                      <div>
-                        <dt>{selectedChar.stats.elemDmgLabel}</dt>
-                        <dd>{selectedChar.stats.elemDmgBonus.toFixed(1)}%</dd>
-                      </div>
-                    </dl>
-
-                    {selectedChar.weapon && (
-                      <div className="g-weapon-inline">
-                        {selectedChar.weapon.iconUrl && (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={selectedChar.weapon.iconUrl}
-                            alt={selectedChar.weapon.name}
-                            className="g-weapon-card__img"
-                          />
-                        )}
-                        <div className="g-weapon-card__body">
-                          <span className="g-kicker">WEAPON</span>
-                          <h3 className="g-weapon-card__name">
-                            {selectedChar.weapon.name}
-                          </h3>
-                          <p className="g-weapon-card__meta">
-                            Lv.{selectedChar.weapon.level} ／ 精錬ランク{" "}
-                            {selectedChar.weapon.refinement} ／ 基礎攻撃力{" "}
-                            {selectedChar.weapon.baseAtk}
-                            {selectedChar.weapon.subStat &&
-                              ` ／ ${selectedChar.weapon.subStat.label} ${selectedChar.weapon.subStat.value}${selectedChar.weapon.subStat.isPercent ? "%" : ""}`}
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </section>
-
-              {/* 項目2：聖遺物トータルスコア＆計算基準 */}
-              <section className="g-panel g-acc-panel g-score-hero">
-                <button
-                  type="button"
-                  className="g-acc-trigger"
-                  aria-expanded={openSections.score}
-                  onClick={() => toggleSection("score")}
-                >
-                  <div className="g-acc-trigger__left">
-                    <span className="g-acc-icon is-amber" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                      </svg>
-                    </span>
-                    <div className="g-acc-trigger__titles">
-                      <span className="g-kicker">ARTIFACT SCORE</span>
-                      <h3 className="g-panel-title">聖遺物トータルスコア＆計算基準</h3>
                     </div>
-                  </div>
-                  <div className="g-acc-trigger__right">
-                    <span className="g-acc-summary is-strong">
-                      {totalScore.toFixed(1)} pt
-                    </span>
-                    <span className={`g-rank-badge is-sm is-${totalRank.tone}`}>
-                      {totalRank.rank}
-                    </span>
-                    <span
-                      className={`g-acc-chevron ${openSections.score ? "is-open" : ""}`}
-                      aria-hidden="true"
-                    >
-                      ▾
-                    </span>
-                  </div>
-                </button>
-
-                {openSections.score && (
-                  <div className="g-acc-body">
-                    <p className="g-score-hero__value">
-                      <strong>{totalScore.toFixed(1)}</strong>
-                      <span>pt</span>
-                    </p>
-                    <div className="g-basis-pills">
-                      {SCORE_BASIS_OPTIONS.map((opt) => (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          className={`g-basis-pill ${
-                            scoreBasis === opt.id ? "is-active" : ""
-                          }`}
-                          onClick={() => setScoreBasis(opt.id)}
-                          title={opt.formula}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-                    <p className="g-formula-note">
-                      計算式：
-                      {
-                        SCORE_BASIS_OPTIONS.find((o) => o.id === scoreBasis)
-                          ?.formula
-                      }
-                    </p>
-                    <div className="g-score-hero__actions">
-                      <button
-                        type="button"
-                        className="g-btn g-btn--card-launch"
-                        onClick={() => setIsShareCardOpen(true)}
-                      >
-                        ✦ スコアカードを作成・保存
-                      </button>
-                      <button
-                        type="button"
-                        className="g-btn g-btn--mini"
-                        onClick={handleSaveCurrentBuild}
-                      >
-                        {buildSavedFlash
-                          ? "マイキャラ帳に保存しました ✓"
-                          : "★ このビルドを保存"}
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </section>
-
-              {/* 項目3：聖遺物5部位カード */}
-              <section className="g-panel g-acc-panel">
-                <button
-                  type="button"
-                  className="g-acc-trigger"
-                  aria-expanded={openSections.artifacts}
-                  onClick={() => toggleSection("artifacts")}
-                >
-                  <div className="g-acc-trigger__left">
-                    <span className="g-acc-icon is-purple" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7z" />
-                      </svg>
-                    </span>
-                    <div className="g-acc-trigger__titles">
-                      <span className="g-kicker">ARTIFACTS (5 PIECES)</span>
-                      <h3 className="g-panel-title">聖遺物内訳（5部位）</h3>
-                    </div>
-                  </div>
-                  <div className="g-acc-trigger__right">
                     <span className="g-acc-summary">
-                      {artifactScores.length}部位装備中
-                    </span>
-                    <span
-                      className={`g-acc-chevron ${openSections.artifacts ? "is-open" : ""}`}
-                      aria-hidden="true"
-                    >
-                      ▾
+                      {artifactScores.length}部位装備中 ／ 合計{" "}
+                      {totalScore.toFixed(1)}pt
                     </span>
                   </div>
-                </button>
 
-                {openSections.artifacts && (
-                  <div className="g-acc-body">
-                    <div className="g-artifact-grid">
-                      {artifactScores.map(({ artifact, score }) => {
-                        const rank = getPieceRank(score);
-                        return (
-                          <div key={artifact.slot} className="g-artifact-card">
-                            <div className="g-artifact-card__head">
-                              {artifact.iconUrl && (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img
-                                  src={artifact.iconUrl}
-                                  alt={artifact.name}
-                                  className="g-artifact-card__img"
-                                />
-                              )}
-                              <div className="g-artifact-card__title-wrap">
-                                <span className="g-artifact-card__slot">
-                                  {artifact.slotLabel} +{artifact.level}
-                                </span>
-                                <strong className="g-artifact-card__set">
-                                  {artifact.setName}
-                                </strong>
-                              </div>
-                              <span
-                                className={`g-rank-badge is-sm is-${rank.tone}`}
-                              >
-                                {rank.rank}
+                  <div className="g-artifact-grid">
+                    {artifactScores.map(({ artifact, score }) => {
+                      const rank = getPieceRank(score);
+                      return (
+                        <div key={artifact.slot} className="g-artifact-card">
+                          <div className="g-artifact-card__head">
+                            {artifact.iconUrl && (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={artifact.iconUrl}
+                                alt={artifact.name}
+                                className="g-artifact-card__img"
+                              />
+                            )}
+                            <div className="g-artifact-card__title-wrap">
+                              <span className="g-artifact-card__slot">
+                                {artifact.slotLabel} +{artifact.level}
                               </span>
-                            </div>
-
-                            <div className="g-artifact-card__main">
-                              <span>{artifact.mainStat.label}</span>
-                              <strong>
-                                {artifact.mainStat.value}
-                                {artifact.mainStat.isPercent ? "%" : ""}
+                              <strong className="g-artifact-card__set">
+                                {artifact.setName}
                               </strong>
                             </div>
-
-                            <ul className="g-artifact-card__subs">
-                              {artifact.substats.map((sub, i) => (
-                                <li key={`${sub.propId}-${i}`}>
-                                  <span>{sub.label}</span>
-                                  <strong>
-                                    +{sub.value}
-                                    {sub.isPercent ? "%" : ""}
-                                  </strong>
-                                </li>
-                              ))}
-                            </ul>
-
-                            <div className="g-artifact-card__score">
-                              <span>スコア</span>
-                              <strong>{score.toFixed(1)}</strong>
-                            </div>
+                            <span
+                              className={`g-rank-badge is-sm is-${rank.tone}`}
+                            >
+                              {rank.rank}
+                            </span>
                           </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </section>
 
-              {/* 項目3.5：理論値＆全国上位ランカー比較 */}
-              <ScoreCompareSection
-                character={selectedChar}
-                scoreBasis={scoreBasis}
-                totalScore={totalScore}
-                artifactScores={artifactScores}
-                onInspectUid={(uid) => fetchByUid(uid)}
-              />
+                          <div className="g-artifact-card__main">
+                            <span>{artifact.mainStat.label}</span>
+                            <strong>
+                              {artifact.mainStat.value}
+                              {artifact.mainStat.isPercent ? "%" : ""}
+                            </strong>
+                          </div>
 
-              {/* 項目4：簡易ダメージ計算機 */}
-              <section className="g-panel g-acc-panel g-dmg-panel">
-                <button
-                  type="button"
-                  className="g-acc-trigger"
-                  aria-expanded={openSections.damage}
-                  onClick={() => toggleSection("damage")}
-                >
-                  <div className="g-acc-trigger__left">
-                    <span className="g-acc-icon is-flame" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-                      </svg>
-                    </span>
-                    <div className="g-acc-trigger__titles">
-                      <span className="g-kicker">DAMAGE SIMULATOR</span>
-                      <h3 className="g-panel-title">簡易ダメージ計算機</h3>
-                    </div>
+                          <ul className="g-artifact-card__subs">
+                            {artifact.substats.map((sub, i) => (
+                              <li key={`${sub.propId}-${i}`}>
+                                <span>{sub.label}</span>
+                                <strong>
+                                  +{sub.value}
+                                  {sub.isPercent ? "%" : ""}
+                                </strong>
+                              </li>
+                            ))}
+                          </ul>
+
+                          <div className="g-artifact-card__score">
+                            <span>スコア</span>
+                            <strong>{score.toFixed(1)}</strong>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
-                  <div className="g-acc-trigger__right">
+                </section>
+              )}
+
+              {/* サブタブ4：理論値＆全国上位ランカー比較 */}
+              {charSubTab === "compare" && (
+                <ScoreCompareSection
+                  character={selectedChar}
+                  scoreBasis={scoreBasis}
+                  totalScore={totalScore}
+                  artifactScores={artifactScores}
+                  onInspectUid={(uid) => fetchByUid(uid)}
+                  embedded
+                />
+              )}
+
+              {/* サブタブ5：簡易ダメージ計算機 */}
+              {charSubTab === "damage" && (
+                <section className="g-panel g-dmg-panel">
+                  <div className="g-sub-panel-head">
+                    <div className="g-acc-trigger__left">
+                      <span className="g-acc-icon is-flame" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                        </svg>
+                      </span>
+                      <div className="g-acc-trigger__titles">
+                        <span className="g-kicker">DAMAGE SIMULATOR</span>
+                        <h3 className="g-panel-title">簡易ダメージ計算機</h3>
+                      </div>
+                    </div>
                     {damageResult && (
                       <span className="g-acc-summary is-strong">
                         期待値 {damageResult.expected.toLocaleString()}
                       </span>
                     )}
-                    <span
-                      className={`g-acc-chevron ${openSections.damage ? "is-open" : ""}`}
-                      aria-hidden="true"
-                    >
-                      ▾
-                    </span>
                   </div>
-                </button>
 
-                {openSections.damage && (
-                  <div className="g-acc-body">
-                    {damageResult && (
-                      <div className="g-dmg-results">
-                        <div className="g-dmg-box">
-                          <span>非会心ダメージ</span>
-                          <strong>{damageResult.nonCrit.toLocaleString()}</strong>
-                        </div>
-                        <div className="g-dmg-box is-crit">
-                          <span>会心ダメージ</span>
-                          <strong>{damageResult.crit.toLocaleString()}</strong>
-                        </div>
-                        <div className="g-dmg-box is-expected">
-                          <span>
-                            期待値ダメージ（会心率{" "}
-                            {selectedChar.stats.critRate.toFixed(1)}%）
-                          </span>
-                          <strong>{damageResult.expected.toLocaleString()}</strong>
-                        </div>
+                  {damageResult && (
+                    <div className="g-dmg-results">
+                      <div className="g-dmg-box">
+                        <span>非会心ダメージ</span>
+                        <strong>{damageResult.nonCrit.toLocaleString()}</strong>
                       </div>
-                    )}
-
-                    <div className="g-dmg-controls">
-                      <label className="g-field">
-                        <span>参照ステータス</span>
-                        <select
-                          value={scalingStat}
-                          onChange={(e) =>
-                            setScalingStat(e.target.value as ScalingStat)
-                          }
-                        >
-                          <option value="atk">
-                            攻撃力（現在 {selectedChar.stats.atk.toLocaleString()}）
-                          </option>
-                          <option value="hp">
-                            HP上限（現在 {selectedChar.stats.maxHp.toLocaleString()}）
-                          </option>
-                          <option value="def">
-                            防御力（現在 {selectedChar.stats.def.toLocaleString()}）
-                          </option>
-                        </select>
-                      </label>
-
-                      <label className="g-field">
-                        <span>スキル倍率（%）</span>
-                        <input
-                          type="number"
-                          step="0.1"
-                          min="0"
-                          value={skillMultiplier}
-                          onChange={(e) =>
-                            setSkillMultiplier(Number(e.target.value) || 0)
-                          }
-                        />
-                      </label>
-
-                      <label className="g-field">
-                        <span>元素反応</span>
-                        <select
-                          value={reaction}
-                          onChange={(e) =>
-                            setReaction(e.target.value as ReactionType)
-                          }
-                        >
-                          {REACTION_OPTIONS.map((opt) => (
-                            <option key={opt.id} value={opt.id}>
-                              {opt.label}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-
-                      <label className="g-field">
-                        <span>追加固定値バフ（例：ベネット +1000）</span>
-                        <input
-                          type="number"
-                          step="10"
-                          value={extraFlatBuff}
-                          onChange={(e) =>
-                            setExtraFlatBuff(Number(e.target.value) || 0)
-                          }
-                        />
-                      </label>
-
-                      <label className="g-field">
-                        <span>追加 % バフ（例：旧貴族 +20%）</span>
-                        <input
-                          type="number"
-                          step="1"
-                          value={extraPercentBuff}
-                          onChange={(e) =>
-                            setExtraPercentBuff(Number(e.target.value) || 0)
-                          }
-                        />
-                      </label>
-
-                      <label className="g-field">
-                        <span>追加ダメバフ %（例：万葉・フリーナ）</span>
-                        <input
-                          type="number"
-                          step="1"
-                          value={extraDmgBonus}
-                          onChange={(e) =>
-                            setExtraDmgBonus(Number(e.target.value) || 0)
-                          }
-                        />
-                      </label>
-
-                      <label className="g-field">
-                        <span>敵レベル</span>
-                        <input
-                          type="number"
-                          min="1"
-                          max="110"
-                          value={enemyLevel}
-                          onChange={(e) =>
-                            setEnemyLevel(Number(e.target.value) || 90)
-                          }
-                        />
-                      </label>
-
-                      <label className="g-field">
-                        <span>敵の元素耐性（%）</span>
-                        <input
-                          type="number"
-                          step="5"
-                          value={enemyRes}
-                          onChange={(e) =>
-                            setEnemyRes(Number(e.target.value) || 0)
-                          }
-                        />
-                      </label>
-
-                      <label className="g-field">
-                        <span>耐性ダウン %（例：翠緑 40%）</span>
-                        <input
-                          type="number"
-                          step="5"
-                          min="0"
-                          value={resShred}
-                          onChange={(e) =>
-                            setResShred(Number(e.target.value) || 0)
-                          }
-                        />
-                      </label>
-
-                      <label className="g-field">
-                        <span>防御ダウン / 無視 %（例：雷電2凸 60%）</span>
-                        <input
-                          type="number"
-                          step="5"
-                          min="0"
-                          max="100"
-                          value={defShred}
-                          onChange={(e) =>
-                            setDefShred(Number(e.target.value) || 0)
-                          }
-                        />
-                      </label>
+                      <div className="g-dmg-box is-crit">
+                        <span>会心ダメージ</span>
+                        <strong>{damageResult.crit.toLocaleString()}</strong>
+                      </div>
+                      <div className="g-dmg-box is-expected">
+                        <span>
+                          期待値ダメージ（会心率{" "}
+                          {selectedChar.stats.critRate.toFixed(1)}%）
+                        </span>
+                        <strong>{damageResult.expected.toLocaleString()}</strong>
+                      </div>
                     </div>
+                  )}
+
+                  <div className="g-dmg-controls">
+                    <label className="g-field">
+                      <span>参照ステータス</span>
+                      <select
+                        value={scalingStat}
+                        onChange={(e) =>
+                          setScalingStat(e.target.value as ScalingStat)
+                        }
+                      >
+                        <option value="atk">
+                          攻撃力（現在 {selectedChar.stats.atk.toLocaleString()}）
+                        </option>
+                        <option value="hp">
+                          HP上限（現在 {selectedChar.stats.maxHp.toLocaleString()}）
+                        </option>
+                        <option value="def">
+                          防御力（現在 {selectedChar.stats.def.toLocaleString()}）
+                        </option>
+                      </select>
+                    </label>
+
+                    <label className="g-field">
+                      <span>スキル倍率（%）</span>
+                      <input
+                        type="number"
+                        step="0.1"
+                        min="0"
+                        value={skillMultiplier}
+                        onChange={(e) =>
+                          setSkillMultiplier(Number(e.target.value) || 0)
+                        }
+                      />
+                    </label>
+
+                    <label className="g-field">
+                      <span>元素反応</span>
+                      <select
+                        value={reaction}
+                        onChange={(e) =>
+                          setReaction(e.target.value as ReactionType)
+                        }
+                      >
+                        {REACTION_OPTIONS.map((opt) => (
+                          <option key={opt.id} value={opt.id}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="g-field">
+                      <span>追加固定値バフ（例：ベネット +1000）</span>
+                      <input
+                        type="number"
+                        step="10"
+                        value={extraFlatBuff}
+                        onChange={(e) =>
+                          setExtraFlatBuff(Number(e.target.value) || 0)
+                        }
+                      />
+                    </label>
+
+                    <label className="g-field">
+                      <span>追加 % バフ（例：旧貴族 +20%）</span>
+                      <input
+                        type="number"
+                        step="1"
+                        value={extraPercentBuff}
+                        onChange={(e) =>
+                          setExtraPercentBuff(Number(e.target.value) || 0)
+                        }
+                      />
+                    </label>
+
+                    <label className="g-field">
+                      <span>追加ダメバフ %（例：万葉・フリーナ）</span>
+                      <input
+                        type="number"
+                        step="1"
+                        value={extraDmgBonus}
+                        onChange={(e) =>
+                          setExtraDmgBonus(Number(e.target.value) || 0)
+                        }
+                      />
+                    </label>
+
+                    <label className="g-field">
+                      <span>敵レベル</span>
+                      <input
+                        type="number"
+                        min="1"
+                        max="110"
+                        value={enemyLevel}
+                        onChange={(e) =>
+                          setEnemyLevel(Number(e.target.value) || 90)
+                        }
+                      />
+                    </label>
+
+                    <label className="g-field">
+                      <span>敵の元素耐性（%）</span>
+                      <input
+                        type="number"
+                        step="5"
+                        value={enemyRes}
+                        onChange={(e) =>
+                          setEnemyRes(Number(e.target.value) || 0)
+                        }
+                      />
+                    </label>
+
+                    <label className="g-field">
+                      <span>耐性ダウン %（例：翠緑 40%）</span>
+                      <input
+                        type="number"
+                        step="5"
+                        min="0"
+                        value={resShred}
+                        onChange={(e) =>
+                          setResShred(Number(e.target.value) || 0)
+                        }
+                      />
+                    </label>
+
+                    <label className="g-field">
+                      <span>防御ダウン / 無視 %（例：雷電2凸 60%）</span>
+                      <input
+                        type="number"
+                        step="5"
+                        min="0"
+                        max="100"
+                        value={defShred}
+                        onChange={(e) =>
+                          setDefShred(Number(e.target.value) || 0)
+                        }
+                      />
+                    </label>
                   </div>
-                )}
-              </section>
+                </section>
+              )}
             </div>
           )}
 

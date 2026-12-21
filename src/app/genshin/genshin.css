@@ -471,10 +471,10 @@ body:has(.g-theme) .lab-footer a {
 }
 
 .g-theme .g-basis-pill.is-active {
-  background: linear-gradient(135deg, #3c9be8 0%, #4e7ae6 100%);
+  background: linear-gradient(135deg, #b88c42 0%, #92692b 100%);
   border-color: transparent;
-  color: #ffffff;
-  box-shadow: 0 3px 10px rgba(59, 142, 224, 0.26);
+  color: #fffdf7;
+  box-shadow: 0 3px 10px rgba(146, 105, 43, 0.28);
 }
 
 .g-theme .g-formula-note {
@@ -775,8 +775,8 @@ body:has(.g-theme) .lab-footer a {
 }
 
 .g-card-segmented button.is-active {
-  background: linear-gradient(135deg, #3c9be8 0%, #5a7de8 100%);
-  color: #ffffff;
+  background: linear-gradient(135deg, #b88c42 0%, #92692b 100%);
+  color: #fffdf7;
 }
 
 .g-card-toggle {
@@ -2971,10 +2971,10 @@ body:has(.g-char-dock) .lab-footer {
 }
 
 .g-char-dock__btn.is-card {
-  background: linear-gradient(135deg, #3c9be8 0%, #5a7de8 100%);
+  background: linear-gradient(135deg, #b88c42 0%, #92692b 100%);
   border-color: transparent;
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(59, 142, 224, 0.28);
+  color: #fffdf7;
+  box-shadow: 0 4px 12px rgba(146, 105, 43, 0.28);
 }
 
 /* ドック展開ドロワー（全ステータス即確認） */
@@ -3645,9 +3645,9 @@ body:has(.g-char-dock) .lab-footer {
 }
 
 .g-comment-cat-pill.is-active {
-  background: linear-gradient(135deg, #3c9be8 0%, #5a7de8 100%);
+  background: linear-gradient(135deg, #b88c42 0%, #92692b 100%);
   border-color: transparent;
-  color: #ffffff;
+  color: #fffdf7;
 }
 
 .g-comment-textarea {
@@ -5007,17 +5007,17 @@ body:has(.g-char-dock) .lab-footer {
 }
 
 .g-step-item.is-current .g-step-num {
-  background: linear-gradient(135deg, #3c9be8 0%, #5a7de8 100%);
-  color: #ffffff;
+  background: linear-gradient(135deg, #b88c42 0%, #92692b 100%);
+  color: #fffdf7;
 }
 
 .g-step-item.is-done .g-step-num {
-  background: #10b981;
+  background: #4e8c6f;
   color: #ffffff;
 }
 
 .g-step-sep {
-  color: rgba(154, 178, 212, 0.75);
+  color: rgba(176, 146, 94, 0.7);
   font-size: 14px;
   font-weight: 700;
 }
@@ -5029,9 +5029,9 @@ body:has(.g-char-dock) .lab-footer {
   gap: 8px;
   padding: 6px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(197, 155, 72, 0.34);
-  box-shadow: 0 8px 24px rgba(78, 114, 162, 0.08);
+  background: rgba(252, 248, 240, 0.9);
+  border: 1px solid rgba(186, 150, 82, 0.38);
+  box-shadow: 0 8px 24px rgba(108, 86, 52, 0.09);
   backdrop-filter: blur(12px);
 }
 
@@ -5045,21 +5045,22 @@ body:has(.g-char-dock) .lab-footer {
   border-radius: 12px;
   border: 1px solid transparent;
   background: transparent;
-  color: #4b5b76;
+  color: #5c5040;
   cursor: pointer;
   text-align: center;
-  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
 
 .g-main-tab:hover {
-  background: rgba(240, 246, 255, 0.85);
-  color: #1e2a42;
+  background: rgba(242, 233, 216, 0.85);
+  color: #3a3023;
 }
 
 .g-main-tab.is-active {
-  background: linear-gradient(135deg, #3c9be8 0%, #5a7de8 100%);
-  color: #ffffff;
-  box-shadow: 0 6px 16px rgba(59, 142, 224, 0.28);
+  background: linear-gradient(135deg, #b88c42 0%, #8f6729 100%);
+  border-color: rgba(235, 206, 140, 0.55);
+  color: #fffdf7;
+  box-shadow: 0 6px 16px rgba(143, 103, 41, 0.3);
 }
 
 .g-main-tab__title {
@@ -5075,8 +5076,90 @@ body:has(.g-char-dock) .lab-footer {
 }
 
 .g-main-tab.is-active small {
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(255, 250, 238, 0.92);
   opacity: 1;
+}
+
+/* キャラ分析サブタブ（スコア / ステータス / 聖遺物 / 理論値比較 / ダメ計算） */
+.g-sub-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  padding: 5px;
+  border-radius: 14px;
+  background: rgba(247, 241, 230, 0.92);
+  border: 1px solid rgba(176, 146, 94, 0.34);
+  box-shadow: 0 4px 14px rgba(102, 82, 50, 0.07);
+}
+
+.g-sub-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #5e5140;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.g-sub-tab:hover {
+  background: rgba(235, 224, 204, 0.8);
+  color: #362d21;
+}
+
+.g-sub-tab.is-active {
+  background: linear-gradient(135deg, #52473b 0%, #3b332a 100%);
+  border-color: rgba(212, 175, 96, 0.65);
+  color: #fffaf0;
+  box-shadow: 0 4px 12px rgba(59, 51, 42, 0.24);
+}
+
+.g-sub-tab__label {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.g-sub-tab small {
+  font-size: 10px;
+  opacity: 0.78;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.g-sub-tab.is-active small {
+  color: #ecd095;
+  opacity: 1;
+}
+
+.g-sub-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid rgba(186, 150, 82, 0.24);
+}
+
+.g-compare-embedded {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.g-compare-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 @media (max-width: 640px) {
@@ -5111,6 +5194,33 @@ body:has(.g-char-dock) .lab-footer {
 
   .g-main-tab small {
     display: none;
+  }
+
+  .g-sub-tabs {
+    display: flex;
+    overflow-x: auto;
+    gap: 5px;
+    padding: 5px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .g-sub-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .g-sub-tab {
+    flex: 1 0 auto;
+    min-width: 78px;
+    padding: 7px 8px;
+  }
+
+  .g-sub-tab__label {
+    font-size: 11px;
+  }
+
+  .g-sub-tab small {
+    font-size: 9.5px;
   }
 }
 
