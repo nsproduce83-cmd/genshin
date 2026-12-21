@@ -49,7 +49,25 @@ export default function PrivacyPage() {
           </section>
 
           <section className="lab-policy__section">
-            <h2>2. ブラウザ内保存（localStorage）とコメント投稿について</h2>
+            <h2>2. アクセス解析ツールについて</h2>
+            <p>
+              当サイトでは、サイトの利用状況を把握し改善を行うために、Google によるアクセス解析ツール「Google アナリティクス（GA4）」を利用しています。Google アナリティクスはデータ収集のために Cookie を使用していますが、このデータは匿名で収集されており、個人を特定するものではありません。
+            </p>
+            <p>
+              この機能は Cookie を無効にすることで収集を拒否することができます。規約の詳細は{" "}
+              <a
+                href="https://marketingplatform.google.com/about/analytics/terms/jp/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Google アナリティクス利用規約
+              </a>{" "}
+              をご確認ください。
+            </p>
+          </section>
+
+          <section className="lab-policy__section">
+            <h2>3. ブラウザ内保存（localStorage）とコメント投稿について</h2>
             <p>
               当サイトの「原神 ビルド＆スコア・ダメージ計算機」では、利便性向上のため、マイUID履歴・保存ビルド・お気に入り編成をお使いの端末のブラウザ（localStorage）内に保存します。これらのデータが運営者へ自動送信されることはありません。
             </p>
@@ -59,7 +77,7 @@ export default function PrivacyPage() {
           </section>
 
           <section className="lab-policy__section">
-            <h2>3. 著作権・非公式ファンメイドツールに関する免責事項</h2>
+            <h2>4. 著作権・非公式ファンメイドツールに関する免責事項</h2>
             <p>
               当サイトの原神関連ツールは、HoYoverse（COGNOSPHERE PTE. LTD.）非公式のファンメイドツールです。ゲーム内のキャラクター・武器・聖遺物等の著作権および知的財産権は権利元に帰属します。
             </p>
@@ -77,7 +95,7 @@ export default function PrivacyPage() {
           </section>
 
           <section className="lab-policy__section">
-            <h2>4. お問い合わせ</h2>
+            <h2>5. お問い合わせ</h2>
             <p>
               当サイトに関するお問い合わせ・掲載内容の削除依頼等は、
               <a

@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Montserrat, Noto_Sans_JP } from "next/font/google";
 import LabHeader from "./LabHeader";
 import "./globals.css";
+
+const GA_ID = (process.env.NEXT_PUBLIC_GA_ID ?? "G-M9E8QFHCDF").trim();
 
 const montserrat = Montserrat({
   subsets: ["latin"],
@@ -78,6 +81,20 @@ export default function RootLayout({
       className={`${montserrat.variable} ${notoSansJP.variable}`}
     >
       <body>
+        {GA_ID && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
+              strategy="afterInteractive"
+            />
+            <Script id="google-analytics" strategy="afterInteractive">
+              {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', '${GA_ID}');`}
+            </Script>
+          </>
+        )}
         <LabHeader />
 
         {children}
