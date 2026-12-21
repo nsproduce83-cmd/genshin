@@ -4,6 +4,7 @@ import type { ElementType, ScoreBasis } from "@/libs/genshin/types";
 export type CharacterRankingEntry = {
   id: string;
   key: string; // uidHash + avatarId で同一プレイヤー×同一キャラの重複防止
+  uid: string;
   nickname: string;
   avatarId: number;
   charName: string;
@@ -21,6 +22,7 @@ export type CharacterRankingEntry = {
 export type PartyRankingEntry = {
   id: string;
   key: string; // uidHash + sorted avatarIds
+  uid: string;
   nickname: string;
   partyName: string;
   members: {
@@ -167,6 +169,7 @@ export async function POST(req: NextRequest) {
     const body = (await req.json()) as {
       type?: "character" | "party";
       uid?: string;
+      agreeUidPublic?: boolean;
       nickname?: string;
       // character entry
       avatarId?: number;
@@ -191,6 +194,12 @@ export async function POST(req: NextRequest) {
     if (!/^\d{9,10}$/.test(uid)) {
       return NextResponse.json(
         { error: "実UIDで取得したビルドのみランキング登録できます。" },
+        { status: 400 }
+      );
+    }
+    if (!body.agreeUidPublic) {
+      return NextResponse.json(
+        { error: "公平性のため、UID公開への同意が必要です。" },
         { status: 400 }
       );
     }
@@ -222,6 +231,7 @@ export async function POST(req: NextRequest) {
       const entry: CharacterRankingEntry = {
         id: existing?.id ?? `cr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         key,
+        uid,
         nickname,
         avatarId,
         charName,
@@ -285,6 +295,7 @@ export async function POST(req: NextRequest) {
       const entry: PartyRankingEntry = {
         id: existing?.id ?? `pr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         key,
+        uid,
         nickname,
         partyName,
         members: members.map((m) => ({

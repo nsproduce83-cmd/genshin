@@ -1553,6 +1553,7 @@ export default function GenshinCalculator() {
         partyMembers={partyMembers}
         partyName={partyNameInput}
         onSelectCharacterIndex={handleSelectCharacter}
+        onInspectUid={(uid) => fetchByUid(uid)}
       />
 
       {/* スマホアプリ化（PWA）ガイドバナー */}

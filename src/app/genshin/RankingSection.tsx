@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import type {
   CharacterRankingEntry,
   PartyRankingEntry,
@@ -28,6 +29,7 @@ type Props = {
   partyMembers: GenshinCharacter[];
   partyName: string;
   onSelectCharacterIndex: (index: number) => void;
+  onInspectUid?: (uid: string) => void;
 };
 
 function getMedalLabel(index: number): string {
@@ -45,6 +47,7 @@ export default function RankingSection({
   partyMembers,
   partyName,
   onSelectCharacterIndex,
+  onInspectUid,
 }: Props) {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<RankingTab>("mine");
@@ -54,6 +57,19 @@ export default function RankingSection({
   const [submitting, setSubmitting] = useState<"char" | "party" | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // 登録確認モーダル（UID公開同意＆ニックネーム編集）
+  const [confirmMode, setConfirmMode] = useState<"char" | "party" | null>(null);
+  const [entryNickname, setEntryNickname] = useState("");
+  const [agreeUidPublic, setAgreeUidPublic] = useState(false);
+
+  const openConfirmModal = (mode: "char" | "party") => {
+    if (!player) return;
+    setEntryNickname(player.nickname || "旅人");
+    setAgreeUidPublic(false);
+    setErrorMsg(null);
+    setConfirmMode(mode);
+  };
 
   useEffect(() => {
     const fetchRankings = async () => {
@@ -100,7 +116,7 @@ export default function RankingSection({
   const canSubmitGlobal = Boolean(player && !player.isDemo && /^\d{9,10}$/.test(player.uid));
 
   const handleRegisterCharacter = async () => {
-    if (!player || !selectedChar || !canSubmitGlobal) return;
+    if (!player || !selectedChar || !canSubmitGlobal || !agreeUidPublic) return;
     setSubmitting("char");
     setErrorMsg(null);
     setStatusMsg(null);
@@ -112,7 +128,8 @@ export default function RankingSection({
         body: JSON.stringify({
           type: "character",
           uid: player.uid,
-          nickname: player.nickname,
+          agreeUidPublic: true,
+          nickname: entryNickname.trim() || player.nickname || "旅人",
           avatarId: selectedChar.avatarId,
           charName: selectedChar.name,
           element: selectedChar.element,
@@ -136,8 +153,11 @@ export default function RankingSection({
       }
       if (Array.isArray(data.characters)) setCharRanking(data.characters);
       if (Array.isArray(data.parties)) setPartyRanking(data.parties);
+      setConfirmMode(null);
       setTab("characters");
-      setStatusMsg(`${selectedChar.name}（${totalScore.toFixed(1)}pt）を全国ランキングに登録しました！`);
+      setStatusMsg(
+        `${selectedChar.name}（${totalScore.toFixed(1)}pt）を全国ランキングに登録しました！`
+      );
     } catch {
       setErrorMsg("通信エラーが発生しました。");
     } finally {
@@ -146,7 +166,8 @@ export default function RankingSection({
   };
 
   const handleRegisterParty = async () => {
-    if (!player || partyMembers.length < 2 || !canSubmitGlobal) return;
+    if (!player || partyMembers.length < 2 || !canSubmitGlobal || !agreeUidPublic)
+      return;
     setSubmitting("party");
     setErrorMsg(null);
     setStatusMsg(null);
@@ -183,7 +204,8 @@ export default function RankingSection({
         body: JSON.stringify({
           type: "party",
           uid: player.uid,
-          nickname: player.nickname,
+          agreeUidPublic: true,
+          nickname: entryNickname.trim() || player.nickname || "旅人",
           partyName:
             partyName.trim() ||
             `${partyMembers.map((m) => m.name).slice(0, 2).join("・")}編成`,
@@ -204,8 +226,11 @@ export default function RankingSection({
       }
       if (Array.isArray(data.characters)) setCharRanking(data.characters);
       if (Array.isArray(data.parties)) setPartyRanking(data.parties);
+      setConfirmMode(null);
       setTab("parties");
-      setStatusMsg(`編成（合計 ${total.toFixed(1)}pt）を全国ランキングに登録しました！`);
+      setStatusMsg(
+        `編成（合計 ${total.toFixed(1)}pt）を全国ランキングに登録しました！`
+      );
     } catch {
       setErrorMsg("通信エラーが発生しました。");
     } finally {
@@ -298,11 +323,9 @@ export default function RankingSection({
                     type="button"
                     className="g-btn g-btn--card-launch"
                     disabled={submitting !== null}
-                    onClick={handleRegisterCharacter}
+                    onClick={() => openConfirmModal("char")}
                   >
-                    {submitting === "char"
-                      ? "登録中..."
-                      : `🏆 ${selectedChar.name}（${totalScore.toFixed(1)}pt）を全国登録`}
+                    🏆 {selectedChar.name}（{totalScore.toFixed(1)}pt）を全国登録
                   </button>
                 )}
                 {partyMembers.length >= 2 && (
@@ -310,17 +333,15 @@ export default function RankingSection({
                     type="button"
                     className="g-btn g-btn--mini"
                     disabled={submitting !== null}
-                    onClick={handleRegisterParty}
+                    onClick={() => openConfirmModal("party")}
                   >
-                    {submitting === "party"
-                      ? "登録中..."
-                      : `🏆 現在の${partyMembers.length}人編成を全国登録`}
+                    🏆 現在の{partyMembers.length}人編成を全国登録
                   </button>
                 )}
               </>
             ) : (
               <p className="g-ranking-hint">
-                ※自分の UID でビルドを取得すると、全国キャラ・編成ランキングへワンタップでエントリーできます（UIDは非公開）。
+                ※自分の UID でビルドを取得すると、全国キャラ・編成ランキングへエントリーできます（公平性のため登録時はUID公開の確認を行います）。
               </p>
             )}
           </div>
@@ -422,6 +443,24 @@ export default function RankingSection({
                           {entry.nickname}
                           {entry.weaponName ? ` • ${entry.weaponName}` : ""}
                         </small>
+                        {entry.uid && (
+                          <div className="g-ranking-uid-row">
+                            {onInspectUid ? (
+                              <button
+                                type="button"
+                                className="g-ranking-uid-btn"
+                                onClick={() => onInspectUid(entry.uid)}
+                                title="このUIDのビルドを読み込む"
+                              >
+                                UID: {entry.uid} ↗
+                              </button>
+                            ) : (
+                              <span className="g-ranking-uid-text">
+                                UID: {entry.uid}
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </div>
                       <div className="g-ranking-score">
                         <strong>{entry.score.toFixed(1)}</strong>
@@ -471,6 +510,24 @@ export default function RankingSection({
                         {entry.nickname} •{" "}
                         {entry.members.map((m) => m.name).join(" / ")}
                       </small>
+                      {entry.uid && (
+                        <div className="g-ranking-uid-row">
+                          {onInspectUid ? (
+                            <button
+                              type="button"
+                              className="g-ranking-uid-btn"
+                              onClick={() => onInspectUid(entry.uid)}
+                              title="このUIDのビルドを読み込む"
+                            >
+                              UID: {entry.uid} ↗
+                            </button>
+                          ) : (
+                            <span className="g-ranking-uid-text">
+                              UID: {entry.uid}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </div>
                     <div className="g-ranking-score is-col">
                       <strong>{entry.totalScore.toFixed(1)} pt</strong>
@@ -487,6 +544,113 @@ export default function RankingSection({
           )}
         </div>
       )}
+      {/* 全国ランキング登録の確認モーダル（UID公開同意＆ニックネーム設定） */}
+      {confirmMode &&
+        player &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="g-card-modal-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label="全国ランキング登録の確認"
+            onClick={() => setConfirmMode(null)}
+          >
+            <div
+              className="g-rank-confirm-modal"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="g-rank-confirm-modal__head">
+                <div>
+                  <span className="g-kicker">RANKING ENTRY</span>
+                  <h3>全国ランキングへの登録確認</h3>
+                </div>
+                <button
+                  type="button"
+                  className="g-helptip-modal__close"
+                  aria-label="閉じる"
+                  onClick={() => setConfirmMode(null)}
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="g-rank-confirm-summary">
+                {confirmMode === "char" && selectedChar ? (
+                  <>
+                    <strong>
+                      {selectedChar.name}（Lv.{selectedChar.level} /{" "}
+                      {selectedChar.constellation}凸）
+                    </strong>
+                    <span>スコア：{totalScore.toFixed(1)} pt</span>
+                  </>
+                ) : (
+                  <>
+                    <strong>
+                      {partyName.trim() ||
+                        `${partyMembers
+                          .map((m) => m.name)
+                          .slice(0, 2)
+                          .join("・")}編成`}
+                    </strong>
+                    <span>
+                      メンバー：{partyMembers.map((m) => m.name).join(" / ")}
+                    </span>
+                  </>
+                )}
+              </div>
+
+              <label className="g-rank-confirm-field">
+                <span>ランキングに表示するニックネーム（変更可）</span>
+                <input
+                  type="text"
+                  value={entryNickname}
+                  onChange={(e) => setEntryNickname(e.target.value)}
+                  maxLength={20}
+                  placeholder="例：旅人"
+                />
+              </label>
+
+              <label className="g-rank-confirm-consent">
+                <input
+                  type="checkbox"
+                  checked={agreeUidPublic}
+                  onChange={(e) => setAgreeUidPublic(e.target.checked)}
+                />
+                <span>
+                  公平性を保つため、ランキング上に{" "}
+                  <strong>UID: {player.uid}</strong>{" "}
+                  が公開されることに同意します（誰でもこのUIDのビルドを検証できるようになります）。
+                </span>
+              </label>
+
+              <div className="g-rank-confirm-actions">
+                <button
+                  type="button"
+                  className="g-btn g-btn--mini"
+                  onClick={() => setConfirmMode(null)}
+                >
+                  キャンセル
+                </button>
+                <button
+                  type="button"
+                  className="g-btn g-btn--primary"
+                  disabled={!agreeUidPublic || submitting !== null}
+                  onClick={() =>
+                    confirmMode === "char"
+                      ? handleRegisterCharacter()
+                      : handleRegisterParty()
+                  }
+                >
+                  {submitting
+                    ? "登録中..."
+                    : "🏆 同意してランキングに登録"}
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </section>
   );
 }
