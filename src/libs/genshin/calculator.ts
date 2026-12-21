@@ -42,6 +42,7 @@ const HP_SCALING_CHARS = new Set([
   "トーマ",
   "ミカ",
   "シュヴルーズ",
+  "コロンビーナ",
 ]);
 
 const DEF_SCALING_CHARS = new Set([
@@ -64,7 +65,11 @@ const EM_SCALING_CHARS = new Set([
   "セノ",
   "久岐忍",
   "シトラリ",
+  "ラウマ",
+  "ネフェル",
 ]);
+
+const EM_SCALING_SKILL_CHARS = new Set(["ラウマ", "ネフェル"]);
 
 const ER_SCALING_CHARS = new Set([
   "雷電将軍",
@@ -90,7 +95,10 @@ export function inferCharacterPreset(character: GenshinCharacter): {
     return { scoreBasis: "def", scalingStat: "def" };
   }
   if (EM_SCALING_CHARS.has(name)) {
-    return { scoreBasis: "em", scalingStat: "atk" };
+    return {
+      scoreBasis: "em",
+      scalingStat: EM_SCALING_SKILL_CHARS.has(name) ? "em" : "atk",
+    };
   }
   if (ER_SCALING_CHARS.has(name)) {
     return { scoreBasis: "er", scalingStat: "atk" };
@@ -233,9 +241,21 @@ export type DamageCalcResult = {
   reactionMultiplier: number;
   defMultiplier: number;
   resMultiplier: number;
+  modeNote?: string;
 };
 
 const LEVEL_MULTIPLIER_90 = 1446.85;
+
+export function isLunarOrStellarReaction(reaction: ReactionType): boolean {
+  return (
+    reaction === "lunar_charged" ||
+    reaction === "lunar_charged_react" ||
+    reaction === "lunar_bloom" ||
+    reaction === "lunar_crystallize" ||
+    reaction === "stellar_superconduct" ||
+    reaction === "stellar_swirl"
+  );
+}
 
 export function calculateGenshinDamage(
   input: DamageCalcInput
@@ -244,6 +264,76 @@ export function calculateGenshinDamage(
     input.statTotal +
     input.extraFlatBuff +
     input.statBase * (input.extraPercentBuff / 100);
+
+  // 敵耐性補正（全反応共通）
+  const netRes = (input.enemyRes - input.resShred) / 100;
+  let resMultiplier = 1;
+  if (netRes < 0) {
+    resMultiplier = 1 - netRes / 2;
+  } else if (netRes < 0.75) {
+    resMultiplier = 1 - netRes;
+  } else {
+    resMultiplier = 1 / (4 * netRes + 1);
+  }
+
+  const clampedCritRate = Math.min(100, Math.max(0, input.critRate)) / 100;
+
+  // 月反応・星反応（防御無視・通常ダメバフ非適用・会心適用・熟知補正 6×EM/(EM+2000)）
+  if (isLunarOrStellarReaction(input.reaction)) {
+    const emBonus = (6 * input.em) / (input.em + 2000);
+    const reactionBonusMult = 1 + emBonus + input.extraDmgBonus / 100;
+    const levelScale =
+      input.charLevel >= 90
+        ? LEVEL_MULTIPLIER_90
+        : LEVEL_MULTIPLIER_90 * Math.max(0.2, input.charLevel / 90);
+
+    let baseDamage = 0;
+    let reactFactor = 1.0;
+
+    if (input.reaction === "lunar_charged_react") {
+      reactFactor = 1.8;
+      baseDamage = levelScale * reactFactor;
+    } else {
+      switch (input.reaction) {
+        case "lunar_charged":
+          reactFactor = 3.0;
+          break;
+        case "lunar_bloom":
+          reactFactor = 1.0;
+          break;
+        case "lunar_crystallize":
+          reactFactor = 1.6;
+          break;
+        case "stellar_superconduct":
+        case "stellar_swirl":
+          reactFactor = 1.5;
+          break;
+      }
+      baseDamage = effectiveStat * (input.skillMultiplier / 100) * reactFactor;
+    }
+
+    const nonCritRaw = baseDamage * reactionBonusMult * resMultiplier;
+    const critRaw = nonCritRaw * (1 + input.critDmg / 100);
+    const expectedRaw =
+      nonCritRaw * (1 - clampedCritRate) + critRaw * clampedCritRate;
+
+    const isLunar = input.reaction.startsWith("lunar_");
+    const modeNote =
+      input.reaction === "lunar_charged_react"
+        ? `月反応（反応ダメージ・単体寄与目安）：防御無視・会心適用・熟知補正 +${(emBonus * 100).toFixed(1)}%（通常ダメバフ非適用）`
+        : `${isLunar ? "月反応" : "星反応"}（扱いダメージ・反応係数×${reactFactor}）：防御無視・会心適用・熟知補正 +${(emBonus * 100).toFixed(1)}%（通常ダメバフ非適用）`;
+
+    return {
+      effectiveStat: Math.round(effectiveStat),
+      nonCrit: Math.round(nonCritRaw),
+      crit: Math.round(critRaw),
+      expected: Math.round(expectedRaw),
+      reactionMultiplier: Math.round(reactionBonusMult * 100) / 100,
+      defMultiplier: 1,
+      resMultiplier: Math.round(resMultiplier * 1000) / 1000,
+      modeNote,
+    };
+  }
 
   let baseDamage = effectiveStat * (input.skillMultiplier / 100);
 
@@ -283,21 +373,9 @@ export function calculateGenshinDamage(
     (input.charLevel + 100) /
     (input.charLevel + 100 + (input.enemyLevel + 100) * defFactor);
 
-  // 敵耐性補正
-  const netRes = (input.enemyRes - input.resShred) / 100;
-  let resMultiplier = 1;
-  if (netRes < 0) {
-    resMultiplier = 1 - netRes / 2;
-  } else if (netRes < 0.75) {
-    resMultiplier = 1 - netRes;
-  } else {
-    resMultiplier = 1 / (4 * netRes + 1);
-  }
-
   const nonCritRaw =
     baseDamage * dmgBonusMult * reactionMultiplier * defMultiplier * resMultiplier;
   const critRaw = nonCritRaw * (1 + input.critDmg / 100);
-  const clampedCritRate = Math.min(100, Math.max(0, input.critRate)) / 100;
   const expectedRaw =
     nonCritRaw * (1 - clampedCritRate) + critRaw * clampedCritRate;
 

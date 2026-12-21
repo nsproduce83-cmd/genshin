@@ -87,7 +87,7 @@ export type GenshinPlayerResponse = {
 
 export type ScoreBasis = "atk" | "hp" | "def" | "em" | "er" | "crit";
 
-export type ScalingStat = "atk" | "hp" | "def";
+export type ScalingStat = "atk" | "hp" | "def" | "em";
 
 export type ReactionType =
   | "none"
@@ -96,4 +96,10 @@ export type ReactionType =
   | "melt_15"
   | "melt_20"
   | "aggravate"
-  | "spread";
+  | "spread"
+  | "lunar_charged"
+  | "lunar_charged_react"
+  | "lunar_bloom"
+  | "lunar_crystallize"
+  | "stellar_superconduct"
+  | "stellar_swirl";

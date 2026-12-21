@@ -10,6 +10,7 @@ import {
   getPieceRank,
   getTotalRank,
   inferCharacterPreset,
+  isLunarOrStellarReaction,
 } from "@/libs/genshin/calculator";
 import {
   type SavedBuildEntry,
@@ -78,6 +79,12 @@ const REACTION_OPTIONS: { id: ReactionType; label: string }[] = [
   { id: "melt_20", label: "溶解（炎→氷 2.0倍）" },
   { id: "aggravate", label: "超激化（雷＋草）" },
   { id: "spread", label: "草激化（草＋雷）" },
+  { id: "lunar_charged", label: "☽ 月感電・扱いダメージ（雷×水・防御無視）" },
+  { id: "lunar_charged_react", label: "☽ 月感電・反応ダメージ（Lv＆熟知・防御無視）" },
+  { id: "lunar_bloom", label: "☽ 月開花・扱いダメージ（草×水・防御無視）" },
+  { id: "lunar_crystallize", label: "☽ 月結晶・扱いダメージ（岩×水・防御無視）" },
+  { id: "stellar_superconduct", label: "✦ 星電導・扱いダメージ（氷×雷・防御無視）" },
+  { id: "stellar_swirl", label: "✦ 星拡散・扱いダメージ（氷×風・防御無視）" },
 ];
 
 export default function GenshinCalculator() {
@@ -408,6 +415,8 @@ export default function GenshinCalculator() {
   }, [partyMembers, scoreBasis]);
 
   // ダメージ計算結果
+  const isSpecialReaction = isLunarOrStellarReaction(reaction);
+
   const damageResult = useMemo(() => {
     if (!selectedChar) return null;
     const statTotal =
@@ -415,13 +424,17 @@ export default function GenshinCalculator() {
         ? selectedChar.stats.maxHp
         : scalingStat === "def"
           ? selectedChar.stats.def
-          : selectedChar.stats.atk;
+          : scalingStat === "em"
+            ? selectedChar.stats.em
+            : selectedChar.stats.atk;
     const statBase =
       scalingStat === "hp"
         ? selectedChar.stats.baseHp
         : scalingStat === "def"
           ? selectedChar.stats.baseDef
-          : selectedChar.stats.baseAtk;
+          : scalingStat === "em"
+            ? 0
+            : selectedChar.stats.baseAtk;
 
     return calculateGenshinDamage({
       charLevel: selectedChar.level,
@@ -1461,23 +1474,30 @@ export default function GenshinCalculator() {
                   </div>
 
                   {damageResult && (
-                    <div className="g-dmg-results">
-                      <div className="g-dmg-box">
-                        <span>非会心ダメージ</span>
-                        <strong>{damageResult.nonCrit.toLocaleString()}</strong>
+                    <>
+                      <div className="g-dmg-results">
+                        <div className="g-dmg-box">
+                          <span>非会心ダメージ</span>
+                          <strong>{damageResult.nonCrit.toLocaleString()}</strong>
+                        </div>
+                        <div className="g-dmg-box is-crit">
+                          <span>会心ダメージ</span>
+                          <strong>{damageResult.crit.toLocaleString()}</strong>
+                        </div>
+                        <div className="g-dmg-box is-expected">
+                          <span>
+                            期待値ダメージ（会心率{" "}
+                            {selectedChar.stats.critRate.toFixed(1)}%）
+                          </span>
+                          <strong>{damageResult.expected.toLocaleString()}</strong>
+                        </div>
                       </div>
-                      <div className="g-dmg-box is-crit">
-                        <span>会心ダメージ</span>
-                        <strong>{damageResult.crit.toLocaleString()}</strong>
-                      </div>
-                      <div className="g-dmg-box is-expected">
-                        <span>
-                          期待値ダメージ（会心率{" "}
-                          {selectedChar.stats.critRate.toFixed(1)}%）
-                        </span>
-                        <strong>{damageResult.expected.toLocaleString()}</strong>
-                      </div>
-                    </div>
+                      {damageResult.modeNote && (
+                        <p className="g-formula-note" style={{ marginTop: 10 }}>
+                          {damageResult.modeNote}
+                        </p>
+                      )}
+                    </>
                   )}
 
                   <div className="g-dmg-controls">
@@ -1488,6 +1508,7 @@ export default function GenshinCalculator() {
                         onChange={(e) =>
                           setScalingStat(e.target.value as ScalingStat)
                         }
+                        disabled={reaction === "lunar_charged_react"}
                       >
                         <option value="atk">
                           攻撃力（現在 {selectedChar.stats.atk.toLocaleString()}）
@@ -1497,6 +1518,9 @@ export default function GenshinCalculator() {
                         </option>
                         <option value="def">
                           防御力（現在 {selectedChar.stats.def.toLocaleString()}）
+                        </option>
+                        <option value="em">
+                          元素熟知（現在 {selectedChar.stats.em.toLocaleString()}）
                         </option>
                       </select>
                     </label>
@@ -1508,6 +1532,7 @@ export default function GenshinCalculator() {
                         step="0.1"
                         min="0"
                         value={skillMultiplier}
+                        disabled={reaction === "lunar_charged_react"}
                         onChange={(e) =>
                           setSkillMultiplier(Number(e.target.value) || 0)
                         }
@@ -1555,7 +1580,11 @@ export default function GenshinCalculator() {
                     </label>
 
                     <label className="g-field">
-                      <span>追加ダメバフ %（例：万葉・フリーナ）</span>
+                      <span>
+                        {isSpecialReaction
+                          ? "月／星反応バフ %（聖遺物・天賦等）"
+                          : "追加ダメバフ %（例：万葉・フリーナ）"}
+                      </span>
                       <input
                         type="number"
                         step="1"
@@ -1573,6 +1602,7 @@ export default function GenshinCalculator() {
                         min="1"
                         max="110"
                         value={enemyLevel}
+                        disabled={isSpecialReaction}
                         onChange={(e) =>
                           setEnemyLevel(Number(e.target.value) || 90)
                         }
@@ -1605,13 +1635,18 @@ export default function GenshinCalculator() {
                     </label>
 
                     <label className="g-field">
-                      <span>防御ダウン / 無視 %（例：雷電2凸 60%）</span>
+                      <span>
+                        {isSpecialReaction
+                          ? "防御ダウン %（月・星反応は防御無視）"
+                          : "防御ダウン / 無視 %（例：雷電2凸 60%）"}
+                      </span>
                       <input
                         type="number"
                         step="5"
                         min="0"
                         max="100"
                         value={defShred}
+                        disabled={isSpecialReaction}
                         onChange={(e) =>
                           setDefShred(Number(e.target.value) || 0)
                         }
