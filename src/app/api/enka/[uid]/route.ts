@@ -322,9 +322,9 @@ export async function GET(
         : "";
       const iconName = enkaIconName || yattaMeta?.icon || "";
       const iconUrl = iconName
-        ? enkaIconName
-          ? `https://enka.network/ui/${iconName}.png`
-          : `https://gi.yatta.moe/assets/UI/${iconName}.png`
+        ? `/api/enka/image?url=${encodeURIComponent(
+            `https://enka.network/ui/${iconName}.png`
+          )}`
         : "";
 
       const level = Number(av.propMap?.["4001"]?.val ?? 1);
@@ -362,15 +362,12 @@ export async function GET(
           const affixVals = Object.values(eq.weapon.affixMap ?? {});
           const refinement = (affixVals[0] ?? 0) + 1;
 
-          const hasEnkaLoc = Boolean(
-            flat.nameTextMapHash && dicts.jaLoc[flat.nameTextMapHash]
-          );
           weapon = {
             name: wName,
             iconUrl: flat.icon
-              ? hasEnkaLoc
-                ? `https://enka.network/ui/${flat.icon}.png`
-                : `https://gi.yatta.moe/assets/UI/${flat.icon}.png`
+              ? `/api/enka/image?url=${encodeURIComponent(
+                  `https://enka.network/ui/${flat.icon}.png`
+                )}`
               : "",
             level: eq.weapon.level ?? 1,
             refinement,
@@ -384,9 +381,6 @@ export async function GET(
 
           const relicSetMatch = flat.icon?.match(/UI_RelicIcon_(\d+)_/);
           const relicSetId = relicSetMatch?.[1] ?? "";
-          const hasEnkaSetLoc = Boolean(
-            flat.setNameTextMapHash && dicts.jaLoc[flat.setNameTextMapHash]
-          );
 
           const aName =
             (flat.nameTextMapHash && dicts.jaLoc[flat.nameTextMapHash]) ||
@@ -415,9 +409,9 @@ export async function GET(
             name: aName,
             setName,
             iconUrl: flat.icon
-              ? hasEnkaSetLoc
-                ? `https://enka.network/ui/${flat.icon}.png`
-                : `https://gi.yatta.moe/assets/UI/${flat.icon}.png`
+              ? `/api/enka/image?url=${encodeURIComponent(
+                  `https://enka.network/ui/${flat.icon}.png`
+                )}`
               : "",
             level: Math.max(0, (eq.reliquary.level ?? 1) - 1),
             rarity: flat.rankLevel ?? 5,

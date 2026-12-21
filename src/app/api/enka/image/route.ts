@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 const ALLOWED_PREFIXES = [
   "https://enka.network/ui/",
+  "https://gi.yatta.moe/assets/UI/reliquary/",
   "https://gi.yatta.moe/assets/UI/",
 ];
 
@@ -30,10 +31,24 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Invalid image path" }, { status: 400 });
   }
 
-  // 指定URLで404になった場合、Enka ⇔ Yatta CDN 間で自動フォールバック
-  const candidates = targetUrl.startsWith("https://enka.network/ui/")
-    ? [targetUrl, `https://gi.yatta.moe/assets/UI/${fileName}`]
-    : [targetUrl, `https://enka.network/ui/${fileName}`];
+  const baseName = fileName.split("/").pop() ?? fileName;
+  const isRelic = baseName.startsWith("UI_RelicIcon_");
+
+  // 聖遺物は Yatta CDN の /assets/UI/reliquary/ にもフォールバック
+  const rawCandidates = isRelic
+    ? [
+        targetUrl,
+        `https://enka.network/ui/${baseName}`,
+        `https://gi.yatta.moe/assets/UI/reliquary/${baseName}`,
+        `https://gi.yatta.moe/assets/UI/${baseName}`,
+      ]
+    : [
+        targetUrl,
+        `https://enka.network/ui/${baseName}`,
+        `https://gi.yatta.moe/assets/UI/${baseName}`,
+      ];
+
+  const candidates = Array.from(new Set(rawCandidates));
 
   try {
     for (const candidateUrl of candidates) {

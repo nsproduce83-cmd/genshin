@@ -55,7 +55,9 @@ function loadProxyImage(url?: string): Promise<HTMLImageElement | null> {
     img.crossOrigin = "anonymous";
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
-    img.src = `/api/enka/image?url=${encodeURIComponent(url)}`;
+    img.src = url.startsWith("/api/enka/image")
+      ? url
+      : `/api/enka/image?url=${encodeURIComponent(url)}`;
   });
 }
 
