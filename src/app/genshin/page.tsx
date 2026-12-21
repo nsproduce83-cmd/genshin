@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import CommunitySection from "./CommunitySection";
+import FloatingShareWidget from "./FloatingShareWidget";
 import GenshinCalculator from "./GenshinCalculator";
 import HelpTip from "./HelpTip";
 import PrGearBanner from "./PrGearBanner";
@@ -125,7 +125,61 @@ export default function GenshinPage() {
 
         <GenshinCalculator />
 
-        <CommunitySection />
+        {/* 別ページへの大きめアイコン付きリンクボタン（コメント・よくある質問） */}
+        <nav
+          className="g-subpage-links"
+          aria-label="コミュニティ・ガイドページへのリンク"
+        >
+          <Link href="/genshin/comments" className="g-subpage-link-card is-comments">
+            <span className="g-subpage-link-card__icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+            </span>
+            <div className="g-subpage-link-card__body">
+              <span className="g-subpage-link-card__kicker">COMMUNITY</span>
+              <strong>みんなのコメント・感想</strong>
+              <small>ログイン不要で感想・要望・スコア自慢を投稿</small>
+            </div>
+            <span className="g-subpage-link-card__arrow" aria-hidden="true">
+              →
+            </span>
+          </Link>
+
+          <Link href="/genshin/faq" className="g-subpage-link-card is-faq">
+            <span className="g-subpage-link-card__icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+            </span>
+            <div className="g-subpage-link-card__body">
+              <span className="g-subpage-link-card__kicker">GUIDE &amp; FAQ</span>
+              <strong>よくある質問・計算式ガイド</strong>
+              <small>スコア基準・サポート判定・UID公開設定・PWA</small>
+            </div>
+            <span className="g-subpage-link-card__arrow" aria-hidden="true">
+              →
+            </span>
+          </Link>
+        </nav>
+
+        <FloatingShareWidget />
       </div>
     </main>
   );
