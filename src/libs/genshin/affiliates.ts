@@ -97,6 +97,24 @@ export const GENSHIN_AFFILIATE_ITEMS: AffiliateItem[] = [
     amazonQuery: "アルミ スマホ タブレット スタンド 角度調整",
     rakutenQuery: "アルミ スマホ タブレット スタンド 折りたたみ",
   },
+  {
+    id: "gaming-monitor",
+    tag: "高画質＆滑らか表示",
+    title: "27インチ IPS ゲーミングモニター",
+    desc: "発色の良いIPSパネル＆高リフレッシュレートで、テイワットの風景も戦闘エフェクトも鮮明に。",
+    imageUrl: "/images/pr/monitor.jpg",
+    amazonQuery: "ゲーミングモニター 27インチ IPS 144Hz WQHD",
+    rakutenQuery: "ゲーミングモニター 27インチ IPS",
+  },
+  {
+    id: "gaming-headset",
+    tag: "マルチ通話＆立体音響",
+    title: "軽量ワイヤレスゲーミングヘッドセット",
+    desc: "フレンドとのマルチ通話もクリアに届くマイク付き。長時間つけても疲れにくい軽量モデル。",
+    imageUrl: "/images/pr/headset.jpg",
+    amazonQuery: "ゲーミングヘッドセット ワイヤレス 軽量 マイク付き",
+    rakutenQuery: "ゲーミングヘッドセット ワイヤレス 軽量",
+  },
 ];
 
 export function buildAmazonAffiliateUrl(query: string): string {
