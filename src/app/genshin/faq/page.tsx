@@ -123,6 +123,71 @@ export default function GenshinFaqPage() {
           </div>
         </section>
 
+        {/* 更新履歴（Changelog） */}
+        <section id="changelog" className="g-panel" style={{ marginTop: 16 }}>
+          <div className="g-sub-panel-head">
+            <div className="g-acc-trigger__left">
+              <span className="g-acc-icon is-gold" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+              </span>
+              <div className="g-acc-trigger__titles">
+                <span className="g-kicker">CHANGELOG</span>
+                <h2 className="g-panel-title">更新履歴</h2>
+              </div>
+            </div>
+            <span className="g-acc-summary">最新 v1.4.0</span>
+          </div>
+
+          <ul className="g-changelog-list">
+            <li className="g-changelog-item">
+              <div className="g-changelog-item__head">
+                <span className="g-changelog-ver">v1.4.0</span>
+                <time>2026-12</time>
+              </div>
+              <p>
+                月反応（月感電・月開花・月結晶）・星反応（星電導・星拡散）・全劇変反応9種のダメージ計算に対応。サポートキャラ向け「会心なし」スコア自動判定、キャラ分析のサブタブ化、アースカラーUI＆ラインアイコン統一、コメント・FAQの別ページ化を実施。
+              </p>
+            </li>
+            <li className="g-changelog-item">
+              <div className="g-changelog-item__head">
+                <span className="g-changelog-ver">v1.3.0</span>
+                <time>2026-12</time>
+              </div>
+              <p>
+                4人編成カードの「迫力カットイン全面モード」を追加。理論値達成率＆全国上位ランカー比較、全国＆個人スコアランキング（UID公開同意・ニックネーム設定対応）、3ステップガイド＆メイン3タブを導入。
+              </p>
+            </li>
+            <li className="g-changelog-item">
+              <div className="g-changelog-item__head">
+                <span className="g-changelog-ver">v1.2.0</span>
+                <time>2026-12</time>
+              </div>
+              <p>
+                最新キャラ・武器・聖遺物画像のフォールバック取得に対応。S/SSランクの特別カードデザイン自動適用、PWAアプリ化、マイキャラ帳・お気に入り編成のローカル保存、みんなのコメント欄を追加。
+              </p>
+            </li>
+            <li className="g-changelog-item">
+              <div className="g-changelog-item__head">
+                <span className="g-changelog-ver">v1.0.0</span>
+                <time>2026-12</time>
+              </div>
+              <p>
+                原神 ビルド＆スコア・ダメージ計算機を公開。UID取得・聖遺物スコア判定・簡易ダメージ計算・立ち絵ビルドカード＆4人編成カードPNG保存を実装。
+              </p>
+            </li>
+          </ul>
+        </section>
+
         <div className="g-subpage-back-row">
           <Link href="/genshin" className="g-btn g-btn--mini">
             ← ビルド＆スコア計算機に戻る

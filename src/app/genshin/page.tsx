@@ -108,6 +108,13 @@ export default function GenshinPage() {
                 ✦
               </span>
               原神 ビルド＆スコア・ダメージ計算機
+              <Link
+                href="/genshin/faq#changelog"
+                className="g-version-badge"
+                title="更新履歴を見る"
+              >
+                v1.4.0
+              </Link>
             </h1>
           </div>
           <HelpTip label="このツールの説明" align="right">

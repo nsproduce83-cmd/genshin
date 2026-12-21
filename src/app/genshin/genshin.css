@@ -3943,6 +3943,75 @@ body:has(.g-char-dock) .lab-footer {
   }
 }
 
+/* 控えめなバージョンバッジ＆更新履歴 */
+.g-version-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: rgba(186, 150, 82, 0.14);
+  border: 1px solid rgba(186, 150, 82, 0.36);
+  color: #8a682c;
+  font-family: var(--font-en), sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-decoration: none;
+  vertical-align: middle;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.g-version-badge:hover {
+  background: rgba(186, 150, 82, 0.25);
+  border-color: rgba(184, 140, 66, 0.65);
+}
+
+.g-changelog-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.g-changelog-item {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(252, 249, 242, 0.92);
+  border: 1px solid rgba(186, 150, 82, 0.28);
+}
+
+.g-changelog-item__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.g-changelog-ver {
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #52473b 0%, #3b332a 100%);
+  color: #f4d898;
+  font-family: var(--font-en), sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.g-changelog-item__head time {
+  font-family: var(--font-en), sans-serif;
+  font-size: 11px;
+  color: #847560;
+}
+
+.g-changelog-item p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: #4f4436;
+}
+
 .g-pr-badge {
   padding: 2px 8px;
   border-radius: 6px;
