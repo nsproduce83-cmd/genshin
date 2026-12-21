@@ -27,11 +27,36 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://lab.nsproduce.com"),
   title: {
-    default: "NSproduce Lab｜Webツール・計算機・実験室",
+    default: "NSproduce Lab｜無料Webツール・ゲーム計算機・実験室",
     template: "%s | NSproduce Lab",
   },
   description:
-    "NSproduce が制作・公開している無料Webツール・ゲーム計算機・診断コンテンツの実験室です。",
+    "NSproduce が制作・公開している無料Webツール・原神ビルド＆聖遺物スコア計算機・インタラクティブコンテンツの実験室です。",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  openGraph: {
+    type: "website",
+    locale: "ja_JP",
+    siteName: "NSproduce Lab",
+    title: "NSproduce Lab｜無料Webツール・ゲーム計算機・実験室",
+    description:
+      "NSproduce が制作・公開している無料Webツール・原神ビルド＆聖遺物スコア計算機・実験コンテンツ集。",
+    url: "https://lab.nsproduce.com",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "NSproduce Lab｜無料Webツール・ゲーム計算機",
+    description:
+      "NSproduce が制作・公開している無料Webツール・原神ビルド＆聖遺物スコア計算機の実験室です。",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",

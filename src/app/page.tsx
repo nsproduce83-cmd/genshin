@@ -1,8 +1,34 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+};
+
+const WEBSITE_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "NSproduce Lab",
+  url: "https://lab.nsproduce.com",
+  description:
+    "NSproduce が制作・公開している無料Webツール・原神ビルド＆聖遺物スコア計算機の実験室。",
+  inLanguage: "ja",
+  publisher: {
+    "@type": "Organization",
+    name: "NSproduce",
+    url: "https://www.nsproduce.com/",
+  },
+};
 
 export default function LabHomePage() {
   return (
     <main className="lab-main">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBSITE_JSON_LD) }}
+      />
       <div className="lab-container">
         <header className="lab-hero">
           <span className="lab-badge">NSPRODUCE LAB</span>

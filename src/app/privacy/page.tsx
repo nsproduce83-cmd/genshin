@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "プライバシーポリシー・免責事項",
   description:
     "NSproduce Lab のプライバシーポリシー、広告配信（Google AdSense・アフィリエイト）、Cookie利用および免責事項について記載しています。",
+  alternates: {
+    canonical: "/privacy",
+  },
 };
 
 export default function PrivacyPage() {
