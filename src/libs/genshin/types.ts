@@ -85,7 +85,17 @@ export type GenshinPlayerResponse = {
   characters: GenshinCharacter[];
 };
 
-export type ScoreBasis = "atk" | "hp" | "def" | "em" | "er" | "crit";
+export type ScoreBasis =
+  | "atk"
+  | "hp"
+  | "def"
+  | "em"
+  | "er"
+  | "crit"
+  | "sup_hp"
+  | "sup_em"
+  | "sup_atk"
+  | "sup_def";
 
 export type ScalingStat = "atk" | "hp" | "def" | "em";
 

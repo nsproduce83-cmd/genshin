@@ -12,36 +12,113 @@ export const SCORE_BASIS_OPTIONS: {
   id: ScoreBasis;
   label: string;
   formula: string;
+  category: "dps" | "support";
 }[] = [
-  { id: "atk", label: "攻撃力%（汎用）", formula: "会心率×2 + 会心ダメ + 攻撃力%" },
-  { id: "hp", label: "HP% 参照", formula: "会心率×2 + 会心ダメ + HP%" },
-  { id: "def", label: "防御力% 参照", formula: "会心率×2 + 会心ダメ + 防御力%" },
-  { id: "em", label: "元素熟知 参照", formula: "会心率×2 + 会心ダメ + 元素熟知÷4" },
-  { id: "er", label: "元チャ 参照", formula: "会心率×2 + 会心ダメ + 元チャ%" },
-  { id: "crit", label: "会心のみ", formula: "会心率×2 + 会心ダメ" },
+  {
+    id: "atk",
+    label: "攻撃力%（汎用）",
+    formula: "会心率×2 + 会心ダメ + 攻撃力%",
+    category: "dps",
+  },
+  {
+    id: "hp",
+    label: "HP% 参照",
+    formula: "会心率×2 + 会心ダメ + HP%",
+    category: "dps",
+  },
+  {
+    id: "def",
+    label: "防御力% 参照",
+    formula: "会心率×2 + 会心ダメ + 防御力%",
+    category: "dps",
+  },
+  {
+    id: "em",
+    label: "元素熟知 参照",
+    formula: "会心率×2 + 会心ダメ + 元素熟知÷4",
+    category: "dps",
+  },
+  {
+    id: "er",
+    label: "元チャ 参照",
+    formula: "会心率×2 + 会心ダメ + 元チャ%",
+    category: "dps",
+  },
+  {
+    id: "crit",
+    label: "会心のみ",
+    formula: "会心率×2 + 会心ダメ",
+    category: "dps",
+  },
+  {
+    id: "sup_hp",
+    label: "HPサポ（会心なし）",
+    formula: "HP%×1.33 + 元チャ%×1.2 + HP実数÷250（会心除外）",
+    category: "support",
+  },
+  {
+    id: "sup_em",
+    label: "熟知サポ（会心なし）",
+    formula: "元素熟知÷3 + 元チャ%×1.2（会心除外）",
+    category: "support",
+  },
+  {
+    id: "sup_atk",
+    label: "攻撃サポ（会心なし）",
+    formula: "攻撃力%×1.33 + 元チャ%×1.2 + 攻撃実数÷20（会心除外）",
+    category: "support",
+  },
+  {
+    id: "sup_def",
+    label: "防御サポ（会心なし）",
+    formula: "防御力%×1.07 + 元チャ%×1.2 + 防御実数÷25（会心除外）",
+    category: "support",
+  },
 ];
+
+// 会心不要の純サポート・ヒーラー・シールド系（会心型ビルドでなければ自動で会心なし基準を適用）
+const SUP_HP_CHARS = new Set([
+  "珊瑚宮心海",
+  "白朮",
+  "ニィロウ",
+  "バーバラ",
+  "ディオナ",
+  "ヨォーヨ",
+  "レイラ",
+  "綺良々",
+  "トーマ",
+  "ミカ",
+  "シュヴルーズ",
+  "キャンディス",
+  "シグウィン",
+  "鍾離",
+  "ベネット",
+]);
+
+const SUP_EM_CHARS = new Set([
+  "楓原万葉",
+  "スクロース",
+  "久岐忍",
+  "シトラリ",
+]);
+
+const SUP_ATK_CHARS = new Set([
+  "申鶴",
+  "閑雲",
+  "シャルロット",
+  "イアンサ",
+  "ジン",
+]);
+
+const SUP_DEF_CHARS = new Set(["雲菫", "ゴロー", "シロネン"]);
 
 const HP_SCALING_CHARS = new Set([
   "胡桃",
   "夜蘭",
   "フリーナ",
   "ヌヴィレット",
-  "鍾離",
-  "ニィロウ",
-  "珊瑚宮心海",
-  "白朮",
-  "シグウィン",
   "ムアラニ",
   "ディシア",
-  "キャンディス",
-  "レイラ",
-  "綺良々",
-  "ヨォーヨ",
-  "バーバラ",
-  "ディオナ",
-  "トーマ",
-  "ミカ",
-  "シュヴルーズ",
   "コロンビーナ",
 ]);
 
@@ -50,21 +127,14 @@ const DEF_SCALING_CHARS = new Set([
   "アルベド",
   "千織",
   "ノエル",
-  "ゴロー",
-  "雲菫",
-  "シロネン",
   "カチーナ",
 ]);
 
 const EM_SCALING_CHARS = new Set([
   "ナヒーダ",
-  "楓原万葉",
-  "スクロース",
   "ティナリ",
   "アルハイゼン",
   "セノ",
-  "久岐忍",
-  "シトラリ",
   "ラウマ",
   "ネフェル",
 ]);
@@ -76,7 +146,6 @@ const ER_SCALING_CHARS = new Set([
   "モナ",
   "香菱",
   "行秋",
-  "ベネット",
   "九条裟羅",
   "ファルザン",
 ]);
@@ -85,9 +154,46 @@ const ER_SCALING_CHARS = new Set([
 export function inferCharacterPreset(character: GenshinCharacter): {
   scoreBasis: ScoreBasis;
   scalingStat: ScalingStat;
+  isSupportAuto?: boolean;
 } {
   const { name, stats, artifacts } = character;
+  const isCritBuild = stats.critRate >= 45 && stats.critDmg >= 100;
+  const isLowCritSupport = stats.critRate < 35 && stats.critDmg < 85;
 
+  // 1. サポート系キャラ（会心型で組んでいなければ会心なし・必要ステのみで算出）
+  if (SUP_HP_CHARS.has(name)) {
+    if (!isCritBuild) {
+      return {
+        scoreBasis: "sup_hp",
+        scalingStat: name === "ベネット" ? "atk" : "hp",
+        isSupportAuto: true,
+      };
+    }
+    return {
+      scoreBasis: name === "ベネット" ? "er" : "hp",
+      scalingStat: name === "ベネット" ? "atk" : "hp",
+    };
+  }
+  if (SUP_EM_CHARS.has(name)) {
+    if (!isCritBuild) {
+      return { scoreBasis: "sup_em", scalingStat: "em", isSupportAuto: true };
+    }
+    return { scoreBasis: "em", scalingStat: "atk" };
+  }
+  if (SUP_ATK_CHARS.has(name)) {
+    if (!isCritBuild) {
+      return { scoreBasis: "sup_atk", scalingStat: "atk", isSupportAuto: true };
+    }
+    return { scoreBasis: "atk", scalingStat: "atk" };
+  }
+  if (SUP_DEF_CHARS.has(name)) {
+    if (!isCritBuild) {
+      return { scoreBasis: "sup_def", scalingStat: "def", isSupportAuto: true };
+    }
+    return { scoreBasis: "def", scalingStat: "def" };
+  }
+
+  // 2. アタッカー・サブアタッカー辞書
   if (HP_SCALING_CHARS.has(name)) {
     return { scoreBasis: "hp", scalingStat: "hp" };
   }
@@ -104,7 +210,7 @@ export function inferCharacterPreset(character: GenshinCharacter): {
     return { scoreBasis: "er", scalingStat: "atk" };
   }
 
-  // 辞書未登録の最新キャラは時計（時の砂）のメインステ＆実ステータスから自動推論
+  // 3. 辞書未登録の最新キャラは時計（時の砂）のメインステ＆実ステータスから自動推論
   const sandsMain = artifacts.find((a) => a.slot === "EQUIP_SHOES")?.mainStat
     .propId;
 
@@ -112,16 +218,24 @@ export function inferCharacterPreset(character: GenshinCharacter): {
     sandsMain === "FIGHT_PROP_HP_PERCENT" ||
     (stats.maxHp >= 28000 && stats.atk < 1650)
   ) {
-    return { scoreBasis: "hp", scalingStat: "hp" };
+    return isLowCritSupport
+      ? { scoreBasis: "sup_hp", scalingStat: "hp", isSupportAuto: true }
+      : { scoreBasis: "hp", scalingStat: "hp" };
   }
   if (sandsMain === "FIGHT_PROP_DEFENSE_PERCENT" || stats.def >= 1800) {
-    return { scoreBasis: "def", scalingStat: "def" };
+    return isLowCritSupport
+      ? { scoreBasis: "sup_def", scalingStat: "def", isSupportAuto: true }
+      : { scoreBasis: "def", scalingStat: "def" };
   }
   if (sandsMain === "FIGHT_PROP_ELEMENT_MASTERY" || stats.em >= 450) {
-    return { scoreBasis: "em", scalingStat: "atk" };
+    return isLowCritSupport
+      ? { scoreBasis: "sup_em", scalingStat: "em", isSupportAuto: true }
+      : { scoreBasis: "em", scalingStat: "atk" };
   }
   if (sandsMain === "FIGHT_PROP_CHARGE_EFFICIENCY" && stats.er >= 210) {
-    return { scoreBasis: "er", scalingStat: "atk" };
+    return isLowCritSupport
+      ? { scoreBasis: "sup_atk", scalingStat: "atk", isSupportAuto: true }
+      : { scoreBasis: "er", scalingStat: "atk" };
   }
 
   return { scoreBasis: "atk", scalingStat: "atk" };
@@ -132,6 +246,46 @@ export function calcArtifactScore(
   basis: ScoreBasis
 ): number {
   let score = 0;
+
+  // サポート向け（会心除外・キャラの必要ステータスのみを1伸び≒7.8pt換算でスコア化）
+  if (
+    basis === "sup_hp" ||
+    basis === "sup_em" ||
+    basis === "sup_atk" ||
+    basis === "sup_def"
+  ) {
+    for (const sub of artifact.substats) {
+      switch (sub.propId) {
+        case "FIGHT_PROP_HP_PERCENT":
+          if (basis === "sup_hp") score += sub.value * 1.33;
+          break;
+        case "FIGHT_PROP_HP":
+          if (basis === "sup_hp") score += sub.value / 250;
+          break;
+        case "FIGHT_PROP_ELEMENT_MASTERY":
+          if (basis === "sup_em") score += sub.value / 3;
+          break;
+        case "FIGHT_PROP_ATTACK_PERCENT":
+          if (basis === "sup_atk") score += sub.value * 1.33;
+          break;
+        case "FIGHT_PROP_ATTACK":
+          if (basis === "sup_atk") score += sub.value / 20;
+          break;
+        case "FIGHT_PROP_DEFENSE_PERCENT":
+          if (basis === "sup_def") score += sub.value * 1.07;
+          break;
+        case "FIGHT_PROP_DEFENSE":
+          if (basis === "sup_def") score += sub.value / 25;
+          break;
+        case "FIGHT_PROP_CHARGE_EFFICIENCY":
+          score += sub.value * 1.2;
+          break;
+      }
+    }
+    return Math.round(score * 10) / 10;
+  }
+
+  // アタッカー向け（会心率×2 + 会心ダメ + 参照ステ）
   for (const sub of artifact.substats) {
     switch (sub.propId) {
       case "FIGHT_PROP_CRITICAL":
@@ -192,6 +346,19 @@ export function getTheoreticalMaxScore(basis: ScoreBasis): {
   circletMax: number;
   totalMax: number;
 } {
+  if (
+    basis === "sup_hp" ||
+    basis === "sup_em" ||
+    basis === "sup_atk" ||
+    basis === "sup_def"
+  ) {
+    // サポート（会心なし）: サブ2項目最大伸び換算（花/羽 54.6pt、時計/杯/冠 46.8pt 想定）
+    return {
+      normalPieceMax: 54.6,
+      circletMax: 46.8,
+      totalMax: 249.6,
+    };
+  }
   if (basis === "crit") {
     return {
       normalPieceMax: 54.6,

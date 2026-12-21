@@ -481,6 +481,39 @@ body:has(.g-theme) .lab-footer a {
   color: var(--g-muted);
 }
 
+.g-support-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 5px 11px;
+  border-radius: 9999px;
+  background: rgba(78, 140, 111, 0.13);
+  border: 1px solid rgba(78, 140, 111, 0.28);
+  color: #2f694e;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.g-basis-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.g-basis-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.g-basis-group__label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #776956;
+}
+
 /* 聖遺物5部位カード */
 .g-theme .g-artifact-card {
   background: rgba(255, 255, 255, 0.86);
