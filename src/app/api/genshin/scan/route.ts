@@ -130,9 +130,8 @@ export async function POST(req: NextRequest) {
   if (!apiKey) {
     return NextResponse.json(
       {
-        needsApiKey: true,
         error:
-          "AI画像解析を有効にするには、環境変数 GEMINI_API_KEY を設定してください（手動入力でのスコア計算はそのまま利用できます）。",
+          "現在、画像からの自動読み取りを利用できません。下の入力欄から手動でスコアを計算できます。",
       },
       { status: 503 }
     );
@@ -203,7 +202,7 @@ export async function POST(req: NextRequest) {
 
     if (!geminiRes.ok) {
       return NextResponse.json(
-        { error: `AI解析エラー（HTTP ${geminiRes.status}）` },
+        { error: "画像の解析中にエラーが発生しました。時間をおいて再度お試しください。" },
         { status: 502 }
       );
     }
