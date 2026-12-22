@@ -35,7 +35,7 @@ export default function ZzzFloatingShareWidget() {
 
   const onShareX = () =>
     window.open(
-      `https://twitter.com/intent/tweet?text=${encodeURIComponent(`${SHARE_TEXT}\n${PAGE_URL}`)}`,
+      `https://x.com/intent/post?text=${encodeURIComponent(`${SHARE_TEXT}\n${PAGE_URL}`)}`,
       "_blank",
       "noopener,noreferrer"
     );

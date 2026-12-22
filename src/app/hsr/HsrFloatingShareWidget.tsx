@@ -37,7 +37,7 @@ export default function HsrFloatingShareWidget() {
   };
 
   const handleShareX = () => {
-    const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
+    const url = `https://x.com/intent/post?text=${encodeURIComponent(
       `${SHARE_TEXT}\n${PAGE_URL}`
     )}`;
     window.open(url, "_blank", "noopener,noreferrer");

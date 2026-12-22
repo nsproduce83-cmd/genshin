@@ -217,7 +217,7 @@ export default function PartyShareCardModal({
   };
 
   const handleShareX = () => {
-    const intentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
+    const intentUrl = `https://x.com/intent/post?text=${encodeURIComponent(
       shareText
     )}`;
     window.open(intentUrl, "_blank", "noopener,noreferrer");
