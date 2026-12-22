@@ -678,24 +678,24 @@ export default function ScoreShareCardModal({
           ? "rgba(250, 204, 21, 0.85)"
           : "rgba(229, 201, 133, 0.45)";
 
-        // 上部立ち絵（モバイル時に少し上へ寄せて顔と上半身をバランスよく配置）
-        const heroH = 390;
+        // 上部立ち絵（モバイル時に少し下へ下げてキャラ名と重ならずバランスよく配置）
+        const heroH = 420;
         if (bgArtImg) {
-          const scale = Math.max((W * 0.96) / bgArtImg.width, (heroH * 1.12) / bgArtImg.height);
+          const scale = Math.max((W * 0.96) / bgArtImg.width, (heroH * 1.06) / bgArtImg.height);
           const dw = bgArtImg.width * scale;
           const dh = bgArtImg.height * scale;
           ctx.save();
           ctx.beginPath();
           ctx.rect(0, 0, W, heroH);
           ctx.clip();
-          ctx.drawImage(bgArtImg, W * 0.54 - dw / 2, -26, dw, dh);
+          ctx.drawImage(bgArtImg, W * 0.54 - dw / 2, 42, dw, dh);
           ctx.restore();
 
-          const botFade = ctx.createLinearGradient(0, 210, 0, heroH);
+          const botFade = ctx.createLinearGradient(0, 240, 0, heroH);
           botFade.addColorStop(0, "rgba(11, 16, 32, 0)");
           botFade.addColorStop(1, isCelestia && activeRankTier === "normal" ? "rgba(245, 249, 255, 0.96)" : "rgba(11, 16, 32, 0.98)");
           ctx.fillStyle = botFade;
-          ctx.fillRect(0, 210, W, heroH - 210);
+          ctx.fillRect(0, 240, W, heroH - 240);
         }
 
         // 上部キャラ名

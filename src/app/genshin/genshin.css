@@ -1050,18 +1050,18 @@ body:has(.g-theme) .lab-footer a {
   }
 
   .g-art-card:not(.is-size-pc) .g-art-card__splash {
-    top: -22px;
+    top: 28px;
     left: 0;
     width: 100%;
-    height: 345px;
-    object-position: center 7%;
+    height: 350px;
+    object-position: center 12%;
   }
 
   .g-art-card:not(.is-size-pc) .g-art-card__splash.is-echo {
-    top: -18px;
+    top: 32px;
     left: 10px;
     width: 100%;
-    height: 345px;
+    height: 350px;
   }
 
   /* スマホ時は横フェードを外し、キャラの上半身・顔をくっきり見せる縦フェードへ切替 */
@@ -1096,7 +1096,7 @@ body:has(.g-theme) .lab-footer a {
   }
 
   .g-art-card:not(.is-size-pc) .g-art-card__hero-col {
-    min-height: 295px;
+    min-height: 330px;
     padding-top: 2px;
   }
 }
@@ -5993,18 +5993,18 @@ body:has(.g-char-dock) .lab-footer {
 }
 
 .g-art-card.is-size-mobile .g-art-card__splash {
-  top: -22px;
+  top: 28px;
   left: 0;
   width: 100%;
-  height: 345px;
-  object-position: center 7%;
+  height: 350px;
+  object-position: center 12%;
 }
 
 .g-art-card.is-size-mobile .g-art-card__splash.is-echo {
-  top: -18px;
+  top: 32px;
   left: 10px;
   width: 100%;
-  height: 345px;
+  height: 350px;
 }
 
 .g-art-card.is-size-mobile .g-art-card__fade {
@@ -6038,7 +6038,7 @@ body:has(.g-char-dock) .lab-footer {
 }
 
 .g-art-card.is-size-mobile .g-art-card__hero-col {
-  min-height: 295px;
+  min-height: 330px;
   padding-top: 2px;
 }
 
