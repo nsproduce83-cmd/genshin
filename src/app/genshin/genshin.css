@@ -5461,21 +5461,39 @@ body:has(.g-char-dock) .lab-footer {
   gap: 14px;
 }
 
-/* スマホでPC版(横)を選んだときに横長レイアウトを維持して横スクロール閲覧可能にする */
+/* スマホで横型を選んだときは画面幅にピタッと収まるよう縮小表示（はみ出し防止） */
 .g-card-stage {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+  overflow: hidden;
 }
 
 @media (max-width: 860px) {
   .g-art-card.is-size-pc,
   .g-party-cutin.is-size-pc,
   .g-party-card.is-size-pc {
-    min-width: 780px;
+    width: 780px;
+    max-width: none;
+    margin: 0 auto;
+    zoom: 0.68;
   }
 
   .g-party-card.is-size-pc .g-party-card__grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .g-art-card.is-size-pc,
+  .g-party-cutin.is-size-pc,
+  .g-party-card.is-size-pc {
+    zoom: 0.46;
+  }
+}
+
+@media (max-width: 420px) {
+  .g-art-card.is-size-pc,
+  .g-party-cutin.is-size-pc,
+  .g-party-card.is-size-pc {
+    zoom: 0.39;
   }
 }
 
@@ -5610,6 +5628,116 @@ body:has(.g-char-dock) .lab-footer {
 
 .g-party-card.is-size-mobile .g-party-card__grid {
   grid-template-columns: 1fr;
+}
+
+/* スクショ・カメラ聖遺物スキャナー */
+.g-scanner-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.g-scanner-workspace {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.g-scanner-workspace:has(.g-scanner-preview) {
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: start;
+}
+
+.g-scanner-preview {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(186, 150, 82, 0.35);
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.g-scanner-preview img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.g-scanner-score-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(252, 249, 242, 0.92);
+  border: 1px solid rgba(186, 150, 82, 0.32);
+}
+
+.g-scanner-score-num {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.g-scanner-score-num strong {
+  font-family: var(--font-en), sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  color: #2f261b;
+  line-height: 1.1;
+}
+
+.g-scanner-score-num span {
+  font-size: 13px;
+  font-weight: 700;
+  color: #8f6729;
+}
+
+.g-scanner-subs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.g-scanner-sub-row {
+  display: flex;
+  gap: 6px;
+}
+
+.g-scanner-sub-row select {
+  flex: 1.4;
+  min-width: 0;
+  padding: 7px 8px;
+  border-radius: 9px;
+  border: 1px solid rgba(186, 150, 82, 0.36);
+  background: #ffffff;
+  color: #2f261b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.g-scanner-sub-row input {
+  flex: 0.9;
+  min-width: 0;
+  padding: 7px 8px;
+  border-radius: 9px;
+  border: 1px solid rgba(186, 150, 82, 0.36);
+  background: #ffffff;
+  color: #2f261b;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .g-scanner-workspace:has(.g-scanner-preview) {
+    grid-template-columns: 1fr;
+  }
+
+  .g-scanner-subs {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* =========================================================

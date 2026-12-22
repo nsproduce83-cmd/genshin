@@ -40,6 +40,7 @@ import type {
   ScalingStat,
   ScoreBasis,
 } from "@/libs/genshin/types";
+import ArtifactScannerSection from "./ArtifactScannerSection";
 import HelpTip from "./HelpTip";
 import PartyShareCardModal from "./PartyShareCardModal";
 import RankingSection from "./RankingSection";
@@ -684,6 +685,9 @@ export default function GenshinCalculator() {
           </>
         )}
       </section>
+
+      {/* スクショ・カメラで単体聖遺物スコア判定（UID不要・未装備OK） */}
+      <ArtifactScannerSection />
 
       {/* マイキャラ帳＆お気に入り編成（未読み込み時はここに表示、読み込み後は「ランキング・保存」タブへ集約） */}
       {!player && (savedBuilds.length > 0 || savedParties.length > 0) && (
