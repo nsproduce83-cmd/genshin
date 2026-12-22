@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { TalentSkillOption } from "@/app/api/enka/talents/[avatarId]/route";
 import {
   DEMO_PLAYER_DATA,
   SCORE_BASIS_OPTIONS,
@@ -269,8 +270,88 @@ export default function GenshinCalculator() {
   const [partyExtraCritDmg, setPartyExtraCritDmg] = useState(0);
   const [partyExtraEm, setPartyExtraEm] = useState(0);
   const [appliedPartyLabel, setAppliedPartyLabel] = useState<string | null>(null);
+  const [talentSkills, setTalentSkills] = useState<TalentSkillOption[]>([]);
+  const [selectedSkillId, setSelectedSkillId] = useState<string>("");
+  const [loadingSkills, setLoadingSkills] = useState(false);
+  const talentSkillsCacheRef = useRef<
+    Map<string, { options: TalentSkillOption[]; recommendedId: string | null }>
+  >(new Map());
 
   const selectedChar = player?.characters[selectedIndex] ?? null;
+
+  // 選択中キャラの天賦倍率（通常・スキル・爆発）を実天賦Lvに合わせて自動取得
+  useEffect(() => {
+    if (!selectedChar) {
+      setTalentSkills([]);
+      setSelectedSkillId("");
+      return;
+    }
+    const levels = (
+      selectedChar.talents && selectedChar.talents.length >= 3
+        ? selectedChar.talents.slice(0, 3)
+        : [10, 10, 10]
+    ).join(",");
+    const cacheKey = `${selectedChar.avatarId}:${levels}`;
+    const cached = talentSkillsCacheRef.current.get(cacheKey);
+    if (cached) {
+      setTalentSkills(cached.options);
+      const rec =
+        cached.options.find((o) => o.id === cached.recommendedId) ??
+        cached.options[0];
+      if (rec) {
+        setSelectedSkillId(rec.id);
+        setSkillMultiplier(rec.multiplier);
+        if (rec.scalingStat !== "atk") {
+          setScalingStat(rec.scalingStat);
+        }
+      } else {
+        setSelectedSkillId("");
+      }
+      return;
+    }
+
+    let cancelled = false;
+    setLoadingSkills(true);
+    fetch(
+      `/api/enka/talents/${selectedChar.avatarId}?levels=${encodeURIComponent(levels)}`
+    )
+      .then((r) => (r.ok ? r.json() : null))
+      .then(
+        (
+          data: { options?: TalentSkillOption[]; recommendedId?: string | null } | null
+        ) => {
+          if (cancelled) return;
+          const options = Array.isArray(data?.options) ? data.options : [];
+          const recommendedId = data?.recommendedId ?? options[0]?.id ?? null;
+          talentSkillsCacheRef.current.set(cacheKey, { options, recommendedId });
+          setTalentSkills(options);
+          const rec =
+            options.find((o) => o.id === recommendedId) ?? options[0];
+          if (rec) {
+            setSelectedSkillId(rec.id);
+            setSkillMultiplier(rec.multiplier);
+            if (rec.scalingStat !== "atk") {
+              setScalingStat(rec.scalingStat);
+            }
+          } else {
+            setSelectedSkillId("");
+          }
+        }
+      )
+      .catch(() => {
+        if (!cancelled) {
+          setTalentSkills([]);
+          setSelectedSkillId("");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingSkills(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedChar]);
 
   const fetchByUid = async (targetUid: string) => {
     const cleaned = targetUid.trim();
@@ -2016,6 +2097,73 @@ export default function GenshinCalculator() {
                       )}
                     </>
                   )}
+
+                  {/* 実天賦Lvから自動取得したスキル倍率セレクター */}
+                  <div className="g-skill-picker-bar">
+                    <div className="g-skill-picker-bar__head">
+                      <label htmlFor="g-skill-select" className="g-basis-select-label">
+                        ✦ {selectedChar.name}の攻撃・スキル倍率を選択（天賦Lv{" "}
+                        {selectedChar.talents?.slice(0, 3).join(" / ") || "10 / 10 / 10"}{" "}
+                        を自動反映）
+                      </label>
+                      <a
+                        href={`https://gi.yatta.moe/jp/archive/avatar/${selectedChar.avatarId}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="g-skill-ref-link"
+                      >
+                        倍率詳細（Project Amber）↗
+                      </a>
+                    </div>
+                    {loadingSkills ? (
+                      <p className="g-formula-note">天賦倍率データを取得中...</p>
+                    ) : talentSkills.length > 0 ? (
+                      <select
+                        id="g-skill-select"
+                        className="g-basis-select g-skill-select"
+                        value={selectedSkillId}
+                        disabled={isLvOnlyReaction}
+                        onChange={(e) => {
+                          const id = e.target.value;
+                          setSelectedSkillId(id);
+                          const found = talentSkills.find((s) => s.id === id);
+                          if (found) {
+                            setSkillMultiplier(found.multiplier);
+                            setScalingStat(found.scalingStat);
+                          }
+                        }}
+                      >
+                        {(["burst", "skill", "normal"] as const).map((grp) => {
+                          const items = talentSkills.filter((s) => s.group === grp);
+                          if (items.length === 0) return null;
+                          const first = items[0];
+                          return (
+                            <optgroup
+                              key={grp}
+                              label={`${first.groupLabel}：${first.talentName}（Lv.${first.talentLevel}）`}
+                            >
+                              {items.map((item) => (
+                                <option key={item.id} value={item.id}>
+                                  {item.label}：{item.display}
+                                  {item.scalingStat === "hp"
+                                    ? " [HP参照]"
+                                    : item.scalingStat === "def"
+                                      ? " [防御参照]"
+                                      : item.scalingStat === "em"
+                                        ? " [熟知参照]"
+                                        : ""}
+                                </option>
+                              ))}
+                            </optgroup>
+                          );
+                        })}
+                      </select>
+                    ) : (
+                      <p className="g-formula-note">
+                        下の「スキル倍率（%）」欄に直接数値を入力して計算できます。
+                      </p>
+                    )}
+                  </div>
 
                   <div className="g-dmg-controls">
                     <label className="g-field">
