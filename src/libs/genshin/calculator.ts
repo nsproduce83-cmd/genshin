@@ -735,6 +735,19 @@ export const DEMO_PLAYER_DATA: GenshinPlayerResponse = {
       friendship: 10,
       iconUrl: "https://enka.network/ui/UI_AvatarIcon_Shougun.png",
       talents: [6, 9, 10],
+      talentIcons: [
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FSkill_A_03.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FSkill_S_Shougun_01.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FSkill_E_Shougun_01.png",
+      ],
+      constellationIcons: [
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FUI_Talent_C_Shougun_01.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FUI_Talent_C_Shougun_03.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FUI_Talent_U_Shougun_02.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FUI_Talent_C_Shougun_02.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FUI_Talent_U_Shougun_01.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FUI_Talent_C_Shougun_04.png",
+      ],
       stats: {
         maxHp: 19240,
         baseHp: 12907,
@@ -856,6 +869,19 @@ export const DEMO_PLAYER_DATA: GenshinPlayerResponse = {
       friendship: 10,
       iconUrl: "https://enka.network/ui/UI_AvatarIcon_Hutao.png",
       talents: [10, 10, 9],
+      talentIcons: [
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FSkill_A_03.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FSkill_S_Hutao_01.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FSkill_E_Hutao_01.png",
+      ],
+      constellationIcons: [
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FUI_Talent_C_Hutao_03.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FUI_Talent_C_Hutao_01.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FUI_Talent_U_Hutao_01.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FUI_Talent_C_Hutao_02.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FUI_Talent_U_Hutao_02.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FUI_Talent_C_Hutao_04.png",
+      ],
       stats: {
         maxHp: 33420,
         baseHp: 15552,
@@ -977,6 +1003,19 @@ export const DEMO_PLAYER_DATA: GenshinPlayerResponse = {
       friendship: 10,
       iconUrl: "https://enka.network/ui/UI_AvatarIcon_Yelan.png",
       talents: [8, 9, 10],
+      talentIcons: [
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FSkill_A_02.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FSkill_S_Yelan_01.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FSkill_E_Yelan_01.png",
+      ],
+      constellationIcons: [
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FUI_Talent_C_Yelan_01.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FUI_Talent_C_Yelan_02.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FUI_Talent_U_Yelan_01.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FUI_Talent_C_Yelan_03.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FUI_Talent_U_Yelan_02.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FUI_Talent_C_Yelan_04.png",
+      ],
       stats: {
         maxHp: 34860,
         baseHp: 14450,
@@ -1098,6 +1137,19 @@ export const DEMO_PLAYER_DATA: GenshinPlayerResponse = {
       friendship: 10,
       iconUrl: "https://enka.network/ui/UI_AvatarIcon_Bennett.png",
       talents: [6, 9, 13],
+      talentIcons: [
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FSkill_A_01.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FSkill_S_Bennett_01.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FSkill_E_Bennett_01.png",
+      ],
+      constellationIcons: [
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FUI_Talent_C_Bennett_01.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FUI_Talent_C_Bennett_02.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FUI_Talent_U_Bennett_01.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FUI_Talent_C_Bennett_03.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FUI_Talent_U_Bennett_02.png",
+        "/api/enka/image?url=https%3A%2F%2Fenka.network%2Fui%2FUI_Talent_C_Bennett_04.png",
+      ],
       stats: {
         maxHp: 26420,
         baseHp: 12397,

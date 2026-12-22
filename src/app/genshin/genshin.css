@@ -1166,6 +1166,15 @@ body:has(.g-theme) .lab-footer a {
   gap: 10px;
 }
 
+.g-art-card__talent-node:nth-child(1),
+.g-art-card__talent-node:nth-child(3) {
+  transform: translateX(6px);
+}
+
+.g-art-card__talent-node:nth-child(2) {
+  transform: translateX(-2px);
+}
+
 .g-art-card__talent-node {
   position: relative;
   display: flex;
@@ -1245,7 +1254,24 @@ body:has(.g-theme) .lab-footer a {
 .g-art-card__constellations {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
+  padding-right: 10px;
+}
+
+/* 6凸アイコンをゆるやかな弧を描くように配置 */
+.g-art-card__const-node:nth-child(1),
+.g-art-card__const-node:nth-child(6) {
+  transform: translateX(-12px);
+}
+
+.g-art-card__const-node:nth-child(2),
+.g-art-card__const-node:nth-child(5) {
+  transform: translateX(-2px);
+}
+
+.g-art-card__const-node:nth-child(3),
+.g-art-card__const-node:nth-child(4) {
+  transform: translateX(6px);
 }
 
 .g-art-card__const-node {
@@ -5863,9 +5889,17 @@ body:has(.g-char-dock) .lab-footer {
   gap: 14px;
 }
 
-/* スマホで横型を選んだときは画面幅にピタッと収まるよう縮小表示（はみ出し防止） */
+.g-card-modal__head,
+.g-card-controls,
+.g-card-modal__actions {
+  flex-shrink: 0;
+}
+
+/* スマホで横型を選んだときは画面幅にピタッと収まるよう縮小表示（縦型は切れずにスクロール表示） */
 .g-card-stage {
-  overflow: hidden;
+  flex-shrink: 0;
+  overflow-x: hidden;
+  overflow-y: visible;
 }
 
 @media (max-width: 860px) {

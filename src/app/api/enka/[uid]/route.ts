@@ -302,7 +302,8 @@ export async function GET(
       );
     }
 
-    const characters: GenshinCharacter[] = avatarList.map((av) => {
+    const characters: GenshinCharacter[] = await Promise.all(
+      avatarList.map(async (av) => {
       const depotKey = av.skillDepotId
         ? `${av.avatarId}-${av.skillDepotId}`
         : String(av.avatarId);
@@ -347,16 +348,43 @@ export async function GET(
             )}`
           : "";
 
-      const talentIcons =
+      let talentIcons =
         skillOrder.length > 0 && charMeta?.Skills
           ? skillOrder
               .slice(0, 3)
               .map((id) => toEnkaImg(charMeta.Skills?.[String(id)]))
+              .filter(Boolean)
           : [];
 
-      const constellationIcons = (charMeta?.Consts ?? [])
+      let constellationIcons = (charMeta?.Consts ?? [])
         .slice(0, 6)
-        .map((name) => toEnkaImg(name));
+        .map((name) => toEnkaImg(name))
+        .filter(Boolean);
+
+      // Enka の characters.json に未登録の新キャラは Yatta 詳細APIから凸＆天賦アイコンを取得
+      if (constellationIcons.length === 0 || talentIcons.length === 0) {
+        const yattaDetail = await fetchJsonSafe<{
+          data?: {
+            constellation?: Record<string, { icon?: string }>;
+            talent?: Record<string, { icon?: string; type?: number }>;
+          };
+        }>(`https://gi.yatta.moe/api/v2/jp/avatar/${av.avatarId}`);
+        if (constellationIcons.length === 0 && yattaDetail?.data?.constellation) {
+          constellationIcons = Object.entries(yattaDetail.data.constellation)
+            .sort(([a], [b]) => Number(a) - Number(b))
+            .slice(0, 6)
+            .map(([, item]) => toEnkaImg(item?.icon))
+            .filter(Boolean);
+        }
+        if (talentIcons.length === 0 && yattaDetail?.data?.talent) {
+          talentIcons = Object.entries(yattaDetail.data.talent)
+            .filter(([, item]) => item?.type === 0 || item?.type === 1)
+            .sort(([a], [b]) => Number(a) - Number(b))
+            .slice(0, 3)
+            .map(([, item]) => toEnkaImg(item?.icon))
+            .filter(Boolean);
+        }
+      }
 
       const fp = av.fightPropMap ?? {};
       const elemDmg = extractElemDmg(fp, element);
@@ -481,7 +509,8 @@ export async function GET(
         artifacts,
         setBonuses,
       };
-    });
+      })
+    );
 
     const response: GenshinPlayerResponse = {
       uid: cleanUid,

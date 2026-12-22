@@ -1176,9 +1176,10 @@ export default function ScoreShareCardModal({
         ctx.restore();
       };
 
-      // 天賦アイコン3連（左端：キャラ固有アイコン＋装飾メダリオン＋下部Lvピル）
+      // 天賦アイコン3連（左端：ゆるやかに左へ弧を描く配置＋キャラ固有アイコン＋装飾メダリオン＋下部Lvピル）
+      const talentArcX = [60, 50, 60];
       character.talents.slice(0, 3).forEach((tLv, idx) => {
-        const cx = 56;
+        const cx = talentArcX[idx] ?? 56;
         const cy = 224 + idx * 74;
         const tImg = talentImgs[idx];
         const isHigh = tLv >= 10;
@@ -1216,11 +1217,12 @@ export default function ScoreShareCardModal({
         ctx.restore();
       });
 
-      // 命ノ星座（凸）アイコン6連（キャラ右側：キャラ固有凸アイコン＋装飾メダリオン / 未解放は暗転＋鍵）
+      // 命ノ星座（凸）アイコン6連（キャラ右側：ゆるやかに右へ弧を描く配置＋キャラ固有凸アイコン＋装飾メダリオン）
+      const constArcX = [392, 404, 412, 412, 404, 392];
       for (let i = 0; i < 6; i++) {
         const unlocked = i < character.constellation;
-        const cx = 408;
-        const cy = 122 + i * 54;
+        const cx = constArcX[i] ?? 406;
+        const cy = 118 + i * 54;
         const cImg = constImgs[i];
         drawOrnateMedallion(
           cx,
