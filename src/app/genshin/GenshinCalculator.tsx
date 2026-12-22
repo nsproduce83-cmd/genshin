@@ -1319,51 +1319,35 @@ export default function GenshinCalculator() {
                       ✦ サポート特化スコア適用中（会心を除外し、必要ステータスのみで算出）
                     </p>
                   )}
-                  <div className="g-basis-groups">
-                    <div className="g-basis-group">
-                      <span className="g-basis-group__label">
-                        アタッカー向け（会心あり）
-                      </span>
-                      <div className="g-basis-pills">
+                  <div className="g-basis-select-wrap">
+                    <label className="g-basis-select-label" htmlFor="g-main-basis-select">
+                      スコア計算基準
+                    </label>
+                    <select
+                      id="g-main-basis-select"
+                      className="g-basis-select"
+                      value={scoreBasis}
+                      onChange={(e) => setScoreBasis(e.target.value as ScoreBasis)}
+                    >
+                      <optgroup label="アタッカー向け（会心あり）">
                         {SCORE_BASIS_OPTIONS.filter(
                           (opt) => opt.category === "dps"
                         ).map((opt) => (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            className={`g-basis-pill ${
-                              scoreBasis === opt.id ? "is-active" : ""
-                            }`}
-                            onClick={() => setScoreBasis(opt.id)}
-                            title={opt.formula}
-                          >
+                          <option key={opt.id} value={opt.id}>
                             {opt.label}
-                          </button>
+                          </option>
                         ))}
-                      </div>
-                    </div>
-                    <div className="g-basis-group">
-                      <span className="g-basis-group__label">
-                        サポート向け（会心なし・必要ステのみ）
-                      </span>
-                      <div className="g-basis-pills">
+                      </optgroup>
+                      <optgroup label="サポート向け（会心なし・必要ステのみ）">
                         {SCORE_BASIS_OPTIONS.filter(
                           (opt) => opt.category === "support"
                         ).map((opt) => (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            className={`g-basis-pill ${
-                              scoreBasis === opt.id ? "is-active" : ""
-                            }`}
-                            onClick={() => setScoreBasis(opt.id)}
-                            title={opt.formula}
-                          >
+                          <option key={opt.id} value={opt.id}>
                             {opt.label}
-                          </button>
+                          </option>
                         ))}
-                      </div>
-                    </div>
+                      </optgroup>
+                    </select>
                   </div>
                   <p className="g-formula-note">
                     計算式：

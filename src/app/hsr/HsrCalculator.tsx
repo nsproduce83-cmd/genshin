@@ -653,19 +653,35 @@ export default function HsrCalculator() {
                     <span>pt</span>
                   </p>
 
-                  <div className="h-basis-pills">
-                    {HSR_SCORE_BASIS_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        className={`h-basis-pill ${
-                          scoreBasis === opt.id ? "is-active" : ""
-                        }`}
-                        onClick={() => setScoreBasis(opt.id)}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
+                  <div className="h-basis-select-wrap">
+                    <label className="h-basis-select-label" htmlFor="h-main-basis-select">
+                      スコア計算基準
+                    </label>
+                    <select
+                      id="h-main-basis-select"
+                      className="h-basis-select"
+                      value={scoreBasis}
+                      onChange={(e) => setScoreBasis(e.target.value as HsrScoreBasis)}
+                    >
+                      <optgroup label="アタッカー向け（会心あり）">
+                        {HSR_SCORE_BASIS_OPTIONS.filter(
+                          (opt) => opt.category === "dps"
+                        ).map((opt) => (
+                          <option key={opt.id} value={opt.id}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </optgroup>
+                      <optgroup label="特殊・サポート向け（会心なし）">
+                        {HSR_SCORE_BASIS_OPTIONS.filter(
+                          (opt) => opt.category === "special"
+                        ).map((opt) => (
+                          <option key={opt.id} value={opt.id}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </optgroup>
+                    </select>
                   </div>
                   <p className="h-note" style={{ marginBottom: 14 }}>
                     式：{HSR_SCORE_BASIS_OPTIONS.find((o) => o.id === scoreBasis)?.formula}

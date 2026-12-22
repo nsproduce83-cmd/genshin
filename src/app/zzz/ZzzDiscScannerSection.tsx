@@ -333,17 +333,22 @@ export default function ZzzDiscScannerSection() {
                 </span>
               </div>
 
-              <div className="z-basis-pills" style={{ marginBottom: 12 }}>
-                {ZZZ_SCORE_BASIS_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    className={`z-basis-pill ${basis === opt.id ? "is-active" : ""}`}
-                    onClick={() => setBasis(opt.id)}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
+              <div className="z-basis-select-wrap" style={{ marginBottom: 12 }}>
+                <label className="z-basis-select-label" htmlFor="z-scan-basis-select">
+                  スコア計算基準
+                </label>
+                <select
+                  id="z-scan-basis-select"
+                  className="z-basis-select"
+                  value={basis}
+                  onChange={(e) => setBasis(e.target.value as ZzzScoreBasis)}
+                >
+                  {ZZZ_SCORE_BASIS_OPTIONS.map((opt) => (
+                    <option key={opt.id} value={opt.id}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="z-scanner-subs">

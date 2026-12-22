@@ -2322,3 +2322,92 @@ body:has(.h-theme) .lab-footer a {
   text-align: right;
   font-weight: 800;
 }
+
+
+/* =========================================================
+   統一セレクトボックス & タグ均等グリッド (HSR)
+   ========================================================= */
+.h-basis-select-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.h-basis-select-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #c7b489;
+  letter-spacing: 0.05em;
+}
+
+.h-basis-select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  max-width: 380px;
+  padding: 10px 38px 10px 14px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(216, 180, 103, 0.45);
+  background-color: rgba(14, 20, 42, 0.94);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23e4c378' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  color: #fffaf0;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.h-basis-select:hover,
+.h-basis-select:focus {
+  outline: none;
+  border-color: #f3dc9b;
+  box-shadow: 0 0 0 3px rgba(216, 180, 103, 0.2);
+}
+
+.h-comment-cat-select {
+  max-width: 240px;
+}
+
+.h-uid-chips {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 8px;
+}
+
+.h-uid-chip {
+  width: 100%;
+  justify-content: space-between;
+  padding: 7px 12px;
+  border-radius: 11px;
+}
+
+.h-uid-chip strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.h-rank-seg {
+  display: inline-grid !important;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+
+.h-rank-seg button {
+  text-align: center;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .h-basis-select,
+  .h-comment-cat-select {
+    max-width: none;
+  }
+
+  .h-uid-chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

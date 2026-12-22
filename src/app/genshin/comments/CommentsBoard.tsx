@@ -183,20 +183,18 @@ export default function CommentsBoard() {
             placeholder="ニックネーム（空欄なら「旅人」）"
             maxLength={20}
           />
-          <div className="g-comment-cats" role="radiogroup" aria-label="カテゴリ">
+          <select
+            className="g-basis-select g-comment-cat-select"
+            aria-label="カテゴリ"
+            value={category}
+            onChange={(e) => setCategory(e.target.value as CommentCategory)}
+          >
             {(Object.keys(CATEGORY_META) as CommentCategory[]).map((key) => (
-              <button
-                key={key}
-                type="button"
-                className={`g-comment-cat-pill ${
-                  category === key ? "is-active" : ""
-                }`}
-                onClick={() => setCategory(key)}
-              >
-                {CATEGORY_META[key].label}
-              </button>
+              <option key={key} value={key}>
+                カテゴリ：{CATEGORY_META[key].label}
+              </option>
             ))}
-          </div>
+          </select>
         </div>
 
         <textarea

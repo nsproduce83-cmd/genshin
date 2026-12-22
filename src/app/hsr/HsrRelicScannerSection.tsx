@@ -333,17 +333,35 @@ export default function HsrRelicScannerSection() {
                 </span>
               </div>
 
-              <div className="h-basis-pills" style={{ marginBottom: 12 }}>
-                {HSR_SCORE_BASIS_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    className={`h-basis-pill ${basis === opt.id ? "is-active" : ""}`}
-                    onClick={() => setBasis(opt.id)}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
+              <div className="h-basis-select-wrap" style={{ marginBottom: 12 }}>
+                <label className="h-basis-select-label" htmlFor="h-scan-basis-select">
+                  スコア計算基準
+                </label>
+                <select
+                  id="h-scan-basis-select"
+                  className="h-basis-select"
+                  value={basis}
+                  onChange={(e) => setBasis(e.target.value as HsrScoreBasis)}
+                >
+                  <optgroup label="アタッカー向け（会心あり）">
+                    {HSR_SCORE_BASIS_OPTIONS.filter(
+                      (opt) => opt.category === "dps"
+                    ).map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="特殊・サポート向け（会心なし）">
+                    {HSR_SCORE_BASIS_OPTIONS.filter(
+                      (opt) => opt.category === "special"
+                    ).map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
               </div>
 
               <div className="h-scanner-subs">

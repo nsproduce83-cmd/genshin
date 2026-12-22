@@ -148,20 +148,18 @@ export default function HsrCommentsBoard() {
             placeholder="ニックネーム（空欄なら「開拓者」）"
             maxLength={20}
           />
-          <div className="h-comment-cats" role="radiogroup" aria-label="カテゴリ">
+          <select
+            className="h-basis-select h-comment-cat-select"
+            aria-label="カテゴリ"
+            value={category}
+            onChange={(e) => setCategory(e.target.value as HsrCommentCategory)}
+          >
             {(Object.keys(CATEGORY_LABELS) as HsrCommentCategory[]).map((key) => (
-              <button
-                key={key}
-                type="button"
-                className={`h-comment-cat-pill ${
-                  category === key ? "is-active" : ""
-                }`}
-                onClick={() => setCategory(key)}
-              >
-                {CATEGORY_LABELS[key]}
-              </button>
+              <option key={key} value={key}>
+                カテゴリ：{CATEGORY_LABELS[key]}
+              </option>
             ))}
-          </div>
+          </select>
         </div>
 
         <textarea

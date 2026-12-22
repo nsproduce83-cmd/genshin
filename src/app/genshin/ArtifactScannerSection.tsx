@@ -327,17 +327,35 @@ export default function ArtifactScannerSection() {
                 </span>
               </div>
 
-              <div className="g-basis-pills" style={{ marginBottom: 10 }}>
-                {SCORE_BASIS_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    className={`g-basis-pill ${basis === opt.id ? "is-active" : ""}`}
-                    onClick={() => setBasis(opt.id)}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
+              <div className="g-basis-select-wrap" style={{ marginBottom: 12 }}>
+                <label className="g-basis-select-label" htmlFor="g-scan-basis-select">
+                  スコア計算基準
+                </label>
+                <select
+                  id="g-scan-basis-select"
+                  className="g-basis-select"
+                  value={basis}
+                  onChange={(e) => setBasis(e.target.value as ScoreBasis)}
+                >
+                  <optgroup label="アタッカー向け（会心あり）">
+                    {SCORE_BASIS_OPTIONS.filter((opt) => opt.category === "dps").map(
+                      (opt) => (
+                        <option key={opt.id} value={opt.id}>
+                          {opt.label}
+                        </option>
+                      )
+                    )}
+                  </optgroup>
+                  <optgroup label="サポート向け（会心なし・必要ステのみ）">
+                    {SCORE_BASIS_OPTIONS.filter(
+                      (opt) => opt.category === "support"
+                    ).map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
               </div>
 
               <div className="g-scanner-subs">

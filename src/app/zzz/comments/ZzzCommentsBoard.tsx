@@ -114,18 +114,18 @@ export default function ZzzCommentsBoard() {
             placeholder="ニックネーム（空欄：プロキシ）"
             maxLength={20}
           />
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          <select
+            className="z-basis-select z-comment-cat-select"
+            aria-label="カテゴリ"
+            value={category}
+            onChange={(e) => setCategory(e.target.value as ZzzCommentCategory)}
+          >
             {(Object.keys(CAT_LABELS) as ZzzCommentCategory[]).map((k) => (
-              <button
-                key={k}
-                type="button"
-                className={`z-basis-pill ${category === k ? "is-active" : ""}`}
-                onClick={() => setCategory(k)}
-              >
-                {CAT_LABELS[k]}
-              </button>
+              <option key={k} value={k}>
+                カテゴリ：{CAT_LABELS[k]}
+              </option>
             ))}
-          </div>
+          </select>
         </div>
         <textarea
           className="z-input"

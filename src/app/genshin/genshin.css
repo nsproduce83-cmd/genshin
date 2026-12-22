@@ -7913,3 +7913,81 @@ body:has(.g-char-dock) .lab-footer {
 .g-party-card.is-size-mobile .g-party-cutin__player-meta {
   align-items: flex-start;
 }
+
+
+/* =========================================================
+   統一セレクトボックス & タグ均等グリッド (Genshin)
+   ========================================================= */
+.g-basis-select-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.g-basis-select-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #5b6a84;
+  letter-spacing: 0.04em;
+}
+
+.g-basis-select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  max-width: 380px;
+  padding: 10px 38px 10px 14px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(197, 155, 72, 0.45);
+  background-color: rgba(255, 255, 255, 0.96);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239e7018' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  color: #1f2937;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.g-basis-select:hover,
+.g-basis-select:focus {
+  outline: none;
+  border-color: #c59b48;
+  box-shadow: 0 0 0 3px rgba(197, 155, 72, 0.18);
+}
+
+.g-comment-cat-select {
+  max-width: 240px;
+}
+
+.g-saved-uids__list {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 8px;
+}
+
+.g-uid-chip {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.g-uid-chip__main {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .g-basis-select,
+  .g-comment-cat-select {
+    max-width: none;
+  }
+
+  .g-saved-uids__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

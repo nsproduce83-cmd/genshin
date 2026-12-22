@@ -628,19 +628,22 @@ export default function ZzzCalculator() {
                     <span>pt</span>
                   </p>
 
-                  <div className="z-basis-pills">
-                    {ZZZ_SCORE_BASIS_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        className={`z-basis-pill ${
-                          scoreBasis === opt.id ? "is-active" : ""
-                        }`}
-                        onClick={() => setScoreBasis(opt.id)}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
+                  <div className="z-basis-select-wrap">
+                    <label className="z-basis-select-label" htmlFor="z-main-basis-select">
+                      スコア計算基準
+                    </label>
+                    <select
+                      id="z-main-basis-select"
+                      className="z-basis-select"
+                      value={scoreBasis}
+                      onChange={(e) => setScoreBasis(e.target.value as ZzzScoreBasis)}
+                    >
+                      {ZZZ_SCORE_BASIS_OPTIONS.map((opt) => (
+                        <option key={opt.id} value={opt.id}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                   <p className="z-note" style={{ marginBottom: 14 }}>
                     式：{ZZZ_SCORE_BASIS_OPTIONS.find((o) => o.id === scoreBasis)?.formula}
