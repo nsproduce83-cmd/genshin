@@ -13,6 +13,7 @@ import {
   isLunarOrStellarReaction,
   isTransformativeReaction,
 } from "@/libs/genshin/calculator";
+import { computePartyBuffsForMain } from "@/libs/genshin/partyBuffs";
 import {
   type SavedBuildEntry,
   type SavedPartyEntry,
@@ -264,6 +265,10 @@ export default function GenshinCalculator() {
   const [enemyRes, setEnemyRes] = useState(10);
   const [resShred, setResShred] = useState(0);
   const [defShred, setDefShred] = useState(0);
+  const [partyExtraCritRate, setPartyExtraCritRate] = useState(0);
+  const [partyExtraCritDmg, setPartyExtraCritDmg] = useState(0);
+  const [partyExtraEm, setPartyExtraEm] = useState(0);
+  const [appliedPartyLabel, setAppliedPartyLabel] = useState<string | null>(null);
 
   const selectedChar = player?.characters[selectedIndex] ?? null;
 
@@ -471,6 +476,128 @@ export default function GenshinCalculator() {
     return Math.round(sum * 10) / 10;
   }, [partyMembers, scoreBasis]);
 
+  // 1番目キャラに対する編成バフ・デバフ理論値＆現在ステータスとの比較
+  const partyMainComparison = useMemo(() => {
+    if (partyMembers.length === 0) return null;
+    const main = partyMembers[0];
+    const preset = inferCharacterPreset(main);
+    const buffs = computePartyBuffsForMain(partyMembers, preset.scalingStat);
+
+    const getStatPair = (stat: ScalingStat) => {
+      if (stat === "hp") return { total: main.stats.maxHp, base: main.stats.baseHp };
+      if (stat === "def") return { total: main.stats.def, base: main.stats.baseDef };
+      if (stat === "em") return { total: main.stats.em, base: 0 };
+      return { total: main.stats.atk, base: main.stats.baseAtk };
+    };
+    const { total: statTotal, base: statBase } = getStatPair(preset.scalingStat);
+
+    const soloDmg = calculateGenshinDamage({
+      charLevel: main.level,
+      scalingStat: preset.scalingStat,
+      statTotal,
+      statBase,
+      extraFlatBuff: 0,
+      extraPercentBuff: 0,
+      skillMultiplier,
+      critRate: main.stats.critRate,
+      critDmg: main.stats.critDmg,
+      em: main.stats.em,
+      elemDmgBonus: main.stats.elemDmgBonus,
+      extraDmgBonus: 0,
+      reaction,
+      enemyLevel,
+      enemyRes,
+      resShred: 0,
+      defShred: 0,
+    });
+
+    const buffedDmg = calculateGenshinDamage({
+      charLevel: main.level,
+      scalingStat: preset.scalingStat,
+      statTotal,
+      statBase,
+      extraFlatBuff: buffs.extraFlatBuff,
+      extraPercentBuff: buffs.extraPercentBuff,
+      skillMultiplier,
+      critRate: main.stats.critRate + buffs.critRate,
+      critDmg: main.stats.critDmg + buffs.critDmg,
+      em: main.stats.em + buffs.emFlat,
+      elemDmgBonus: main.stats.elemDmgBonus,
+      extraDmgBonus: buffs.dmgBonus,
+      reaction,
+      enemyLevel,
+      enemyRes,
+      resShred: buffs.resShred,
+      defShred: buffs.defShred,
+    });
+
+    const boostedAtk = Math.round(
+      main.stats.atk + buffs.atkFlat + main.stats.baseAtk * (buffs.atkPct / 100)
+    );
+    const boostedHp = Math.round(
+      main.stats.maxHp + main.stats.baseHp * (buffs.hpPct / 100)
+    );
+    const boostedDef = Math.round(
+      main.stats.def + buffs.defFlat + main.stats.baseDef * (buffs.defPct / 100)
+    );
+    const boostedEm = Math.round(main.stats.em + buffs.emFlat);
+    const boostedCritRate = Math.min(100, main.stats.critRate + buffs.critRate);
+    const boostedCritDmg = main.stats.critDmg + buffs.critDmg;
+    const boostedDmgBonus = main.stats.elemDmgBonus + buffs.dmgBonus;
+
+    const gainRatio =
+      soloDmg.expected > 0 ? buffedDmg.expected / soloDmg.expected : 1;
+
+    return {
+      main,
+      scalingStat: preset.scalingStat,
+      buffs,
+      soloDmg,
+      buffedDmg,
+      gainRatio,
+      boostedAtk,
+      boostedHp,
+      boostedDef,
+      boostedEm,
+      boostedCritRate,
+      boostedCritDmg,
+      boostedDmgBonus,
+    };
+  }, [partyMembers, skillMultiplier, reaction, enemyLevel, enemyRes]);
+
+  const handleApplyPartyBuffsToDamage = () => {
+    if (!partyMainComparison || partyIndices.length === 0) return;
+    const { main, scalingStat: mainScaling, buffs } = partyMainComparison;
+    const mainIdx = partyIndices[0];
+    setSelectedIndex(mainIdx);
+    const preset = inferCharacterPreset(main);
+    setScoreBasis(preset.scoreBasis);
+    setScalingStat(mainScaling);
+    setExtraFlatBuff(buffs.extraFlatBuff);
+    setExtraPercentBuff(buffs.extraPercentBuff);
+    setExtraDmgBonus(buffs.dmgBonus);
+    setResShred(buffs.resShred);
+    setDefShred(buffs.defShred);
+    setPartyExtraCritRate(buffs.critRate);
+    setPartyExtraCritDmg(buffs.critDmg);
+    setPartyExtraEm(buffs.emFlat);
+    setAppliedPartyLabel(partyMembers.map((m) => m.name).join(" / "));
+    setMainTab("character");
+    setCharSubTab("damage");
+  };
+
+  const handleResetPartyBuffs = () => {
+    setExtraFlatBuff(0);
+    setExtraPercentBuff(0);
+    setExtraDmgBonus(0);
+    setResShred(0);
+    setDefShred(0);
+    setPartyExtraCritRate(0);
+    setPartyExtraCritDmg(0);
+    setPartyExtraEm(0);
+    setAppliedPartyLabel(null);
+  };
+
   // ダメージ計算結果
   const isSpecialReaction = isLunarOrStellarReaction(reaction);
   const isTransformative = isTransformativeReaction(reaction);
@@ -505,9 +632,9 @@ export default function GenshinCalculator() {
       extraFlatBuff,
       extraPercentBuff,
       skillMultiplier,
-      critRate: selectedChar.stats.critRate,
-      critDmg: selectedChar.stats.critDmg,
-      em: selectedChar.stats.em,
+      critRate: selectedChar.stats.critRate + partyExtraCritRate,
+      critDmg: selectedChar.stats.critDmg + partyExtraCritDmg,
+      em: selectedChar.stats.em + partyExtraEm,
       elemDmgBonus: selectedChar.stats.elemDmgBonus,
       extraDmgBonus,
       reaction,
@@ -522,12 +649,62 @@ export default function GenshinCalculator() {
     extraFlatBuff,
     extraPercentBuff,
     skillMultiplier,
+    partyExtraCritRate,
+    partyExtraCritDmg,
+    partyExtraEm,
     extraDmgBonus,
     reaction,
     enemyLevel,
     enemyRes,
     resShred,
     defShred,
+  ]);
+
+  const soloBaselineDamage = useMemo(() => {
+    if (!selectedChar || !appliedPartyLabel) return null;
+    const statTotal =
+      scalingStat === "hp"
+        ? selectedChar.stats.maxHp
+        : scalingStat === "def"
+          ? selectedChar.stats.def
+          : scalingStat === "em"
+            ? selectedChar.stats.em
+            : selectedChar.stats.atk;
+    const statBase =
+      scalingStat === "hp"
+        ? selectedChar.stats.baseHp
+        : scalingStat === "def"
+          ? selectedChar.stats.baseDef
+          : scalingStat === "em"
+            ? 0
+            : selectedChar.stats.baseAtk;
+    return calculateGenshinDamage({
+      charLevel: selectedChar.level,
+      scalingStat,
+      statTotal,
+      statBase,
+      extraFlatBuff: 0,
+      extraPercentBuff: 0,
+      skillMultiplier,
+      critRate: selectedChar.stats.critRate,
+      critDmg: selectedChar.stats.critDmg,
+      em: selectedChar.stats.em,
+      elemDmgBonus: selectedChar.stats.elemDmgBonus,
+      extraDmgBonus: 0,
+      reaction,
+      enemyLevel,
+      enemyRes,
+      resShred: 0,
+      defShred: 0,
+    });
+  }, [
+    selectedChar,
+    appliedPartyLabel,
+    scalingStat,
+    skillMultiplier,
+    reaction,
+    enemyLevel,
+    enemyRes,
   ]);
 
   const accentColor = selectedChar
@@ -1185,6 +1362,153 @@ export default function GenshinCalculator() {
                     </div>
                   )}
                 </div>
+
+                {/* 1番目キャラへの編成バフ・デバフ理論値 ＆ 現在ステータス比較 */}
+                {partyMainComparison && (
+                  <div className="g-party-buff-card">
+                    <div className="g-party-buff-card__head">
+                      <div>
+                        <span className="g-kicker">SLOT 1 THEORYCRAFT COMPARISON</span>
+                        <h3 className="g-party-buff-card__title">
+                          1番目「{partyMainComparison.main.name}」現在 vs 編成バフ理論値
+                        </h3>
+                      </div>
+                      <button
+                        type="button"
+                        className="g-btn g-btn--primary g-btn--mini"
+                        onClick={handleApplyPartyBuffsToDamage}
+                      >
+                        ✦ 1番目キャラのダメージ計算へ渡す →
+                      </button>
+                    </div>
+
+                    {/* ステータス比較グリッド */}
+                    <div className="g-party-compare-grid">
+                      {partyMainComparison.scalingStat === "hp" ? (
+                        <div className="g-party-compare-item">
+                          <span>HP上限</span>
+                          <div className="g-party-compare-vals">
+                            <small>{partyMainComparison.main.stats.maxHp.toLocaleString()}</small>
+                            <em>→</em>
+                            <strong>{partyMainComparison.boostedHp.toLocaleString()}</strong>
+                            {partyMainComparison.boostedHp > partyMainComparison.main.stats.maxHp && (
+                              <b className="is-up">
+                                +{(partyMainComparison.boostedHp - partyMainComparison.main.stats.maxHp).toLocaleString()}
+                              </b>
+                            )}
+                          </div>
+                        </div>
+                      ) : partyMainComparison.scalingStat === "def" ? (
+                        <div className="g-party-compare-item">
+                          <span>防御力</span>
+                          <div className="g-party-compare-vals">
+                            <small>{partyMainComparison.main.stats.def.toLocaleString()}</small>
+                            <em>→</em>
+                            <strong>{partyMainComparison.boostedDef.toLocaleString()}</strong>
+                            {partyMainComparison.boostedDef > partyMainComparison.main.stats.def && (
+                              <b className="is-up">
+                                +{(partyMainComparison.boostedDef - partyMainComparison.main.stats.def).toLocaleString()}
+                              </b>
+                            )}
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="g-party-compare-item">
+                          <span>攻撃力</span>
+                          <div className="g-party-compare-vals">
+                            <small>{partyMainComparison.main.stats.atk.toLocaleString()}</small>
+                            <em>→</em>
+                            <strong>{partyMainComparison.boostedAtk.toLocaleString()}</strong>
+                            {partyMainComparison.boostedAtk > partyMainComparison.main.stats.atk && (
+                              <b className="is-up">
+                                +{(partyMainComparison.boostedAtk - partyMainComparison.main.stats.atk).toLocaleString()}
+                              </b>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="g-party-compare-item">
+                        <span>ダメージバフ</span>
+                        <div className="g-party-compare-vals">
+                          <small>{partyMainComparison.main.stats.elemDmgBonus.toFixed(1)}%</small>
+                          <em>→</em>
+                          <strong>{partyMainComparison.boostedDmgBonus.toFixed(1)}%</strong>
+                          {partyMainComparison.buffs.dmgBonus > 0 && (
+                            <b className="is-up">+{partyMainComparison.buffs.dmgBonus.toFixed(1)}%</b>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="g-party-compare-item">
+                        <span>会心率 / 会心ダメ</span>
+                        <div className="g-party-compare-vals">
+                          <small>
+                            {partyMainComparison.main.stats.critRate.toFixed(1)}% / {partyMainComparison.main.stats.critDmg.toFixed(1)}%
+                          </small>
+                          <em>→</em>
+                          <strong>
+                            {partyMainComparison.boostedCritRate.toFixed(1)}% / {partyMainComparison.boostedCritDmg.toFixed(1)}%
+                          </strong>
+                        </div>
+                      </div>
+
+                      <div className="g-party-compare-item">
+                        <span>元素熟知 / デバフ</span>
+                        <div className="g-party-compare-vals">
+                          <small>熟知 {Math.round(partyMainComparison.main.stats.em)}</small>
+                          <em>→</em>
+                          <strong>{partyMainComparison.boostedEm}</strong>
+                          {partyMainComparison.buffs.resShred > 0 && (
+                            <b className="is-debuff">耐性-{partyMainComparison.buffs.resShred}%</b>
+                          )}
+                          {partyMainComparison.buffs.defShred > 0 && (
+                            <b className="is-debuff">防御-{partyMainComparison.buffs.defShred}%</b>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 期待値ダメージ比較バー（単体 vs 編成バフ理論値） */}
+                    <div className="g-party-dmg-compare">
+                      <div className="g-party-dmg-box">
+                        <span>現在（単体・倍率{skillMultiplier}%）</span>
+                        <strong>{partyMainComparison.soloDmg.expected.toLocaleString()}</strong>
+                        <small>会心時 {partyMainComparison.soloDmg.crit.toLocaleString()}</small>
+                      </div>
+                      <div className="g-party-dmg-arrow" aria-hidden="true">
+                        <span>→</span>
+                        <b className={partyMainComparison.gainRatio > 1.001 ? "is-boost" : ""}>
+                          ×{partyMainComparison.gainRatio.toFixed(2)}倍
+                        </b>
+                      </div>
+                      <div className="g-party-dmg-box is-buffed">
+                        <span>編成バフ込み理論値</span>
+                        <strong>{partyMainComparison.buffedDmg.expected.toLocaleString()}</strong>
+                        <small>会心時 {partyMainComparison.buffedDmg.crit.toLocaleString()}</small>
+                      </div>
+                    </div>
+
+                    {/* 発動バフ・デバフ内訳 */}
+                    {partyMainComparison.buffs.sources.length > 0 ? (
+                      <div className="g-party-buff-sources">
+                        {partyMainComparison.buffs.sources.map((src, idx) => (
+                          <span
+                            key={`${src.source}-${idx}`}
+                            className={`g-buff-chip is-${src.category}`}
+                          >
+                            <strong>{src.source}</strong>
+                            <em>{src.effect}</em>
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="g-resonance-empty" style={{ marginTop: 8 }}>
+                        2〜4番目にサポートキャラや翠緑・旧貴族・絵巻などの4セット装備キャラを入れると、ここに理論値バフが自動集計されます。
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </section>
@@ -1615,6 +1939,27 @@ export default function GenshinCalculator() {
                     )}
                   </div>
 
+                  {appliedPartyLabel && (
+                    <div className="g-party-applied-banner">
+                      <div>
+                        <strong>✦ 編成バフ理論値を適用中</strong>
+                        <span>
+                          {appliedPartyLabel}
+                          {partyExtraCritRate > 0 ? ` ／ 会心率+${partyExtraCritRate}%` : ""}
+                          {partyExtraCritDmg > 0 ? ` ／ 会心ダメ+${partyExtraCritDmg}%` : ""}
+                          {partyExtraEm > 0 ? ` ／ 熟知+${partyExtraEm}` : ""}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className="g-btn g-btn--mini"
+                        onClick={handleResetPartyBuffs}
+                      >
+                        バフをリセット
+                      </button>
+                    </div>
+                  )}
+
                   {damageResult && (
                     <>
                       <div className="g-dmg-results">
@@ -1629,9 +1974,15 @@ export default function GenshinCalculator() {
                         <div className="g-dmg-box is-expected">
                           <span>
                             期待値ダメージ（会心率{" "}
-                            {selectedChar.stats.critRate.toFixed(1)}%）
+                            {Math.min(100, selectedChar.stats.critRate + partyExtraCritRate).toFixed(1)}%）
                           </span>
                           <strong>{damageResult.expected.toLocaleString()}</strong>
+                          {soloBaselineDamage && soloBaselineDamage.expected > 0 && (
+                            <small className="g-dmg-vs-solo">
+                              単体 {soloBaselineDamage.expected.toLocaleString()} 比 ×
+                              {(damageResult.expected / soloBaselineDamage.expected).toFixed(2)}倍
+                            </small>
+                          )}
                         </div>
                       </div>
                       {damageResult.modeNote && (

@@ -7991,3 +7991,257 @@ body:has(.g-char-dock) .lab-footer {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+/* =========================================================
+   1番目キャラ 編成バフ理論値 vs 現在ステータス比較カード
+   ========================================================= */
+.g-party-buff-card {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(244, 248, 255, 0.94) 100%);
+  border: 1.5px solid rgba(197, 155, 72, 0.38);
+  box-shadow: 0 8px 24px rgba(32, 48, 84, 0.08);
+}
+
+.g-party-buff-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.g-party-buff-card__title {
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.g-party-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 640px) {
+  .g-party-compare-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.g-party-compare-item {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(154, 178, 212, 0.35);
+}
+
+.g-party-compare-item > span {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+
+.g-party-compare-vals {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-family: var(--font-outfit, system-ui), sans-serif;
+}
+
+.g-party-compare-vals small {
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.g-party-compare-vals em {
+  font-style: normal;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.g-party-compare-vals strong {
+  font-size: 16px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.g-party-compare-vals b {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 9999px;
+}
+
+.g-party-compare-vals b.is-up {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+
+.g-party-compare-vals b.is-debuff {
+  background: rgba(239, 68, 68, 0.12);
+  color: #b91c1c;
+}
+
+.g-party-dmg-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 600px) {
+  .g-party-dmg-compare {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+
+.g-party-dmg-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(241, 245, 249, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.g-party-dmg-box.is-buffed {
+  background: linear-gradient(135deg, rgba(255, 248, 225, 0.96), rgba(254, 243, 199, 0.85));
+  border-color: rgba(197, 155, 72, 0.65);
+}
+
+.g-party-dmg-box span {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.g-party-dmg-box strong {
+  font-family: var(--font-outfit, system-ui), sans-serif;
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: #0f172a;
+}
+
+.g-party-dmg-box.is-buffed strong {
+  color: #9e6308;
+}
+
+.g-party-dmg-box small {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.g-party-dmg-arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-weight: 800;
+  color: #64748b;
+}
+
+.g-party-dmg-arrow b {
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.16);
+  color: #475569;
+  font-family: var(--font-outfit, system-ui), sans-serif;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.g-party-dmg-arrow b.is-boost {
+  background: linear-gradient(135deg, #d97706, #b45309);
+  color: #ffffff;
+}
+
+.g-party-buff-sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 6px;
+}
+
+.g-buff-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(154, 178, 212, 0.35);
+  font-size: 11.5px;
+}
+
+.g-buff-chip strong {
+  color: #1e293b;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.g-buff-chip em {
+  font-style: normal;
+  color: #0f766e;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.g-buff-chip.is-resonance {
+  border-color: rgba(217, 119, 6, 0.4);
+  background: rgba(255, 251, 235, 0.92);
+}
+
+.g-buff-chip.is-artifact {
+  border-color: rgba(56, 163, 232, 0.4);
+}
+
+.g-party-applied-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(255, 248, 225, 0.95), rgba(240, 249, 255, 0.92));
+  border: 1.5px solid rgba(197, 155, 72, 0.55);
+}
+
+.g-party-applied-banner strong {
+  display: block;
+  font-size: 12.5px;
+  color: #9e6308;
+}
+
+.g-party-applied-banner span {
+  font-size: 12px;
+  color: #334155;
+  font-weight: 600;
+}
+
+.g-dmg-vs-solo {
+  display: block;
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #047857;
+}
