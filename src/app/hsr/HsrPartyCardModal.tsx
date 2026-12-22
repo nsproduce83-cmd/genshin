@@ -165,18 +165,19 @@ export default function HsrPartyCardModal({
           ctx.font = `900 132px ${NUM_FONT}`;
           ctx.fillText(`0${i + 1}`, padX + 16, y0 + cardH - 18);
 
-          // 右側立ち絵（顔が見切れず綺麗に収まり左へ自然フェード）
+          // 右側立ち絵（右側エリア中央に収め、見切れず左へ自然フェード）
           const img = portraits[i];
           if (img) {
-            const scale = Math.max(440 / img.width, (cardH * 1.48) / img.height);
+            const scale = (cardH * 1.36) / img.height;
             const dw = img.width * scale;
             const dh = img.height * scale;
-            ctx.drawImage(img, padX + cardW - dw * 0.62, y0 - dh * 0.07, dw, dh);
+            const centerX = padX + cardW * 0.74;
+            ctx.drawImage(img, centerX - dw / 2, y0 - dh * 0.08, dw, dh);
           }
 
-          const fade = ctx.createLinearGradient(padX, 0, padX + cardW * 0.72, 0);
+          const fade = ctx.createLinearGradient(padX, 0, padX + cardW * 0.62, 0);
           fade.addColorStop(0, "rgba(10, 14, 32, 0.96)");
-          fade.addColorStop(0.55, "rgba(10, 14, 32, 0.78)");
+          fade.addColorStop(0.58, "rgba(10, 14, 32, 0.8)");
           fade.addColorStop(1, "rgba(10, 14, 32, 0)");
           ctx.fillStyle = fade;
           ctx.fillRect(padX, y0, cardW, cardH);
