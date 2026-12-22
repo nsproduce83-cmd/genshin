@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import HsrCalculator from "./HsrCalculator";
+import HsrFloatingShareWidget from "./HsrFloatingShareWidget";
+import HsrPrBanner from "./HsrPrBanner";
 
 export const metadata: Metadata = {
   title: "崩壊：スターレイル 遺物スコア・速度＆ダメージ計算機（UID対応）",
@@ -34,7 +36,13 @@ export default function HsrPage() {
                 ✦
               </span>
               崩壊：スターレイル 遺物スコア＆速度・ダメージ計算機
-              <span className="h-version-pill">v1.0.0</span>
+              <Link
+                href="/hsr/faq#changelog"
+                className="h-version-pill"
+                title="更新履歴を見る"
+              >
+                v1.1.0
+              </Link>
             </h1>
           </div>
           <Link href="/genshin" className="h-back-link">
@@ -42,7 +50,65 @@ export default function HsrPage() {
           </Link>
         </header>
 
+        <HsrPrBanner />
+
         <HsrCalculator />
+
+        {/* 別ページへの大きめアイコン付きリンクカード */}
+        <nav
+          className="h-subpage-links"
+          aria-label="コミュニティ・ガイドページへのリンク"
+        >
+          <Link href="/hsr/comments" className="h-subpage-link-card is-comments">
+            <span className="h-subpage-link-card__icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+            </span>
+            <div className="h-subpage-link-card__body">
+              <span className="h-kicker">COMMUNITY</span>
+              <strong>みんなのコメント・感想</strong>
+              <small>ログイン不要で感想・要望・遺物スコア自慢を投稿</small>
+            </div>
+            <span className="h-subpage-link-card__arrow" aria-hidden="true">
+              →
+            </span>
+          </Link>
+
+          <Link href="/hsr/faq" className="h-subpage-link-card is-faq">
+            <span className="h-subpage-link-card__icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+            </span>
+            <div className="h-subpage-link-card__body">
+              <span className="h-kicker">GUIDE &amp; FAQ</span>
+              <strong>よくある質問・計算式ガイド</strong>
+              <small>遺物スコア式・速度ライン・漫遊プロフィール設定・更新履歴</small>
+            </div>
+            <span className="h-subpage-link-card__arrow" aria-hidden="true">
+              →
+            </span>
+          </Link>
+        </nav>
+
+        <HsrFloatingShareWidget />
       </div>
     </main>
   );

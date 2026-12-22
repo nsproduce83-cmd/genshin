@@ -16,6 +16,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1.0,
     },
     {
+      url: "https://lab.nsproduce.com/hsr/comments",
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.7,
+    },
+    {
+      url: "https://lab.nsproduce.com/hsr/faq",
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
       url: "https://lab.nsproduce.com/genshin/comments",
       lastModified: now,
       changeFrequency: "daily",
