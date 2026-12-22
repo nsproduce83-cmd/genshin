@@ -607,15 +607,31 @@ export default function ScoreShareCardModal({
       const isCelestia = cardTheme === "celestia";
       const isPrism = cardTheme === "prism";
 
-      const [rawSplashImg, charImg, weaponImg, ...artifactImgs] =
-        await Promise.all([
-          loadProxyImage(deriveSplashUrl(character.iconUrl)),
-          loadProxyImage(character.iconUrl),
-          loadProxyImage(character.weapon?.iconUrl),
-          ...artifactScores
+      const [
+        rawSplashImg,
+        charImg,
+        weaponImg,
+        talentImgs,
+        constImgs,
+        artifactImgs,
+      ] = await Promise.all([
+        loadProxyImage(deriveSplashUrl(character.iconUrl)),
+        loadProxyImage(character.iconUrl),
+        loadProxyImage(character.weapon?.iconUrl),
+        Promise.all(
+          [0, 1, 2].map((i) => loadProxyImage(character.talentIcons?.[i]))
+        ),
+        Promise.all(
+          [0, 1, 2, 3, 4, 5].map((i) =>
+            loadProxyImage(character.constellationIcons?.[i])
+          )
+        ),
+        Promise.all(
+          artifactScores
             .slice(0, 5)
-            .map(({ artifact }) => loadProxyImage(artifact.iconUrl)),
-        ]);
+            .map(({ artifact }) => loadProxyImage(artifact.iconUrl))
+        ),
+      ]);
       const bgArtImg = rawSplashImg ?? charImg;
 
       // ===== モバイル版（縦長 750×1260）PNG出力 =====
@@ -1031,7 +1047,7 @@ export default function ScoreShareCardModal({
       const greenBonus = isCelestia ? "#15803d" : "#4ade80";
       const highlightColor = isCelestia ? accentColor : elemMeta.glow;
 
-      // 外枠フレーム（S=元素グラデ枠 / SS=24Kゴールド枠）
+      // 外枠フレーム（二重縁＋四隅の原神風フィグリー装飾）
       drawRoundedRect(ctx, 14, 14, W - 28, H - 28, 20);
       if (activeRankTier === "ss") {
         const ssFrameGrad = ctx.createLinearGradient(0, 0, W, H);
@@ -1051,9 +1067,46 @@ export default function ScoreShareCardModal({
         ctx.lineWidth = 3;
       } else {
         ctx.strokeStyle = borderMain;
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.8;
       }
       ctx.stroke();
+
+      // 内側の繊細な二重装飾枠
+      drawRoundedRect(ctx, 20, 20, W - 40, H - 40, 16);
+      ctx.strokeStyle =
+        activeRankTier === "ss"
+          ? "rgba(253, 224, 71, 0.42)"
+          : isCelestia
+            ? "rgba(197, 155, 72, 0.35)"
+            : "rgba(255, 255, 255, 0.16)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // 四隅のL字フィグリー＋ダイヤ星飾り
+      const ornamentCol =
+        activeRankTier === "ss"
+          ? "#fde047"
+          : isCelestia
+            ? "#b6862e"
+            : "rgba(255, 255, 255, 0.65)";
+      const corners: [number, number, number, number][] = [
+        [24, 24, 1, 1],
+        [W - 24, 24, -1, 1],
+        [24, H - 24, 1, -1],
+        [W - 24, H - 24, -1, -1],
+      ];
+      corners.forEach(([cx, cy, sx, sy]) => {
+        ctx.save();
+        ctx.strokeStyle = ornamentCol;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + sy * 22);
+        ctx.lineTo(cx, cy);
+        ctx.lineTo(cx + sx * 22, cy);
+        ctx.stroke();
+        drawSparkleStar(ctx, cx + sx * 6, cy + sy * 6, 4.5, ornamentCol, 0.9);
+        ctx.restore();
+      });
 
       // ===== 5. 左側：キャラ名（左上）・天賦アイコン（左端）・凸アイコン6連（右端）＆武器・セット効果（左下）=====
       ctx.textAlign = "left";
@@ -1067,54 +1120,136 @@ export default function ScoreShareCardModal({
       const lvLine = `Lv.${character.level}${character.friendship > 0 ? `   ♥ ${character.friendship}` : ""}`;
       ctx.fillText(lvLine, 34, 96);
 
-      // 天賦アイコン3連（左端：丸アイコン＋下部Lvピル）
+      // 装飾メダリオン（二重リング＋四方ダイヤ飾り）描画ヘルパー
+      const drawOrnateMedallion = (
+        cx: number,
+        cy: number,
+        r: number,
+        fill: string,
+        ringColor: string,
+        accent: boolean
+      ) => {
+        ctx.save();
+        // 外側うっすら光彩
+        if (accent) {
+          const glow = ctx.createRadialGradient(cx, cy, r * 0.4, cx, cy, r * 1.45);
+          glow.addColorStop(0, `${ringColor}66`);
+          glow.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * 1.45, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // メイン円
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.strokeStyle = ringColor;
+        ctx.lineWidth = accent ? 2.2 : 1.4;
+        ctx.stroke();
+
+        // 内側ヘアラインリング
+        ctx.beginPath();
+        ctx.arc(cx, cy, r - 3.5, 0, Math.PI * 2);
+        ctx.strokeStyle = accent
+          ? "rgba(255, 255, 255, 0.52)"
+          : "rgba(255, 255, 255, 0.18)";
+        ctx.lineWidth = 0.85;
+        ctx.stroke();
+
+        // 四方（上下左右）の小さなダイヤスタッド装飾
+        if (accent) {
+          ctx.fillStyle = ringColor;
+          [0, Math.PI / 2, Math.PI, (Math.PI * 3) / 2].forEach((ang) => {
+            const dx = cx + Math.cos(ang) * (r + 0.5);
+            const dy = cy + Math.sin(ang) * (r + 0.5);
+            ctx.beginPath();
+            ctx.moveTo(dx, dy - 2.6);
+            ctx.lineTo(dx + 2.6, dy);
+            ctx.lineTo(dx, dy + 2.6);
+            ctx.lineTo(dx - 2.6, dy);
+            ctx.closePath();
+            ctx.fill();
+          });
+        }
+        ctx.restore();
+      };
+
+      // 天賦アイコン3連（左端：キャラ固有アイコン＋装飾メダリオン＋下部Lvピル）
       character.talents.slice(0, 3).forEach((tLv, idx) => {
         const cx = 56;
-        const cy = 224 + idx * 72;
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, 22, 0, Math.PI * 2);
-        ctx.fillStyle = isCelestia ? "rgba(255,255,255,0.88)" : "rgba(12, 14, 28, 0.78)";
-        ctx.fill();
-        ctx.strokeStyle = tLv >= 10 ? "#38bdf8" : borderMain;
-        ctx.lineWidth = tLv >= 10 ? 2 : 1.4;
-        ctx.stroke();
-        drawCanvasTalentIcon(ctx, cx, cy, idx, textMain);
+        const cy = 224 + idx * 74;
+        const tImg = talentImgs[idx];
+        const isHigh = tLv >= 10;
+        drawOrnateMedallion(
+          cx,
+          cy,
+          23,
+          isCelestia ? "rgba(255,255,255,0.9)" : "rgba(12, 14, 28, 0.82)",
+          isHigh ? "#38bdf8" : goldText,
+          true
+        );
+        if (tImg) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(tImg, cx - 17, cy - 17, 34, 34);
+          ctx.restore();
+        } else {
+          drawCanvasTalentIcon(ctx, cx, cy, idx, textMain);
+        }
 
         // 下部 Lv ピル
-        drawRoundedRect(ctx, cx - 24, cy + 14, 48, 18, 9);
-        ctx.fillStyle = tLv >= 10 ? "#0284c7" : "rgba(0, 0, 0, 0.84)";
+        ctx.save();
+        drawRoundedRect(ctx, cx - 24, cy + 15, 48, 18, 9);
+        ctx.fillStyle = isHigh ? "#0284c7" : "rgba(0, 0, 0, 0.86)";
         ctx.fill();
+        ctx.strokeStyle = isHigh ? "#7dd3fc" : "rgba(255,255,255,0.28)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
         ctx.fillStyle = "#ffffff";
         ctx.font = "800 11.5px 'Montserrat', sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(`Lv.${tLv}`, cx, cy + 27);
+        ctx.fillText(`Lv.${tLv}`, cx, cy + 28);
         ctx.restore();
       });
 
-      // 命ノ星座（凸）アイコン6連（キャラ右側：解放済み＝元素発光スター / 未解放＝鍵アイコン）
+      // 命ノ星座（凸）アイコン6連（キャラ右側：キャラ固有凸アイコン＋装飾メダリオン / 未解放は暗転＋鍵）
       for (let i = 0; i < 6; i++) {
         const unlocked = i < character.constellation;
         const cx = 408;
         const cy = 122 + i * 54;
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, 20, 0, Math.PI * 2);
-        ctx.fillStyle = unlocked
-          ? isCelestia
-            ? "rgba(255,255,255,0.92)"
-            : `${elemMeta.sGrad[1]}cc`
-          : "rgba(10, 12, 24, 0.62)";
-        ctx.fill();
-        ctx.strokeStyle = unlocked ? elemMeta.glow : "rgba(255,255,255,0.22)";
-        ctx.lineWidth = unlocked ? 2 : 1.2;
-        ctx.stroke();
-        if (unlocked) {
+        const cImg = constImgs[i];
+        drawOrnateMedallion(
+          cx,
+          cy,
+          21,
+          unlocked
+            ? isCelestia
+              ? "rgba(255,255,255,0.92)"
+              : `${elemMeta.sGrad[1]}d8`
+            : "rgba(10, 12, 24, 0.68)",
+          unlocked ? elemMeta.glow : "rgba(255,255,255,0.24)",
+          unlocked
+        );
+        if (cImg) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, 17, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.globalAlpha = unlocked ? 0.98 : 0.28;
+          ctx.drawImage(cImg, cx - 16, cy - 16, 32, 32);
+          ctx.restore();
+          if (!unlocked) {
+            drawCanvasLockIcon(ctx, cx, cy, "rgba(255,255,255,0.88)");
+          }
+        } else if (unlocked) {
           drawSparkleStar(ctx, cx, cy, 10, isCelestia ? elemMeta.sGrad[1] : "#ffffff", 0.96);
         } else {
-          drawCanvasLockIcon(ctx, cx, cy, "rgba(255,255,255,0.62)");
+          drawCanvasLockIcon(ctx, cx, cy, "rgba(255,255,255,0.68)");
         }
-        ctx.restore();
       }
       ctx.textAlign = "left";
 
@@ -1731,20 +1866,32 @@ export default function ScoreShareCardModal({
                     </div>
                   </div>
 
-                  {/* 中段：左端に天賦丸アイコン3連、右端に凸丸アイコン6連 */}
+                  {/* 中段：左端に天賦丸アイコン3連、右端に凸丸アイコン6連（キャラ固有アイコン＋装飾メダリオン） */}
                   <div className="g-art-card__hero-icons">
                     <div className="g-art-card__talents" aria-label="天賦レベル">
-                      {character.talents.slice(0, 3).map((tLv, idx) => (
-                        <div
-                          key={idx}
-                          className={`g-art-card__talent-node${tLv >= 10 ? " is-max" : ""}`}
-                        >
-                          <span className="g-art-card__talent-circle">
-                            <TalentIconSvg index={idx} />
-                          </span>
-                          <span className="g-art-card__talent-lv">Lv.{tLv}</span>
-                        </div>
-                      ))}
+                      {character.talents.slice(0, 3).map((tLv, idx) => {
+                        const tIconUrl = character.talentIcons?.[idx];
+                        return (
+                          <div
+                            key={idx}
+                            className={`g-art-card__talent-node${tLv >= 10 ? " is-max" : ""}`}
+                          >
+                            <span className="g-art-card__talent-circle">
+                              {tIconUrl ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={tIconUrl}
+                                  alt=""
+                                  className="g-art-card__medallion-img"
+                                />
+                              ) : (
+                                <TalentIconSvg index={idx} />
+                              )}
+                            </span>
+                            <span className="g-art-card__talent-lv">Lv.{tLv}</span>
+                          </div>
+                        );
+                      })}
                     </div>
 
                     <div
@@ -1753,13 +1900,30 @@ export default function ScoreShareCardModal({
                     >
                       {Array.from({ length: 6 }, (_, i) => {
                         const unlocked = i < character.constellation;
+                        const cIconUrl = character.constellationIcons?.[i];
                         return (
                           <span
                             key={i}
                             className={`g-art-card__const-node${unlocked ? " is-unlocked" : ""}`}
                             title={unlocked ? `${i + 1}凸 解放済み` : `${i + 1}凸 未解放`}
                           >
-                            <ConstellationIconSvg unlocked={unlocked} />
+                            {cIconUrl ? (
+                              <>
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                  src={cIconUrl}
+                                  alt=""
+                                  className={`g-art-card__medallion-img${unlocked ? "" : " is-locked"}`}
+                                />
+                                {!unlocked && (
+                                  <span className="g-art-card__const-lock">
+                                    <ConstellationIconSvg unlocked={false} />
+                                  </span>
+                                )}
+                              </>
+                            ) : (
+                              <ConstellationIconSvg unlocked={unlocked} />
+                            )}
                           </span>
                         );
                       })}

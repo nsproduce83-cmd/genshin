@@ -68,6 +68,8 @@ export type GenshinCharacter = {
   friendship: number;
   iconUrl: string;
   talents: number[];
+  talentIcons?: string[];
+  constellationIcons?: string[];
   stats: GenshinCharacterStats;
   weapon: GenshinWeapon | null;
   artifacts: GenshinArtifact[];

@@ -22,6 +22,8 @@ type EnkaCharMeta = {
   SideIconName?: string;
   NameTextMapHash?: string | number;
   SkillOrder?: number[];
+  Skills?: Record<string, string>;
+  Consts?: string[];
 };
 
 type YattaAvatarMeta = {
@@ -338,6 +340,24 @@ export async function GET(
           ? skillOrder.slice(0, 3).map((id) => skillMap[String(id)] ?? 1)
           : Object.values(skillMap).slice(0, 3);
 
+      const toEnkaImg = (name?: string) =>
+        name
+          ? `/api/enka/image?url=${encodeURIComponent(
+              `https://enka.network/ui/${name}.png`
+            )}`
+          : "";
+
+      const talentIcons =
+        skillOrder.length > 0 && charMeta?.Skills
+          ? skillOrder
+              .slice(0, 3)
+              .map((id) => toEnkaImg(charMeta.Skills?.[String(id)]))
+          : [];
+
+      const constellationIcons = (charMeta?.Consts ?? [])
+        .slice(0, 6)
+        .map((name) => toEnkaImg(name));
+
       const fp = av.fightPropMap ?? {};
       const elemDmg = extractElemDmg(fp, element);
 
@@ -441,6 +461,8 @@ export async function GET(
         friendship,
         iconUrl,
         talents,
+        talentIcons,
+        constellationIcons,
         stats: {
           maxHp: Math.round(fp["2000"] ?? 0),
           baseHp: Math.round(fp["1"] ?? 0),
