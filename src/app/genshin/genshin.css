@@ -1050,18 +1050,18 @@ body:has(.g-theme) .lab-footer a {
   }
 
   .g-art-card:not(.is-size-pc) .g-art-card__splash {
-    top: 28px;
-    left: 0;
-    width: 100%;
-    height: 350px;
-    object-position: center 12%;
+    top: 22px;
+    left: 12%;
+    width: 94%;
+    height: 335px;
+    object-position: 58% 12%;
   }
 
   .g-art-card:not(.is-size-pc) .g-art-card__splash.is-echo {
-    top: 32px;
-    left: 10px;
-    width: 100%;
-    height: 350px;
+    top: 26px;
+    left: 16%;
+    width: 94%;
+    height: 335px;
   }
 
   /* スマホ時は横フェードを外し、キャラの上半身・顔をくっきり見せる縦フェードへ切替 */
@@ -6021,18 +6021,18 @@ body:has(.g-char-dock) .lab-footer {
 }
 
 .g-art-card.is-size-mobile .g-art-card__splash {
-  top: 28px;
-  left: 0;
-  width: 100%;
-  height: 350px;
-  object-position: center 12%;
+  top: 22px;
+  left: 12%;
+  width: 94%;
+  height: 335px;
+  object-position: 58% 12%;
 }
 
 .g-art-card.is-size-mobile .g-art-card__splash.is-echo {
-  top: 32px;
-  left: 10px;
-  width: 100%;
-  height: 350px;
+  top: 26px;
+  left: 16%;
+  width: 94%;
+  height: 335px;
 }
 
 .g-art-card.is-size-mobile .g-art-card__fade {
@@ -7526,15 +7526,225 @@ body:has(.g-char-dock) .lab-footer {
   filter: brightness(1.18) contrast(1.1) drop-shadow(0 1px 4px rgba(0, 0, 0, 0.95));
 }
 
-/* 縦型（モバイル表示）時のオリジナル構成レスポンシブ */
+/* 縦型（モバイル表示）時のオリジナル構成レスポンシブ（文字折り返し・はみ出し完全防止） */
+.g-art-card.is-size-mobile {
+  padding: 8px;
+}
+
+.g-art-card.is-size-mobile .g-art-card__frame {
+  padding: 13px 12px 10px;
+  gap: 10px;
+}
+
+.g-art-card.is-size-mobile .g-art-card__sheet-head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.g-art-card.is-size-mobile .g-art-card__hero-top {
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(8, 10, 22, 0.72) 0%, rgba(8, 10, 22, 0.35) 75%, transparent 100%);
+  backdrop-filter: blur(4px);
+}
+
+.g-art-card.is-size-mobile.is-celestia .g-art-card__hero-top {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.45) 75%, transparent 100%);
+}
+
+.g-art-card.is-size-mobile .g-art-card__char-name {
+  font-size: 26px;
+}
+
+.g-art-card.is-size-mobile .g-art-card__char-meta {
+  font-size: 13.5px;
+}
+
 .g-art-card.is-size-mobile .g-art-card__top-row.is-original,
 .g-art-card.is-size-mobile .g-art-card__right-mid {
   grid-template-columns: 1fr;
 }
 
+.g-art-card.is-size-mobile .g-art-card__score-strip {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px 12px 10px 15px;
+}
+
+.g-art-card.is-size-mobile .g-art-card__score-head {
+  justify-content: space-between;
+  flex-wrap: nowrap;
+}
+
+.g-art-card.is-size-mobile .g-art-card__score-label,
+.g-art-card.is-size-mobile .g-art-card__basis-pill {
+  white-space: nowrap;
+}
+
+.g-art-card.is-size-mobile .g-art-card__score-gauge {
+  max-width: none;
+}
+
+.g-art-card.is-size-mobile .g-art-card__score-strip-right {
+  justify-content: space-between;
+  width: 100%;
+}
+
+.g-art-card.is-size-mobile .g-art-card__score-strip-right .g-art-card__score-big strong {
+  font-size: 40px;
+}
+
+.g-art-card.is-size-mobile .g-share-card__stats.is-grid {
+  grid-template-columns: 1fr;
+  gap: 5px;
+}
+
+.g-art-card.is-size-mobile .g-share-card__stats.is-grid > div {
+  padding: 6px 10px;
+}
+
+.g-art-card.is-size-mobile .g-share-card__stats.is-grid dt {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.g-art-card.is-size-mobile .g-share-card__stats.is-grid dd strong {
+  font-size: 16.5px;
+}
+
+.g-art-card.is-size-mobile .g-art-card__weapon.is-tall {
+  min-height: 92px;
+  padding: 10px 12px 10px 84px;
+}
+
+.g-art-card.is-size-mobile .g-art-card__weapon-bg {
+  width: 82px;
+  height: 82px;
+}
+
+.g-art-card.is-size-mobile .g-art-card__constellations {
+  padding-left: 0;
+  padding-right: 6px;
+}
+
+.g-art-card.is-size-mobile .g-art-card__const-node {
+  transform: none !important;
+}
+
+.g-art-card.is-size-mobile .g-art-card__talent-node {
+  transform: none !important;
+}
+
 @media (max-width: 860px) {
+  .g-art-card:not(.is-size-pc) {
+    padding: 8px;
+  }
+
+  .g-art-card:not(.is-size-pc) .g-art-card__frame {
+    padding: 13px 12px 10px;
+    gap: 10px;
+  }
+
+  .g-art-card:not(.is-size-pc) .g-art-card__sheet-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .g-art-card:not(.is-size-pc) .g-art-card__hero-top {
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, rgba(8, 10, 22, 0.72) 0%, rgba(8, 10, 22, 0.35) 75%, transparent 100%);
+    backdrop-filter: blur(4px);
+  }
+
+  .g-art-card.is-celestia:not(.is-size-pc) .g-art-card__hero-top {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.45) 75%, transparent 100%);
+  }
+
+  .g-art-card:not(.is-size-pc) .g-art-card__char-name {
+    font-size: 26px;
+  }
+
+  .g-art-card:not(.is-size-pc) .g-art-card__char-meta {
+    font-size: 13.5px;
+  }
+
   .g-art-card:not(.is-size-pc) .g-art-card__top-row.is-original,
   .g-art-card:not(.is-size-pc) .g-art-card__right-mid {
     grid-template-columns: 1fr;
+  }
+
+  .g-art-card:not(.is-size-pc) .g-art-card__score-strip {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 12px 10px 15px;
+  }
+
+  .g-art-card:not(.is-size-pc) .g-art-card__score-head {
+    justify-content: space-between;
+    flex-wrap: nowrap;
+  }
+
+  .g-art-card:not(.is-size-pc) .g-art-card__score-label,
+  .g-art-card:not(.is-size-pc) .g-art-card__basis-pill {
+    white-space: nowrap;
+  }
+
+  .g-art-card:not(.is-size-pc) .g-art-card__score-gauge {
+    max-width: none;
+  }
+
+  .g-art-card:not(.is-size-pc) .g-art-card__score-strip-right {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .g-art-card:not(.is-size-pc) .g-art-card__score-strip-right .g-art-card__score-big strong {
+    font-size: 40px;
+  }
+
+  .g-art-card:not(.is-size-pc) .g-share-card__stats.is-grid {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .g-art-card:not(.is-size-pc) .g-share-card__stats.is-grid > div {
+    padding: 6px 10px;
+  }
+
+  .g-art-card:not(.is-size-pc) .g-share-card__stats.is-grid dt {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .g-art-card:not(.is-size-pc) .g-share-card__stats.is-grid dd strong {
+    font-size: 16.5px;
+  }
+
+  .g-art-card:not(.is-size-pc) .g-art-card__weapon.is-tall {
+    min-height: 92px;
+    padding: 10px 12px 10px 84px;
+  }
+
+  .g-art-card:not(.is-size-pc) .g-art-card__weapon-bg {
+    width: 82px;
+    height: 82px;
+  }
+
+  .g-art-card:not(.is-size-pc) .g-art-card__constellations {
+    padding-left: 0;
+    padding-right: 6px;
+  }
+
+  .g-art-card:not(.is-size-pc) .g-art-card__const-node {
+    transform: none !important;
+  }
+
+  .g-art-card:not(.is-size-pc) .g-art-card__talent-node {
+    transform: none !important;
   }
 }
