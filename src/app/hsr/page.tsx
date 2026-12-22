@@ -67,14 +67,14 @@ export default function HsrPage() {
       <div className="lab-container">
         <header className="h-head">
           <div className="h-head__left">
-            <Link href="/" className="h-back-link">
+            <Link href="/" className="h-back-link h-pc-only">
               ← Lab
             </Link>
             <h1 className="h-title">
               <span className="h-title__star" aria-hidden="true">
                 ✦
               </span>
-              崩壊：スターレイル 遺物スコア＆速度・ダメージ計算機
+              <span>崩壊：スターレイル 計算機</span>
               <Link
                 href="/hsr/faq#changelog"
                 className="h-version-pill"
@@ -84,7 +84,7 @@ export default function HsrPage() {
               </Link>
             </h1>
           </div>
-          <Link href="/genshin" className="h-back-link">
+          <Link href="/genshin" className="h-back-link h-pc-only">
             原神ツールへ →
           </Link>
         </header>

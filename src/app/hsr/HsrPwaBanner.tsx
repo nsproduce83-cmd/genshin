@@ -78,8 +78,8 @@ export default function HsrPwaBanner() {
       }}
     >
       <p className="h-note" style={{ color: "#e2e8f0" }}>
-        <strong style={{ color: "#f3dc9b" }}>スマホアプリ化（PWA）対応：</strong>
-        ホーム画面に追加すると全画面アプリとしてすぐ開けます（iPhoneは共有→「ホーム画面に追加」）。
+        <strong style={{ color: "#f3dc9b" }}>アプリ化対応：</strong>
+        ホーム画面に追加で全画面起動できます
       </p>
       <div style={{ display: "flex", gap: 6 }}>
         {deferredPrompt && (

@@ -334,7 +334,7 @@ export default function HsrCalculator() {
                   className="h-input"
                   value={uidInput}
                   onChange={(e) => setUidInput(e.target.value)}
-                  placeholder="スターレイル UID（9〜10桁の数字）を入力 例：800000000"
+                  placeholder="UID（9〜10桁）を入力"
                   maxLength={10}
                 />
                 <button
@@ -342,7 +342,7 @@ export default function HsrCalculator() {
                   className="h-btn h-btn--primary"
                   disabled={loading}
                 >
-                  {loading ? "取得中..." : "ビルドを取得"}
+                  {loading ? "取得中..." : "取得"}
                 </button>
               </div>
               <div className="h-search-sub">
@@ -351,10 +351,10 @@ export default function HsrCalculator() {
                   className="h-btn h-btn--mini"
                   onClick={handleLoadDemo}
                 >
-                  サンプルで試す（黄泉・ホタル・ロビン・アベンチュリン）
+                  サンプルで試す
                 </button>
                 <p className="h-note">
-                  ※漫遊プロフィールの「サポートキャラ」「星海同行」登録キャラを取得します。
+                  ※漫遊プロフィールの公開キャラを取得
                 </p>
               </div>
             </form>
@@ -464,7 +464,7 @@ export default function HsrCalculator() {
                     className="h-btn h-btn--primary h-btn--mini"
                     onClick={() => setIsShareOpen(true)}
                   >
-                    ✦ ビルドカードを作成・PNG保存
+                    ✦ ビルドカード保存
                   </button>
                 </div>
 
@@ -592,9 +592,9 @@ export default function HsrCalculator() {
                 <section className="h-panel">
                   <div className="h-panel-head">
                     <div>
-                      <span className="h-kicker">RELIC TOTAL SCORE (6 PIECES)</span>
+                      <span className="h-kicker">RELIC SCORE</span>
                       <h2 className="h-panel-title">
-                        {selectedChar.name} 遺物トータルスコア＆計算基準
+                        {selectedChar.name} 遺物スコア
                       </h2>
                     </div>
                     <span className={`h-rank is-${totalRank.tone}`}>
@@ -622,9 +622,7 @@ export default function HsrCalculator() {
                     ))}
                   </div>
                   <p className="h-note" style={{ marginBottom: 14 }}>
-                    計算式：
-                    {HSR_SCORE_BASIS_OPTIONS.find((o) => o.id === scoreBasis)?.formula}
-                    （ランク目安：150pt〜A / 190pt〜S / 220pt〜SS / 250pt〜SS+）
+                    式：{HSR_SCORE_BASIS_OPTIONS.find((o) => o.id === scoreBasis)?.formula}
                   </p>
 
                   <button
@@ -632,7 +630,7 @@ export default function HsrCalculator() {
                     className="h-btn h-btn--primary"
                     onClick={() => setIsShareOpen(true)}
                   >
-                    ✦ 立ち絵ビルドカードを作成・PNG保存
+                    ✦ ビルドカードを作成・保存
                   </button>
                 </section>
               )}
@@ -642,10 +640,8 @@ export default function HsrCalculator() {
                 <section className="h-panel">
                   <div className="h-panel-head">
                     <div>
-                      <span className="h-kicker">CHARACTER &amp; LIGHT CONE</span>
-                      <h2 className="h-panel-title">
-                        {selectedChar.name} ステータス＆光円錐
-                      </h2>
+                      <span className="h-kicker">STATUS &amp; LIGHT CONE</span>
+                      <h2 className="h-panel-title">ステータス＆光円錐</h2>
                     </div>
                     <span className="h-note">
                       {selectedChar.elementLabel} ／ {selectedChar.pathLabel}
@@ -757,8 +753,8 @@ export default function HsrCalculator() {
                 <section className="h-panel">
                   <div className="h-panel-head">
                     <div>
-                      <span className="h-kicker">RELICS &amp; ORNAMENTS</span>
-                      <h2 className="h-panel-title">遺物＆オーナメント内訳（6部位）</h2>
+                      <span className="h-kicker">RELICS</span>
+                      <h2 className="h-panel-title">遺物（6部位）</h2>
                     </div>
                     <span className="h-note">合計 {totalScore.toFixed(1)} pt</span>
                   </div>
@@ -816,10 +812,8 @@ export default function HsrCalculator() {
                 <section className="h-panel">
                   <div className="h-panel-head">
                     <div>
-                      <span className="h-kicker">SPEED &amp; ACTION VALUE</span>
-                      <h2 className="h-panel-title">
-                        {selectedChar.name} 速度＆裏庭ラウンド行動回数
-                      </h2>
+                      <span className="h-kicker">SPEED &amp; AV</span>
+                      <h2 className="h-panel-title">速度・行動回数</h2>
                     </div>
                   </div>
 
@@ -1077,9 +1071,9 @@ export default function HsrCalculator() {
             <section className="h-panel">
               <div className="h-panel-head">
                 <div>
-                  <span className="h-kicker">4-PARTY BUILDER &amp; SPEED ORDER</span>
+                  <span className="h-kicker">4-PARTY</span>
                   <h2 className="h-panel-title">
-                    4人編成＆行動順チェック（{partyMembers.length}/4人）
+                    4人編成（{partyMembers.length}/4）
                   </h2>
                 </div>
                 <button
@@ -1088,7 +1082,7 @@ export default function HsrCalculator() {
                   disabled={partyMembers.length === 0}
                   onClick={() => setIsPartyCardOpen(true)}
                 >
-                  ✦ 編成カットインカード作成
+                  ✦ 編成カード作成
                 </button>
               </div>
 

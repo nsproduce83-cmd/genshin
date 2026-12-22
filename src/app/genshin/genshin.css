@@ -43,6 +43,33 @@ body:has(.g-theme) .lab-header__main-site:hover {
   color: #1f2b44;
 }
 
+body:has(.g-theme) .lab-header__burger {
+  border-color: rgba(197, 160, 89, 0.45);
+  background: rgba(255, 255, 255, 0.8);
+}
+
+body:has(.g-theme) .lab-header__burger span {
+  background: #463a2a;
+}
+
+body:has(.g-theme) .lab-mobile-menu {
+  background: rgba(252, 249, 242, 0.98);
+  border-top-color: rgba(197, 160, 89, 0.32);
+}
+
+body:has(.g-theme) .lab-mobile-menu__label {
+  color: #8f7240;
+}
+
+body:has(.g-theme) .lab-mobile-menu a {
+  color: #2f261b;
+  background: rgba(197, 160, 89, 0.1);
+}
+
+body:has(.g-theme) .lab-mobile-menu a:hover {
+  background: rgba(197, 160, 89, 0.22);
+}
+
 body:has(.g-theme) .lab-footer {
   position: relative;
   z-index: 1;
@@ -5685,6 +5712,11 @@ body:has(.g-char-dock) .lab-footer {
 }
 
 @media (max-width: 768px) {
+  .g-compact-back,
+  .g-kicker {
+    display: none;
+  }
+
   .g-subpage-links {
     grid-template-columns: 1fr;
     gap: 10px;

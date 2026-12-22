@@ -208,7 +208,7 @@ export default function HsrRankingSection({
       <div className="h-panel-head">
         <div>
           <span className="h-kicker">SCORE RANKING</span>
-          <h2 className="h-panel-title">キャラ＆編成スコアランキング</h2>
+          <h2 className="h-panel-title">スコアランキング</h2>
         </div>
         <div className="h-rank-seg" role="tablist">
           <button
@@ -251,7 +251,7 @@ export default function HsrRankingSection({
               disabled={!selectedChar}
               onClick={() => openConfirmModal("char")}
             >
-              🏆 {selectedChar?.name ?? "選択キャラ"} を全国登録（{totalScore.toFixed(1)}pt）
+              {selectedChar?.name ?? "キャラ"}を登録（{totalScore.toFixed(1)}pt）
             </button>
             <button
               type="button"
@@ -259,13 +259,11 @@ export default function HsrRankingSection({
               disabled={partyMembers.length < 2}
               onClick={() => openConfirmModal("party")}
             >
-              ⚔ 現在の{partyMembers.length}人編成を全国登録
+              {partyMembers.length}人編成を登録
             </button>
           </>
         ) : (
-          <p className="h-note">
-            ※ご自身のUIDを取得すると、キャラや4人編成を全国ランキングへ登録できます（デモ表示中は登録不可）。
-          </p>
+          <p className="h-note">※自分のUID取得で全国ランキング登録可能</p>
         )}
       </div>
 

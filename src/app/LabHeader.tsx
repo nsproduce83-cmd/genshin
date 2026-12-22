@@ -9,12 +9,22 @@ export default function LabHeader() {
   const isGenshin = pathname?.startsWith("/genshin");
   const isHsr = pathname?.startsWith("/hsr");
   const [hidden, setHidden] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const lastScrollY = useRef(0);
+
+  // ページ遷移したらモバイルメニューを閉じる
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     lastScrollY.current = window.scrollY;
 
     const handleScroll = () => {
+      if (menuOpen) {
+        setHidden(false);
+        return;
+      }
       const currentY = Math.max(0, window.scrollY);
       const delta = currentY - lastScrollY.current;
 
@@ -39,7 +49,7 @@ export default function LabHeader() {
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [menuOpen]);
 
   return (
     <header className={`lab-header ${hidden ? "is-hidden" : ""}`}>
@@ -48,9 +58,12 @@ export default function LabHeader() {
           <strong>NSproduce</strong>
           <span>LAB</span>
         </Link>
+
+        {/* PC用横並びナビ */}
         <nav className="lab-header__nav" aria-label="ラボナビゲーション">
           {isGenshin ? (
             <>
+              <Link href="/hsr">スタレ計算機</Link>
               <a
                 href="https://genshin.hoyoverse.com/ja/"
                 target="_blank"
@@ -70,6 +83,7 @@ export default function LabHeader() {
             </>
           ) : isHsr ? (
             <>
+              <Link href="/genshin">原神計算機</Link>
               <a
                 href="https://hsr.hoyoverse.com/ja-jp/home"
                 target="_blank"
@@ -102,7 +116,114 @@ export default function LabHeader() {
             </>
           )}
         </nav>
+
+        {/* モバイル用ハンバーガーボタン */}
+        <button
+          type="button"
+          className={`lab-header__burger ${menuOpen ? "is-open" : ""}`}
+          aria-expanded={menuOpen}
+          aria-label={menuOpen ? "メニューを閉じる" : "メニューを開く"}
+          onClick={() => setMenuOpen((prev) => !prev)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
       </div>
+
+      {/* モバイル用ドロップダウンメニュー */}
+      {menuOpen && (
+        <nav
+          className="lab-mobile-menu"
+          aria-label="モバイルナビゲーション"
+        >
+          <div className="lab-mobile-menu__group">
+            <span className="lab-mobile-menu__label">TOOLS</span>
+            <Link href="/" onClick={() => setMenuOpen(false)}>
+              NSproduce Lab トップ
+            </Link>
+            <Link href="/genshin" onClick={() => setMenuOpen(false)}>
+              原神 ビルド＆スコア計算機
+            </Link>
+            <Link href="/hsr" onClick={() => setMenuOpen(false)}>
+              崩壊：スターレイル 遺物スコア計算機
+            </Link>
+          </div>
+
+          {isGenshin && (
+            <div className="lab-mobile-menu__group">
+              <span className="lab-mobile-menu__label">GENSHIN LINKS</span>
+              <Link href="/genshin/comments" onClick={() => setMenuOpen(false)}>
+                みんなのコメント・掲示板
+              </Link>
+              <Link href="/genshin/faq" onClick={() => setMenuOpen(false)}>
+                よくある質問・計算式ガイド
+              </Link>
+              <a
+                href="https://genshin.hoyoverse.com/ja/"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMenuOpen(false)}
+              >
+                原神 公式サイト ↗
+              </a>
+              <a
+                href="https://sdk.hoyoverse.com/payment/genshin/index.html#/"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMenuOpen(false)}
+              >
+                公式チャージセンター ↗
+              </a>
+            </div>
+          )}
+
+          {isHsr && (
+            <div className="lab-mobile-menu__group">
+              <span className="lab-mobile-menu__label">STAR RAIL LINKS</span>
+              <Link href="/hsr/comments" onClick={() => setMenuOpen(false)}>
+                みんなのコメント・掲示板
+              </Link>
+              <Link href="/hsr/faq" onClick={() => setMenuOpen(false)}>
+                よくある質問・計算式ガイド
+              </Link>
+              <a
+                href="https://hsr.hoyoverse.com/ja-jp/home"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMenuOpen(false)}
+              >
+                崩壊：スターレイル 公式サイト ↗
+              </a>
+              <a
+                href="https://sdk.hoyoverse.com/payment/hsr/index.html#/"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMenuOpen(false)}
+              >
+                公式チャージセンター ↗
+              </a>
+            </div>
+          )}
+
+          {!isGenshin && !isHsr && (
+            <div className="lab-mobile-menu__group">
+              <span className="lab-mobile-menu__label">SITE</span>
+              <a
+                href="https://www.nsproduce.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMenuOpen(false)}
+              >
+                NSproduce 公式サイト ↗
+              </a>
+              <Link href="/privacy" onClick={() => setMenuOpen(false)}>
+                プライバシーポリシー
+              </Link>
+            </div>
+          )}
+        </nav>
+      )}
     </header>
   );
 }

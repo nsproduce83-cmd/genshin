@@ -7,6 +7,33 @@ body:has(.h-theme) .lab-header {
   border-bottom: 1px solid rgba(216, 180, 103, 0.28);
 }
 
+body:has(.h-theme) .lab-header__burger {
+  border-color: rgba(216, 180, 103, 0.42);
+  background: rgba(216, 180, 103, 0.08);
+}
+
+body:has(.h-theme) .lab-header__burger span {
+  background: #f3dc9b;
+}
+
+body:has(.h-theme) .lab-mobile-menu {
+  background: rgba(11, 15, 31, 0.97);
+  border-top-color: rgba(216, 180, 103, 0.28);
+}
+
+body:has(.h-theme) .lab-mobile-menu__label {
+  color: #e4c378;
+}
+
+body:has(.h-theme) .lab-mobile-menu a {
+  color: #fffaf0;
+  background: rgba(216, 180, 103, 0.08);
+}
+
+body:has(.h-theme) .lab-mobile-menu a:hover {
+  background: rgba(216, 180, 103, 0.18);
+}
+
 body:has(.h-theme) .lab-footer {
   position: relative;
   z-index: 1;
@@ -1750,18 +1777,26 @@ body:has(.h-theme) .lab-footer a {
 }
 
 @media (max-width: 768px) {
+  .h-pc-only {
+    display: none !important;
+  }
+
+  .h-kicker {
+    display: none;
+  }
+
   .h-main {
-    padding: 14px 0 88px;
+    padding: 12px 0 88px;
   }
 
   .h-head {
-    gap: 8px;
-    margin-bottom: 12px;
+    gap: 6px;
+    margin-bottom: 10px;
   }
 
   .h-title {
-    font-size: 16px;
-    line-height: 1.35;
+    font-size: 15.5px;
+    line-height: 1.3;
   }
 
   .h-panel {

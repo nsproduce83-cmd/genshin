@@ -60,7 +60,7 @@ export default function HsrPrBanner() {
               <path d="M16 10a4 4 0 0 1-8 0" />
             </svg>
           </span>
-          <h2 className="h-pr-title">スターレイルが快適になるおすすめアイテム</h2>
+          <h2 className="h-pr-title">快適プレイおすすめアイテム</h2>
         </div>
         <div style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
           <span className="h-pr-badge">PR</span>
@@ -74,7 +74,7 @@ export default function HsrPrBanner() {
         <div className="h-pr-body">
           <div className="h-pr-meta">
             <p className="h-note">
-              ※広告（PR）リンクを含みます（全{GENSHIN_AFFILIATE_ITEMS.length}種から2件をピックアップ）。
+              PR：全{GENSHIN_AFFILIATE_ITEMS.length}種から2件表示
             </p>
             <button
               type="button"
