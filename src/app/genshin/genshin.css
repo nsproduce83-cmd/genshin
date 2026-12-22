@@ -7749,4 +7749,22 @@ body:has(.g-char-dock) .lab-footer {
   .g-art-card:not(.is-size-pc) .g-art-card__talent-node {
     transform: none !important;
   }
+
+  .g-art-card,
+  .g-art-card.is-tilting {
+    transform: none !important;
+  }
+
+  .g-art-card .g-foil-layer {
+    display: none !important;
+  }
+}
+
+.g-art-card.is-size-mobile,
+.g-art-card.is-size-mobile.is-tilting {
+  transform: none !important;
+}
+
+.g-art-card.is-size-mobile .g-foil-layer {
+  display: none !important;
 }

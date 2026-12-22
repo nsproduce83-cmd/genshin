@@ -518,7 +518,15 @@ export default function ScoreShareCardModal({
 
   const handleCardPointerMove = (e: React.PointerEvent<HTMLElement>) => {
     const el = cardRef.current;
-    if (!el || activeRankTier === "normal") return;
+    if (
+      !el ||
+      activeRankTier === "normal" ||
+      cardSize === "mobile" ||
+      e.pointerType === "touch" ||
+      (typeof window !== "undefined" && window.innerWidth <= 860)
+    ) {
+      return;
+    }
     const rect = el.getBoundingClientRect();
     const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
