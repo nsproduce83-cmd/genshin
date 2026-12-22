@@ -16,6 +16,12 @@ import type {
   ZzzPlayerResponse,
   ZzzScoreBasis,
 } from "@/libs/zzz/types";
+import {
+  ZZZ_EFFECTIVE_STAT_META,
+  type ZzzEffectiveStatKey,
+  calcZzzCustomDiscScore,
+  getZzzEffectiveGuide,
+} from "@/libs/zzz/effectiveStats";
 import ZzzDiscScannerSection from "./ZzzDiscScannerSection";
 import ZzzPartyCardModal from "./ZzzPartyCardModal";
 import ZzzRankingSection from "./ZzzRankingSection";
@@ -219,13 +225,78 @@ export default function ZzzCalculator() {
     });
   };
 
+  const [useCustomEffective, setUseCustomEffective] = useState(false);
+  const [customEffectiveStats, setCustomEffectiveStats] = useState<
+    ZzzEffectiveStatKey[]
+  >(["crit_rate", "crit_dmg", "atk_pct", "atk"]);
+
+  const effectiveGuide = useMemo(
+    () => (selectedAgent ? getZzzEffectiveGuide(selectedAgent) : null),
+    [selectedAgent]
+  );
+
+  useEffect(() => {
+    if (!selectedAgent || !effectiveGuide) return;
+    try {
+      const raw = window.localStorage.getItem("nsproduce_zzz_custom_stats_v1");
+      const map = raw ? (JSON.parse(raw) as Record<string, ZzzEffectiveStatKey[]>) : {};
+      const saved = map[String(selectedAgent.id)];
+      if (Array.isArray(saved) && saved.length > 0) {
+        setCustomEffectiveStats(saved);
+        setUseCustomEffective(true);
+        return;
+      }
+    } catch {
+      // ignore
+    }
+    setCustomEffectiveStats(effectiveGuide.effectiveStats);
+    setUseCustomEffective(false);
+  }, [selectedAgent, effectiveGuide]);
+
+  const handleToggleEffectiveStat = (key: ZzzEffectiveStatKey) => {
+    if (!selectedAgent) return;
+    setUseCustomEffective(true);
+    setCustomEffectiveStats((prev) => {
+      const next = prev.includes(key)
+        ? prev.filter((k) => k !== key)
+        : [...prev, key];
+      try {
+        const raw = window.localStorage.getItem("nsproduce_zzz_custom_stats_v1");
+        const map = raw ? (JSON.parse(raw) as Record<string, ZzzEffectiveStatKey[]>) : {};
+        map[String(selectedAgent.id)] = next;
+        window.localStorage.setItem("nsproduce_zzz_custom_stats_v1", JSON.stringify(map));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const handleResetEffectiveStats = () => {
+    if (!selectedAgent || !effectiveGuide) return;
+    setCustomEffectiveStats(effectiveGuide.effectiveStats);
+    setUseCustomEffective(false);
+    try {
+      const raw = window.localStorage.getItem("nsproduce_zzz_custom_stats_v1");
+      if (raw) {
+        const map = JSON.parse(raw) as Record<string, ZzzEffectiveStatKey[]>;
+        delete map[String(selectedAgent.id)];
+        window.localStorage.setItem("nsproduce_zzz_custom_stats_v1", JSON.stringify(map));
+      }
+    } catch {
+      // ignore
+    }
+  };
+
   const discScores = useMemo(() => {
     if (!selectedAgent) return [];
     return selectedAgent.discs.map((disc) => ({
       disc,
-      score: calcZzzDiscScore(disc, scoreBasis),
+      score: useCustomEffective
+        ? calcZzzCustomDiscScore(disc, customEffectiveStats)
+        : calcZzzDiscScore(disc, scoreBasis),
     }));
-  }, [selectedAgent, scoreBasis]);
+  }, [selectedAgent, scoreBasis, useCustomEffective, customEffectiveStats]);
 
   const totalScore = useMemo(() => {
     const sum = discScores.reduce((acc, d) => acc + d.score, 0);
@@ -636,7 +707,10 @@ export default function ZzzCalculator() {
                       id="z-main-basis-select"
                       className="z-basis-select"
                       value={scoreBasis}
-                      onChange={(e) => setScoreBasis(e.target.value as ZzzScoreBasis)}
+                      onChange={(e) => {
+                        setScoreBasis(e.target.value as ZzzScoreBasis);
+                        setUseCustomEffective(false);
+                      }}
                     >
                       {ZZZ_SCORE_BASIS_OPTIONS.map((opt) => (
                         <option key={opt.id} value={opt.id}>
@@ -645,9 +719,62 @@ export default function ZzzCalculator() {
                       ))}
                     </select>
                   </div>
-                  <p className="z-note" style={{ marginBottom: 14 }}>
-                    式：{ZZZ_SCORE_BASIS_OPTIONS.find((o) => o.id === scoreBasis)?.formula}
+                  <p className="z-note" style={{ marginBottom: 12 }}>
+                    {useCustomEffective
+                      ? `カスタム計算中：${customEffectiveStats
+                          .map(
+                            (k) =>
+                              ZZZ_EFFECTIVE_STAT_META.find((m) => m.key === k)
+                                ?.label ?? k
+                          )
+                          .join(" + ") || "未選択"}`
+                      : `式：${ZZZ_SCORE_BASIS_OPTIONS.find((o) => o.id === scoreBasis)?.formula}`}
                   </p>
+
+                  {effectiveGuide && (
+                    <div className="z-effective-guide">
+                      <div className="z-effective-guide__head">
+                        <div className="z-effective-guide__meta">
+                          <span className="z-effective-role-badge">
+                            ✦ {effectiveGuide.roleLabel}
+                          </span>
+                          <small>{effectiveGuide.mainStatHint}</small>
+                        </div>
+                        {useCustomEffective && (
+                          <button
+                            type="button"
+                            className="z-btn z-btn--mini"
+                            onClick={handleResetEffectiveStats}
+                          >
+                            標準に戻す
+                          </button>
+                        )}
+                      </div>
+                      <div
+                        className="z-effective-toggles"
+                        role="group"
+                        aria-label="有効ステータスのカスタムON/OFF"
+                      >
+                        {ZZZ_EFFECTIVE_STAT_META.map((stat) => {
+                          const isChecked = customEffectiveStats.includes(stat.key);
+                          const isRec = effectiveGuide.effectiveStats.includes(stat.key);
+                          return (
+                            <button
+                              key={stat.key}
+                              type="button"
+                              aria-pressed={isChecked}
+                              className={`z-effective-toggle ${isChecked ? "is-on" : ""}`}
+                              onClick={() => handleToggleEffectiveStat(stat.key)}
+                            >
+                              <span>{isChecked ? "✓" : "+"}</span>
+                              <strong>{stat.label}</strong>
+                              {isRec && <em>推奨</em>}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
 
                   <button
                     type="button"

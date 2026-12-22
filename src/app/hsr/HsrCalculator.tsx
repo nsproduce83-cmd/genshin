@@ -19,6 +19,12 @@ import type {
   HsrScalingStat,
   HsrScoreBasis,
 } from "@/libs/hsr/types";
+import {
+  HSR_EFFECTIVE_STAT_META,
+  type HsrEffectiveStatKey,
+  calcHsrCustomRelicScore,
+  getHsrEffectiveGuide,
+} from "@/libs/hsr/effectiveStats";
 import HsrPartyCardModal from "./HsrPartyCardModal";
 import HsrRankingSection from "./HsrRankingSection";
 import HsrRelicScannerSection from "./HsrRelicScannerSection";
@@ -211,13 +217,78 @@ export default function HsrCalculator() {
     });
   };
 
+  const [useCustomEffective, setUseCustomEffective] = useState(false);
+  const [customEffectiveStats, setCustomEffectiveStats] = useState<
+    HsrEffectiveStatKey[]
+  >(["crit_rate", "crit_dmg", "atk_pct", "spd"]);
+
+  const effectiveGuide = useMemo(
+    () => (selectedChar ? getHsrEffectiveGuide(selectedChar) : null),
+    [selectedChar]
+  );
+
+  useEffect(() => {
+    if (!selectedChar || !effectiveGuide) return;
+    try {
+      const raw = window.localStorage.getItem("nsproduce_hsr_custom_stats_v1");
+      const map = raw ? (JSON.parse(raw) as Record<string, HsrEffectiveStatKey[]>) : {};
+      const saved = map[selectedChar.id];
+      if (Array.isArray(saved) && saved.length > 0) {
+        setCustomEffectiveStats(saved);
+        setUseCustomEffective(true);
+        return;
+      }
+    } catch {
+      // ignore
+    }
+    setCustomEffectiveStats(effectiveGuide.effectiveStats);
+    setUseCustomEffective(false);
+  }, [selectedChar, effectiveGuide]);
+
+  const handleToggleEffectiveStat = (key: HsrEffectiveStatKey) => {
+    if (!selectedChar) return;
+    setUseCustomEffective(true);
+    setCustomEffectiveStats((prev) => {
+      const next = prev.includes(key)
+        ? prev.filter((k) => k !== key)
+        : [...prev, key];
+      try {
+        const raw = window.localStorage.getItem("nsproduce_hsr_custom_stats_v1");
+        const map = raw ? (JSON.parse(raw) as Record<string, HsrEffectiveStatKey[]>) : {};
+        map[selectedChar.id] = next;
+        window.localStorage.setItem("nsproduce_hsr_custom_stats_v1", JSON.stringify(map));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const handleResetEffectiveStats = () => {
+    if (!selectedChar || !effectiveGuide) return;
+    setCustomEffectiveStats(effectiveGuide.effectiveStats);
+    setUseCustomEffective(false);
+    try {
+      const raw = window.localStorage.getItem("nsproduce_hsr_custom_stats_v1");
+      if (raw) {
+        const map = JSON.parse(raw) as Record<string, HsrEffectiveStatKey[]>;
+        delete map[selectedChar.id];
+        window.localStorage.setItem("nsproduce_hsr_custom_stats_v1", JSON.stringify(map));
+      }
+    } catch {
+      // ignore
+    }
+  };
+
   const relicScores = useMemo(() => {
     if (!selectedChar) return [];
     return selectedChar.relics.map((relic) => ({
       relic,
-      score: calcHsrRelicScore(relic, scoreBasis),
+      score: useCustomEffective
+        ? calcHsrCustomRelicScore(relic, customEffectiveStats)
+        : calcHsrRelicScore(relic, scoreBasis),
     }));
-  }, [selectedChar, scoreBasis]);
+  }, [selectedChar, scoreBasis, useCustomEffective, customEffectiveStats]);
 
   const totalScore = useMemo(() => {
     const sum = relicScores.reduce((acc, r) => acc + r.score, 0);
@@ -661,7 +732,10 @@ export default function HsrCalculator() {
                       id="h-main-basis-select"
                       className="h-basis-select"
                       value={scoreBasis}
-                      onChange={(e) => setScoreBasis(e.target.value as HsrScoreBasis)}
+                      onChange={(e) => {
+                        setScoreBasis(e.target.value as HsrScoreBasis);
+                        setUseCustomEffective(false);
+                      }}
                     >
                       <optgroup label="アタッカー向け（会心あり）">
                         {HSR_SCORE_BASIS_OPTIONS.filter(
@@ -683,9 +757,62 @@ export default function HsrCalculator() {
                       </optgroup>
                     </select>
                   </div>
-                  <p className="h-note" style={{ marginBottom: 14 }}>
-                    式：{HSR_SCORE_BASIS_OPTIONS.find((o) => o.id === scoreBasis)?.formula}
+                  <p className="h-note" style={{ marginBottom: 12 }}>
+                    {useCustomEffective
+                      ? `カスタム計算中：${customEffectiveStats
+                          .map(
+                            (k) =>
+                              HSR_EFFECTIVE_STAT_META.find((m) => m.key === k)
+                                ?.label ?? k
+                          )
+                          .join(" + ") || "未選択"}`
+                      : `式：${HSR_SCORE_BASIS_OPTIONS.find((o) => o.id === scoreBasis)?.formula}`}
                   </p>
+
+                  {effectiveGuide && (
+                    <div className="h-effective-guide">
+                      <div className="h-effective-guide__head">
+                        <div className="h-effective-guide__meta">
+                          <span className="h-effective-role-badge">
+                            ✦ {effectiveGuide.roleLabel}
+                          </span>
+                          <small>{effectiveGuide.mainStatHint}</small>
+                        </div>
+                        {useCustomEffective && (
+                          <button
+                            type="button"
+                            className="h-btn h-btn--mini"
+                            onClick={handleResetEffectiveStats}
+                          >
+                            標準に戻す
+                          </button>
+                        )}
+                      </div>
+                      <div
+                        className="h-effective-toggles"
+                        role="group"
+                        aria-label="有効ステータスのカスタムON/OFF"
+                      >
+                        {HSR_EFFECTIVE_STAT_META.map((stat) => {
+                          const isChecked = customEffectiveStats.includes(stat.key);
+                          const isRec = effectiveGuide.effectiveStats.includes(stat.key);
+                          return (
+                            <button
+                              key={stat.key}
+                              type="button"
+                              aria-pressed={isChecked}
+                              className={`h-effective-toggle ${isChecked ? "is-on" : ""}`}
+                              onClick={() => handleToggleEffectiveStat(stat.key)}
+                            >
+                              <span>{isChecked ? "✓" : "+"}</span>
+                              <strong>{stat.label}</strong>
+                              {isRec && <em>推奨</em>}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
 
                   <button
                     type="button"
