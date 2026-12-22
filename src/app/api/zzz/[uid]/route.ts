@@ -188,15 +188,29 @@ const PROP_META: Record<
 const ELEM_MAP: Record<string, { type: ZzzElementType; label: string }> = {
   Physics: { type: "Physical", label: "物理" },
   Physical: { type: "Physical", label: "物理" },
+  HonedEdge: { type: "Physical", label: "凛刃" },
   Fire: { type: "Fire", label: "炎" },
+  Blaze: { type: "Fire", label: "燎源" },
   Ice: { type: "Ice", label: "氷" },
   Frost: { type: "Frost", label: "霜烈" },
+  IceFrost: { type: "Frost", label: "霜烈" },
   Elec: { type: "Electric", label: "電気" },
   Electric: { type: "Electric", label: "電気" },
   Ether: { type: "Ether", label: "エーテル" },
   AuricInk: { type: "AuricInk", label: "玄墨" },
+  Auric: { type: "AuricInk", label: "玄墨" },
   Ink: { type: "AuricInk", label: "玄墨" },
   XuanMo: { type: "AuricInk", label: "玄墨" },
+  Wind: { type: "Wind", label: "風" },
+  Anemo: { type: "Wind", label: "風" },
+  Gale: { type: "Wind", label: "風" },
+  Lumina: { type: "Lumina", label: "流明" },
+  Lumen: { type: "Lumina", label: "流明" },
+  Light: { type: "Lumina", label: "流明" },
+  Flux: { type: "Lumina", label: "流明" },
+  Radiant: { type: "Lumina", label: "流明" },
+  LiuMing: { type: "Lumina", label: "流明" },
+  FlowLight: { type: "Lumina", label: "流明" },
 };
 
 const SPEC_MAP: Record<string, { type: ZzzSpecialtyType; label: string }> = {
@@ -208,6 +222,62 @@ const SPEC_MAP: Record<string, { type: ZzzSpecialtyType; label: string }> = {
   Rupture: { type: "Rupture", label: "命破" },
   Sheer: { type: "Rupture", label: "命破" },
 };
+
+function resolveElementInfo(
+  rawKey: string | undefined,
+  charName: string,
+  locs: Record<string, string>
+): { type: ZzzElementType; label: string } {
+  if (rawKey) {
+    if (ELEM_MAP[rawKey]) return ELEM_MAP[rawKey];
+    const lower = rawKey.toLowerCase();
+    for (const [k, v] of Object.entries(ELEM_MAP)) {
+      if (k.toLowerCase() === lower) return v;
+    }
+    if (lower.includes("wind") || lower.includes("gale") || lower.includes("anemo")) {
+      return { type: "Wind", label: "風" };
+    }
+    if (lower.includes("lum") || lower.includes("light") || lower.includes("radiant") || lower.includes("flux")) {
+      return { type: "Lumina", label: "流明" };
+    }
+    if (lower.includes("ink") || lower.includes("auric") || lower.includes("xuan")) {
+      return { type: "AuricInk", label: "玄墨" };
+    }
+    if (lower.includes("frost")) {
+      return { type: "Frost", label: "霜烈" };
+    }
+    if (lower.includes("edge") || lower.includes("blade") || lower.includes("honed") || lower.includes("sword")) {
+      return { type: "Physical", label: "凛刃" };
+    }
+  }
+  if (charName.includes("瞬光")) return { type: "Physical", label: "凛刃" };
+  if (charName.includes("レミエール")) return { type: "Lumina", label: "流明" };
+  if (charName.includes("儀玄") || charName.includes("イーシェン")) {
+    return { type: "AuricInk", label: "玄墨" };
+  }
+  if (charName.includes("雅")) return { type: "Frost", label: "霜烈" };
+  if (rawKey) {
+    return { type: "Unknown", label: locs[rawKey] || rawKey };
+  }
+  return { type: "Unknown", label: "属性" };
+}
+
+function resolveSpecialtyInfo(
+  rawSpec: string | undefined,
+  charName: string,
+  locs: Record<string, string>
+): { type: ZzzSpecialtyType; label: string } {
+  if (rawSpec && SPEC_MAP[rawSpec]) return SPEC_MAP[rawSpec];
+  if (charName.includes("瞬光")) return { type: "Attack", label: "強攻" };
+  if (charName.includes("レミエール")) return { type: "Anomaly", label: "異常" };
+  if (charName.includes("儀玄") || charName.includes("イーシェン")) {
+    return { type: "Rupture", label: "命破" };
+  }
+  if (rawSpec) {
+    return { type: "Unknown", label: locs[rawSpec] || rawSpec };
+  }
+  return { type: "Unknown", label: "特性" };
+}
 
 function proxyZzzImage(path?: string): string {
   if (!path) return "";
@@ -306,16 +376,16 @@ export async function GET(
         rawNameKey ||
         hChar?.EN ||
         `Agent:${id}`;
-      const elemInfo =
-        ELEM_MAP[meta?.ElementTypes?.[0] ?? ""] ?? {
-          type: "Unknown" as ZzzElementType,
-          label: "不明",
-        };
-      const specInfo =
-        SPEC_MAP[meta?.ProfessionType ?? ""] ?? {
-          type: "Unknown" as ZzzSpecialtyType,
-          label: "不明",
-        };
+      const elemInfo = resolveElementInfo(
+        meta?.ElementTypes?.[0],
+        name,
+        store.locs
+      );
+      const specInfo = resolveSpecialtyInfo(
+        meta?.ProfessionType,
+        name,
+        store.locs
+      );
 
       const discs: ZzzDisc[] = (av.EquippedList ?? [])
         .map((eq, idx) => {

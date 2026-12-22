@@ -6,6 +6,8 @@ export type ZzzElementType =
   | "Ether"
   | "Frost"
   | "AuricInk" // 玄墨
+  | "Wind" // 風
+  | "Lumina" // 流明
   | "Unknown";
 
 export type ZzzSpecialtyType =

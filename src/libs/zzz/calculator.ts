@@ -15,6 +15,8 @@ export const ZZZ_ELEMENT_COLORS: Record<ZzzElementType, string> = {
   Electric: "#3b82f6",
   Ether: "#ec4899",
   AuricInk: "#d9a441",
+  Wind: "#34d399",
+  Lumina: "#fde68a",
   Unknown: "#94a3b8",
 };
 
