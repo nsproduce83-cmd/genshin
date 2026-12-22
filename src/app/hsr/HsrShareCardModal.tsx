@@ -554,9 +554,21 @@ export default function HsrShareCardModal({
           relic.substats.slice(0, 4).forEach((sub, si) => {
             const sy = ry + 84 + si * 20;
             const hi = isHighlightedSub(sub.field, scoreBasis);
+            const ups = sub.count && sub.count > 1 ? sub.count - 1 : 0;
             ctx.fillStyle = hi ? "#ffffff" : "#94a3b8";
             ctx.font = `${hi ? 700 : 500} 13px ${JP_FONT}`;
             ctx.fillText(sub.label, rx + 16, sy);
+            if (ups > 0) {
+              const lw = ctx.measureText(sub.label).width;
+              drawRoundedRect(ctx, rx + 21 + lw, sy - 11, 24, 14, 4);
+              ctx.fillStyle = ups >= 3 ? "rgba(253, 224, 71, 0.28)" : "rgba(255, 255, 255, 0.12)";
+              ctx.fill();
+              ctx.fillStyle = ups >= 3 ? "#fde047" : "#f3dc9b";
+              ctx.font = `800 10px ${NUM_FONT}`;
+              ctx.textAlign = "center";
+              ctx.fillText(`+${ups}`, rx + 33 + lw, sy - 0.5);
+              ctx.textAlign = "left";
+            }
             ctx.fillStyle = hi ? "#fde047" : "#e2e8f0";
             ctx.font = `800 14.5px ${NUM_FONT}`;
             ctx.textAlign = "right";
@@ -930,9 +942,21 @@ export default function HsrShareCardModal({
           relic.substats.slice(0, 4).forEach((sub, si) => {
             const sy = ry + 78 + si * 18;
             const hi = isHighlightedSub(sub.field, scoreBasis);
+            const ups = sub.count && sub.count > 1 ? sub.count - 1 : 0;
             ctx.fillStyle = hi ? "#ffffff" : "#9aa7c4";
             ctx.font = `${hi ? 700 : 500} 13px ${JP_FONT}`;
             ctx.fillText(sub.label, rx + 16, sy);
+            if (ups > 0) {
+              const lw = ctx.measureText(sub.label).width;
+              drawRoundedRect(ctx, rx + 21 + lw, sy - 11, 24, 14, 4);
+              ctx.fillStyle = ups >= 3 ? "rgba(253, 224, 71, 0.28)" : "rgba(255, 255, 255, 0.12)";
+              ctx.fill();
+              ctx.fillStyle = ups >= 3 ? "#fde047" : "#f3dc9b";
+              ctx.font = `800 10px ${NUM_FONT}`;
+              ctx.textAlign = "center";
+              ctx.fillText(`+${ups}`, rx + 33 + lw, sy - 0.5);
+              ctx.textAlign = "left";
+            }
             ctx.fillStyle = hi ? "#fde047" : "#e2e8f0";
             ctx.font = `800 14.5px ${NUM_FONT}`;
             ctx.textAlign = "right";

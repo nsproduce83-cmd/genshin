@@ -161,6 +161,50 @@ function drawZzzLock(ctx: CanvasRenderingContext2D, cx: number, cy: number, colo
   ctx.restore();
 }
 
+function drawFallbackDisc(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  r: number,
+  accent: string
+) {
+  ctx.save();
+  const g = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.25, r * 0.1, cx, cy, r);
+  g.addColorStop(0, "#2f3545");
+  g.addColorStop(0.6, "#161923");
+  g.addColorStop(1, "#0b0c10");
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.strokeStyle = `${accent}88`;
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+
+  ctx.strokeStyle = "rgba(255,255,255,0.14)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.76, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.56, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.34, 0, Math.PI * 2);
+  ctx.fillStyle = "#1c202c";
+  ctx.fill();
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.11, 0, Math.PI * 2);
+  ctx.fillStyle = accent;
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawZzzStatIcon(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -479,25 +523,27 @@ export default function ZzzShareCardModal({
                   ? "#38bdf8"
                   : "#9ca3af";
           const dImg = discImgs[idx];
-          const headX = dImg ? rx + 70 : rx + 16;
+          const headX = rx + 70;
 
           drawRoundedRect(ctx, rx, ry, rw, rh, 14);
           ctx.fillStyle = "rgba(18, 20, 27, 0.94)";
           ctx.fill();
 
+          ctx.save();
+          drawRoundedRect(ctx, rx, ry, rw, rh, 14);
+          ctx.clip();
+          ctx.globalAlpha = 0.82;
           if (dImg) {
-            ctx.save();
-            drawRoundedRect(ctx, rx, ry, rw, rh, 14);
-            ctx.clip();
-            ctx.globalAlpha = 0.82;
             ctx.drawImage(dImg, rx - 8, ry - 10, 94, 94);
-            const dFade = ctx.createRadialGradient(rx + 32, ry + 32, 16, rx + 32, ry + 32, 90);
-            dFade.addColorStop(0, "rgba(18, 20, 27, 0)");
-            dFade.addColorStop(1, "rgba(18, 20, 27, 0.96)");
-            ctx.fillStyle = dFade;
-            ctx.fillRect(rx, ry, 108, 98);
-            ctx.restore();
+          } else {
+            drawFallbackDisc(ctx, rx + 36, ry + 34, 40, pAccent);
           }
+          const dFade = ctx.createRadialGradient(rx + 32, ry + 32, 16, rx + 32, ry + 32, 90);
+          dFade.addColorStop(0, "rgba(18, 20, 27, 0)");
+          dFade.addColorStop(1, "rgba(18, 20, 27, 0.96)");
+          ctx.fillStyle = dFade;
+          ctx.fillRect(rx, ry, 108, 98);
+          ctx.restore();
 
           drawRoundedRect(ctx, rx, ry, rw, rh, 14);
           ctx.strokeStyle =
@@ -537,11 +583,23 @@ export default function ZzzShareCardModal({
 
           disc.substats.slice(0, 4).forEach((sub, si) => {
             const sy = ry + 84 + si * 20;
-            ctx.fillStyle = "#cbd5e1";
-            ctx.font = `600 13px ${JP_FONT}`;
+            const ups = sub.rolls && sub.rolls > 1 ? sub.rolls - 1 : 0;
+            ctx.fillStyle = ups > 0 ? "#ffffff" : "#cbd5e1";
+            ctx.font = `${ups > 0 ? 700 : 600} 13px ${JP_FONT}`;
             ctx.fillText(sub.label, rx + 16, sy);
+            if (ups > 0) {
+              const lw = ctx.measureText(sub.label).width;
+              drawRoundedRect(ctx, rx + 21 + lw, sy - 11, 24, 14, 4);
+              ctx.fillStyle = ups >= 3 ? "#d4ff00" : "rgba(212, 255, 0, 0.2)";
+              ctx.fill();
+              ctx.fillStyle = ups >= 3 ? "#0b0c10" : "#d4ff00";
+              ctx.font = `800 10px ${NUM_FONT}`;
+              ctx.textAlign = "center";
+              ctx.fillText(`+${ups}`, rx + 33 + lw, sy - 0.5);
+              ctx.textAlign = "left";
+            }
             ctx.textAlign = "right";
-            ctx.fillStyle = "#ffffff";
+            ctx.fillStyle = ups >= 2 ? "#d4ff00" : "#ffffff";
             ctx.font = `800 14.5px ${NUM_FONT}`;
             ctx.fillText(sub.display, rx + rw - 16, sy);
             ctx.textAlign = "left";
@@ -802,25 +860,27 @@ export default function ZzzShareCardModal({
                   ? "#38bdf8"
                   : "#9ca3af";
           const dImg = discImgs[idx];
-          const headX = dImg ? rx + 68 : rx + 14;
+          const headX = rx + 68;
 
           drawRoundedRect(ctx, rx, ry, rw, rh, 12);
           ctx.fillStyle = "rgba(18, 20, 27, 0.94)";
           ctx.fill();
 
+          ctx.save();
+          drawRoundedRect(ctx, rx, ry, rw, rh, 12);
+          ctx.clip();
+          ctx.globalAlpha = 0.84;
           if (dImg) {
-            ctx.save();
-            drawRoundedRect(ctx, rx, ry, rw, rh, 12);
-            ctx.clip();
-            ctx.globalAlpha = 0.84;
             ctx.drawImage(dImg, rx - 8, ry - 10, 90, 90);
-            const dFade = ctx.createRadialGradient(rx + 30, ry + 30, 14, rx + 30, ry + 30, 86);
-            dFade.addColorStop(0, "rgba(18, 20, 27, 0)");
-            dFade.addColorStop(1, "rgba(18, 20, 27, 0.96)");
-            ctx.fillStyle = dFade;
-            ctx.fillRect(rx, ry, 106, 94);
-            ctx.restore();
+          } else {
+            drawFallbackDisc(ctx, rx + 34, ry + 32, 38, pAccent);
           }
+          const dFade = ctx.createRadialGradient(rx + 30, ry + 30, 14, rx + 30, ry + 30, 86);
+          dFade.addColorStop(0, "rgba(18, 20, 27, 0)");
+          dFade.addColorStop(1, "rgba(18, 20, 27, 0.96)");
+          ctx.fillStyle = dFade;
+          ctx.fillRect(rx, ry, 106, 94);
+          ctx.restore();
 
           drawRoundedRect(ctx, rx, ry, rw, rh, 12);
           ctx.strokeStyle =
@@ -866,11 +926,23 @@ export default function ZzzShareCardModal({
 
           disc.substats.slice(0, 4).forEach((sub, si) => {
             const sy = ry + 78 + si * 18;
-            ctx.fillStyle = "#cbd5e1";
-            ctx.font = `600 13px ${JP_FONT}`;
+            const ups = sub.rolls && sub.rolls > 1 ? sub.rolls - 1 : 0;
+            ctx.fillStyle = ups > 0 ? "#ffffff" : "#cbd5e1";
+            ctx.font = `${ups > 0 ? 700 : 600} 13px ${JP_FONT}`;
             ctx.fillText(sub.label, rx + 14, sy);
+            if (ups > 0) {
+              const lw = ctx.measureText(sub.label).width;
+              drawRoundedRect(ctx, rx + 19 + lw, sy - 11, 24, 14, 4);
+              ctx.fillStyle = ups >= 3 ? "#d4ff00" : "rgba(212, 255, 0, 0.2)";
+              ctx.fill();
+              ctx.fillStyle = ups >= 3 ? "#0b0c10" : "#d4ff00";
+              ctx.font = `800 10px ${NUM_FONT}`;
+              ctx.textAlign = "center";
+              ctx.fillText(`+${ups}`, rx + 31 + lw, sy - 0.5);
+              ctx.textAlign = "left";
+            }
             ctx.textAlign = "right";
-            ctx.fillStyle = "#ffffff";
+            ctx.fillStyle = ups >= 2 ? "#d4ff00" : "#ffffff";
             ctx.font = `800 14.5px ${NUM_FONT}`;
             ctx.fillText(sub.display, rx + rw - 14, sy);
             ctx.textAlign = "left";

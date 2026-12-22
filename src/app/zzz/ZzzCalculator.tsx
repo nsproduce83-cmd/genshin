@@ -26,6 +26,26 @@ type SubTab = "score" | "stats" | "discs" | "damage";
 const STORAGE_UIDS_KEY = "nsproduce_zzz_uids_v1";
 const STORAGE_LAST_KEY = "nsproduce_zzz_last_player_v1";
 
+/** ディスク画像が取得できない場合の仮ドライバディスクSVG（ZZZレコード風） */
+const ZZZ_FALLBACK_DISC_SVG =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+      <defs>
+        <radialGradient id="g" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#303647"/>
+          <stop offset="55%" stop-color="#151821"/>
+          <stop offset="100%" stop-color="#0b0c10"/>
+        </radialGradient>
+      </defs>
+      <circle cx="40" cy="40" r="37" fill="url(#g)" stroke="#d4ff00" stroke-opacity="0.55" stroke-width="2"/>
+      <circle cx="40" cy="40" r="29" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.2"/>
+      <circle cx="40" cy="40" r="22" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1.2"/>
+      <circle cx="40" cy="40" r="14" fill="#1e222e" stroke="#d4ff00" stroke-width="2.2"/>
+      <circle cx="40" cy="40" r="4.5" fill="#d4ff00"/>
+    </svg>`
+  );
+
 type SavedUid = { uid: string; nickname: string };
 
 export default function ZzzCalculator() {
@@ -750,19 +770,21 @@ export default function ZzzCalculator() {
                               gap: 8,
                             }}
                           >
-                            {disc.iconUrl && (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={disc.iconUrl}
-                                alt={disc.setName}
-                                style={{
-                                  width: 36,
-                                  height: 36,
-                                  objectFit: "contain",
-                                  flexShrink: 0,
-                                }}
-                              />
-                            )}
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={disc.iconUrl || ZZZ_FALLBACK_DISC_SVG}
+                              alt={disc.setName}
+                              onError={(e) => {
+                                e.currentTarget.onerror = null;
+                                e.currentTarget.src = ZZZ_FALLBACK_DISC_SVG;
+                              }}
+                              style={{
+                                width: 38,
+                                height: 38,
+                                objectFit: "contain",
+                                flexShrink: 0,
+                              }}
+                            />
                             <div style={{ flex: 1, minWidth: 0 }}>
                               <span className="z-kicker">
                                 {disc.slotLabel} +{disc.level}
@@ -782,12 +804,22 @@ export default function ZzzCalculator() {
                           </div>
 
                           <ul className="z-disc-card__subs">
-                            {disc.substats.map((sub, i) => (
-                              <li key={`${sub.field}-${i}`}>
-                                <span>{sub.label}</span>
-                                <strong>{sub.display}</strong>
-                              </li>
-                            ))}
+                            {disc.substats.map((sub, i) => {
+                              const upgrades = sub.rolls && sub.rolls > 1 ? sub.rolls - 1 : 0;
+                              return (
+                                <li key={`${sub.field}-${i}`}>
+                                  <span className="z-sub-label">
+                                    {sub.label}
+                                    {upgrades > 0 && (
+                                      <em className={`z-roll-badge${upgrades >= 3 ? " is-high" : ""}`}>
+                                        +{upgrades}
+                                      </em>
+                                    )}
+                                  </span>
+                                  <strong>{sub.display}</strong>
+                                </li>
+                              );
+                            })}
                           </ul>
 
                           <div className="z-disc-card__foot">

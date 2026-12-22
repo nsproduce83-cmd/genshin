@@ -840,12 +840,22 @@ export default function HsrCalculator() {
                           </div>
 
                           <ul className="h-relic-card__subs">
-                            {relic.substats.map((sub, i) => (
-                              <li key={`${sub.field}-${i}`}>
-                                <span>{sub.label}</span>
-                                <strong>{sub.display}</strong>
-                              </li>
-                            ))}
+                            {relic.substats.map((sub, i) => {
+                              const upgrades = sub.count && sub.count > 1 ? sub.count - 1 : 0;
+                              return (
+                                <li key={`${sub.field}-${i}`}>
+                                  <span className="h-sub-label">
+                                    {sub.label}
+                                    {upgrades > 0 && (
+                                      <em className={`h-roll-badge${upgrades >= 3 ? " is-high" : ""}`}>
+                                        +{upgrades}
+                                      </em>
+                                    )}
+                                  </span>
+                                  <strong>{sub.display}</strong>
+                                </li>
+                              );
+                            })}
                           </ul>
 
                           <div className="h-relic-card__foot">

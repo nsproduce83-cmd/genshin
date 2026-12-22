@@ -2070,3 +2070,27 @@ body:has(.h-theme) .lab-footer a {
   font-size: 13px;
   padding: 7px 14px;
 }
+
+.h-sub-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.h-roll-badge {
+  font-style: normal;
+  font-family: var(--font-en), sans-serif;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(228, 195, 120, 0.18);
+  color: #f3dc9b;
+  line-height: 1.25;
+}
+
+.h-roll-badge.is-high {
+  background: rgba(250, 204, 21, 0.28);
+  color: #fde047;
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.25);
+}
