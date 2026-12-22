@@ -145,13 +145,48 @@ export function deleteSavedParty(id: string): SavedPartyEntry[] {
   return next;
 }
 
+export const GENSHIN_PLAYER_SCHEMA_VERSION = 2;
+export const GENSHIN_PLAYER_CACHE_TTL_MS = 60 * 60 * 1000; // 1時間
+
+type CachedLastPlayer = {
+  schemaVersion?: number;
+  fetchedAt?: number;
+  data?: GenshinPlayerResponse;
+};
+
+export function loadLastPlayerWithMeta(): {
+  player: GenshinPlayerResponse;
+  needsRefresh: boolean;
+} | null {
+  const raw = safeRead<CachedLastPlayer | GenshinPlayerResponse | null>(
+    KEYS.LAST_PLAYER,
+    null
+  );
+  if (!raw) return null;
+  // 旧形式（ラッパーなし）の場合は最新スキーマ未対応のため即リフレッシュ対象
+  if ("characters" in raw && Array.isArray(raw.characters)) {
+    return { player: raw, needsRefresh: true };
+  }
+  const wrapped = raw as CachedLastPlayer;
+  if (!wrapped.data || !Array.isArray(wrapped.data.characters)) return null;
+  const expired =
+    !wrapped.fetchedAt ||
+    Date.now() - wrapped.fetchedAt > GENSHIN_PLAYER_CACHE_TTL_MS;
+  const outdated = wrapped.schemaVersion !== GENSHIN_PLAYER_SCHEMA_VERSION;
+  return { player: wrapped.data, needsRefresh: expired || outdated };
+}
+
 export function loadLastPlayer(): GenshinPlayerResponse | null {
-  return safeRead<GenshinPlayerResponse | null>(KEYS.LAST_PLAYER, null);
+  return loadLastPlayerWithMeta()?.player ?? null;
 }
 
 export function saveLastPlayer(player: GenshinPlayerResponse): void {
   if (player.isDemo) return;
-  safeWrite(KEYS.LAST_PLAYER, player);
+  safeWrite<CachedLastPlayer>(KEYS.LAST_PLAYER, {
+    schemaVersion: GENSHIN_PLAYER_SCHEMA_VERSION,
+    fetchedAt: Date.now(),
+    data: player,
+  });
 }
 
 export function isPwaBannerDismissed(): boolean {

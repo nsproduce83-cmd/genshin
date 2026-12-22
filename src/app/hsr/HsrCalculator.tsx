@@ -73,7 +73,22 @@ export default function HsrCalculator() {
       }
       const rawLast = window.localStorage.getItem(STORAGE_LAST_KEY);
       if (rawLast) {
-        const last = JSON.parse(rawLast) as HsrPlayerResponse;
+        const parsed = JSON.parse(rawLast) as
+          | { schemaVersion?: number; fetchedAt?: number; data?: HsrPlayerResponse }
+          | HsrPlayerResponse;
+        let last: HsrPlayerResponse | undefined;
+        let needsRefresh = true;
+        if ("characters" in parsed && Array.isArray(parsed.characters)) {
+          last = parsed;
+          needsRefresh = true;
+        } else if ("data" in parsed && parsed.data) {
+          last = parsed.data;
+          needsRefresh =
+            parsed.schemaVersion !== 2 ||
+            !parsed.fetchedAt ||
+            Date.now() - parsed.fetchedAt > 60 * 60 * 1000;
+        }
+
         if (last && Array.isArray(last.characters) && last.characters.length > 0) {
           setPlayer(last);
           setIsSearchOpen(false);
@@ -83,6 +98,27 @@ export default function HsrCalculator() {
           setScoreBasis(preset.scoreBasis);
           setScalingStat(preset.scalingStat);
           setDamageMode(preset.damageMode);
+
+          if (needsRefresh && !last.isDemo && /^\d{9,10}$/.test(last.uid)) {
+            fetch(`/api/hsr/${last.uid}`)
+              .then((r) => (r.ok ? r.json() : null))
+              .then((fresh: HsrPlayerResponse | null) => {
+                if (fresh && Array.isArray(fresh.characters) && fresh.characters.length > 0) {
+                  setPlayer(fresh);
+                  try {
+                    window.localStorage.setItem(
+                      STORAGE_LAST_KEY,
+                      JSON.stringify({ schemaVersion: 2, fetchedAt: Date.now(), data: fresh })
+                    );
+                  } catch {
+                    // ignore
+                  }
+                }
+              })
+              .catch(() => {
+                // ignore
+              });
+          }
         }
       }
     } catch {
@@ -131,7 +167,10 @@ export default function HsrCalculator() {
       applyPresetForChar(0, data);
 
       try {
-        window.localStorage.setItem(STORAGE_LAST_KEY, JSON.stringify(data));
+        window.localStorage.setItem(
+          STORAGE_LAST_KEY,
+          JSON.stringify({ schemaVersion: 2, fetchedAt: Date.now(), data })
+        );
         const nextUids = [
           { uid: data.uid, nickname: data.nickname },
           ...savedUids.filter((u) => u.uid !== data.uid),

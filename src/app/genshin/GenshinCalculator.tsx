@@ -22,7 +22,7 @@ import {
   deleteSavedUid,
   dismissPwaBanner,
   isPwaBannerDismissed,
-  loadLastPlayer,
+  loadLastPlayerWithMeta,
   loadSavedBuilds,
   loadSavedParties,
   loadSavedUids,
@@ -191,7 +191,8 @@ export default function GenshinCalculator() {
     const uids = loadSavedUids();
     const builds = loadSavedBuilds();
     const parties = loadSavedParties();
-    const last = loadLastPlayer();
+    const lastMeta = loadLastPlayerWithMeta();
+    const last = lastMeta?.player ?? null;
 
     setSavedUids(uids);
     setSavedBuilds(builds);
@@ -210,6 +211,25 @@ export default function GenshinCalculator() {
       const preset = inferCharacterPreset(last.characters[0]);
       setScoreBasis(preset.scoreBasis);
       setScalingStat(preset.scalingStat);
+
+      // 1時間経過 or スキーマ更新時は保存済みUIDでバックグラウンド自動再取得
+      if (
+        lastMeta?.needsRefresh &&
+        !last.isDemo &&
+        /^\d{9,10}$/.test(last.uid)
+      ) {
+        fetch(`/api/enka/${last.uid}`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((fresh: GenshinPlayerResponse | null) => {
+            if (fresh && Array.isArray(fresh.characters) && fresh.characters.length > 0) {
+              setPlayer(fresh);
+              saveLastPlayer(fresh);
+            }
+          })
+          .catch(() => {
+            // バックグラウンド更新失敗時は既存キャッシュをそのまま維持
+          });
+      }
     }
 
     const isStandalone =

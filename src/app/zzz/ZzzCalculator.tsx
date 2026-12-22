@@ -66,7 +66,22 @@ export default function ZzzCalculator() {
       }
       const rawLast = window.localStorage.getItem(STORAGE_LAST_KEY);
       if (rawLast) {
-        const last = JSON.parse(rawLast) as ZzzPlayerResponse;
+        const parsed = JSON.parse(rawLast) as
+          | { schemaVersion?: number; fetchedAt?: number; data?: ZzzPlayerResponse }
+          | ZzzPlayerResponse;
+        let last: ZzzPlayerResponse | undefined;
+        let needsRefresh = true;
+        if ("agents" in parsed && Array.isArray(parsed.agents)) {
+          last = parsed;
+          needsRefresh = true;
+        } else if ("data" in parsed && parsed.data) {
+          last = parsed.data;
+          needsRefresh =
+            parsed.schemaVersion !== 2 ||
+            !parsed.fetchedAt ||
+            Date.now() - parsed.fetchedAt > 60 * 60 * 1000;
+        }
+
         if (last && Array.isArray(last.agents) && last.agents.length > 0) {
           setPlayer(last);
           setIsSearchOpen(false);
@@ -75,6 +90,27 @@ export default function ZzzCalculator() {
           const preset = inferZzzPreset(last.agents[0]);
           setScoreBasis(preset.scoreBasis);
           setDamageMode(preset.damageMode);
+
+          if (needsRefresh && !last.isDemo && /^\d{9,10}$/.test(last.uid)) {
+            fetch(`/api/zzz/${last.uid}`)
+              .then((r) => (r.ok ? r.json() : null))
+              .then((fresh: ZzzPlayerResponse | null) => {
+                if (fresh && Array.isArray(fresh.agents) && fresh.agents.length > 0) {
+                  setPlayer(fresh);
+                  try {
+                    window.localStorage.setItem(
+                      STORAGE_LAST_KEY,
+                      JSON.stringify({ schemaVersion: 2, fetchedAt: Date.now(), data: fresh })
+                    );
+                  } catch {
+                    // ignore
+                  }
+                }
+              })
+              .catch(() => {
+                // ignore
+              });
+          }
         }
       }
     } catch {
@@ -119,7 +155,10 @@ export default function ZzzCalculator() {
       applyPreset(0, data);
 
       try {
-        window.localStorage.setItem(STORAGE_LAST_KEY, JSON.stringify(data));
+        window.localStorage.setItem(
+          STORAGE_LAST_KEY,
+          JSON.stringify({ schemaVersion: 2, fetchedAt: Date.now(), data })
+        );
         const nextUids = [
           { uid: data.uid, nickname: data.nickname },
           ...savedUids.filter((u) => u.uid !== data.uid),
