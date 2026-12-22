@@ -78,6 +78,112 @@ function isScoredSubstat(propId: string, basis: ScoreBasis): boolean {
 
 type StatIconKind = "hp" | "atk" | "def" | "em" | "critRate" | "critDmg" | "er" | "elem";
 
+function TalentIconSvg({ index }: { index: number }) {
+  if (index === 0) {
+    // 通常攻撃：剣アイコン
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M20.5 3.5 13 6l-5.6 5.6-2.1-2.1-1.4 1.4 2.8 2.8-3.2 3.2 1.6 1.6 3.2-3.2 2.8 2.8 1.4-1.4-2.1-2.1L16 9l2.5-7.5 2 2Z" />
+      </svg>
+    );
+  }
+  if (index === 1) {
+    // 元素スキル：菱形オーブ＆波紋
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5" opacity="0.65" />
+        <path d="M12 5.5 16.5 12 12 18.5 7.5 12 12 5.5Z" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  }
+  // 元素爆発：閃光スター
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="m12 2 2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2Z" />
+    </svg>
+  );
+}
+
+function ConstellationIconSvg({ unlocked }: { unlocked: boolean }) {
+  if (!unlocked) {
+    // 未解放：南京錠アイコン
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2Zm-7-3a2 2 0 1 1 4 0v3h-4V7Zm3 9.7V18h-2v-1.3a1.5 1.5 0 1 1 2 0Z" />
+      </svg>
+    );
+  }
+  // 解放済み：命ノ星座スター紋章
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="m12 2.5 2.1 6.4 6.4 2.1-6.4 2.1L12 19.5l-2.1-6.4-6.4-2.1 6.4-2.1L12 2.5Z" />
+    </svg>
+  );
+}
+
+function drawCanvasLockIcon(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  color: string
+) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(cx, cy - 3.5, 4.5, Math.PI, 0);
+  ctx.stroke();
+  drawRoundedRect(ctx, cx - 6.5, cy - 2.5, 13, 10.5, 2.5);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawCanvasTalentIcon(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  index: number,
+  color: string
+) {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  if (index === 0) {
+    // 剣のシルエット
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(cx - 7, cy + 7);
+    ctx.lineTo(cx + 8, cy - 8);
+    ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 5, cy + 1);
+    ctx.lineTo(cx - 1, cy + 5);
+    ctx.stroke();
+  } else if (index === 1) {
+    // スキル：円＋中央ダイヤ
+    ctx.lineWidth = 1.6;
+    ctx.globalAlpha = 0.75;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 9, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 5.5);
+    ctx.lineTo(cx + 5, cy);
+    ctx.lineTo(cx, cy + 5.5);
+    ctx.lineTo(cx - 5, cy);
+    ctx.closePath();
+    ctx.fill();
+  } else {
+    // 爆発：4芒星
+    drawSparkleStar(ctx, cx, cy, 9.5, color, 0.96);
+  }
+  ctx.restore();
+}
+
 function StatIconSvg({ kind }: { kind: StatIconKind }) {
   switch (kind) {
     case "hp":
@@ -949,32 +1055,67 @@ export default function ScoreShareCardModal({
       }
       ctx.stroke();
 
-      // ===== 5. 左側：キャラ名（左上）＆武器・セット効果（左下）=====
+      // ===== 5. 左側：キャラ名（左上）・天賦アイコン（左端）・凸アイコン6連（右端）＆武器・セット効果（左下）=====
       ctx.textAlign = "left";
       ctx.textBaseline = "alphabetic";
       ctx.fillStyle = textMain;
-      ctx.font = "800 38px 'Noto Sans JP', sans-serif";
-      ctx.fillText(character.name, 34, 68);
+      ctx.font = "900 42px 'Noto Sans JP', sans-serif";
+      ctx.fillText(character.name, 32, 68);
 
       ctx.fillStyle = textSub;
-      ctx.font = "700 15px 'Montserrat', 'Noto Sans JP', sans-serif";
-      const lvLine = `Lv.${character.level}   ${character.constellation}凸${character.friendship > 0 ? `   ♥${character.friendship}` : ""}`;
-      ctx.fillText(lvLine, 36, 94);
+      ctx.font = "800 17px 'Montserrat', 'Noto Sans JP', sans-serif";
+      const lvLine = `Lv.${character.level}${character.friendship > 0 ? `   ♥ ${character.friendship}` : ""}`;
+      ctx.fillText(lvLine, 34, 96);
 
-      // 天賦バッジ3連（左端にすっきり縦並び）
+      // 天賦アイコン3連（左端：丸アイコン＋下部Lvピル）
       character.talents.slice(0, 3).forEach((tLv, idx) => {
-        const ty = 114 + idx * 34;
-        drawRoundedRect(ctx, 34, ty, 78, 26, 13);
+        const cx = 56;
+        const cy = 224 + idx * 72;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, 22, 0, Math.PI * 2);
         ctx.fillStyle = isCelestia ? "rgba(255,255,255,0.88)" : "rgba(12, 14, 28, 0.78)";
         ctx.fill();
-        ctx.strokeStyle = borderSoft;
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = tLv >= 10 ? "#38bdf8" : borderMain;
+        ctx.lineWidth = tLv >= 10 ? 2 : 1.4;
         ctx.stroke();
-        ctx.fillStyle = textMain;
-        ctx.font = "700 12.5px 'Montserrat', sans-serif";
+        drawCanvasTalentIcon(ctx, cx, cy, idx, textMain);
+
+        // 下部 Lv ピル
+        drawRoundedRect(ctx, cx - 24, cy + 14, 48, 18, 9);
+        ctx.fillStyle = tLv >= 10 ? "#0284c7" : "rgba(0, 0, 0, 0.84)";
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 11.5px 'Montserrat', sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(`Lv.${tLv}`, 73, ty + 18);
+        ctx.fillText(`Lv.${tLv}`, cx, cy + 27);
+        ctx.restore();
       });
+
+      // 命ノ星座（凸）アイコン6連（キャラ右側：解放済み＝元素発光スター / 未解放＝鍵アイコン）
+      for (let i = 0; i < 6; i++) {
+        const unlocked = i < character.constellation;
+        const cx = 408;
+        const cy = 122 + i * 54;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+        ctx.fillStyle = unlocked
+          ? isCelestia
+            ? "rgba(255,255,255,0.92)"
+            : `${elemMeta.sGrad[1]}cc`
+          : "rgba(10, 12, 24, 0.62)";
+        ctx.fill();
+        ctx.strokeStyle = unlocked ? elemMeta.glow : "rgba(255,255,255,0.22)";
+        ctx.lineWidth = unlocked ? 2 : 1.2;
+        ctx.stroke();
+        if (unlocked) {
+          drawSparkleStar(ctx, cx, cy, 10, isCelestia ? elemMeta.sGrad[1] : "#ffffff", 0.96);
+        } else {
+          drawCanvasLockIcon(ctx, cx, cy, "rgba(255,255,255,0.62)");
+        }
+        ctx.restore();
+      }
       ctx.textAlign = "left";
 
       // 左下：武器パネル（枠に武器アートを背景埋め込み＋R1・星・Lv.90・基礎攻撃力・サブステ）
@@ -1022,29 +1163,29 @@ export default function ScoreShareCardModal({
 
         // 武器名
         ctx.fillStyle = textMain;
-        ctx.font = "800 16.5px 'Noto Sans JP', sans-serif";
+        ctx.font = "800 18px 'Noto Sans JP', sans-serif";
         ctx.fillText(truncateText(ctx, character.weapon.name, 274), 146, 496);
 
         // Lvバッジ
-        drawRoundedRect(ctx, 146, 505, 52, 20, 6);
+        drawRoundedRect(ctx, 146, 505, 56, 22, 6);
         ctx.fillStyle = isCelestia ? "rgba(15,23,42,0.1)" : "rgba(0,0,0,0.62)";
         ctx.fill();
         ctx.fillStyle = textMain;
-        ctx.font = "700 11.5px 'Montserrat', sans-serif";
+        ctx.font = "800 12.5px 'Montserrat', sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(`Lv.${character.weapon.level}`, 172, 519);
+        ctx.fillText(`Lv.${character.weapon.level}`, 174, 520);
         ctx.textAlign = "left";
 
         // 基礎攻撃力 + サブステ
         ctx.fillStyle = textSub;
-        ctx.font = "600 12.5px 'Noto Sans JP', sans-serif";
+        ctx.font = "700 13.5px 'Noto Sans JP', sans-serif";
         const wSub = character.weapon.subStat
           ? `  /  ${shortSubLabel(character.weapon.subStat.label)} ${character.weapon.subStat.value}${character.weapon.subStat.isPercent ? "%" : ""}`
           : "";
         ctx.fillText(
           truncateText(ctx, `基礎攻撃力 ${character.weapon.baseAtk}${wSub}`, 274),
           146,
-          548
+          550
         );
       } else {
         ctx.strokeStyle = borderSoft;
@@ -1112,22 +1253,22 @@ export default function ScoreShareCardModal({
 
       ctx.textAlign = "left";
       ctx.fillStyle = textSub;
-      ctx.font = "700 15px 'Noto Sans JP', sans-serif";
-      ctx.fillText("総合スコア", rightX + 20, 114);
+      ctx.font = "800 16.5px 'Noto Sans JP', sans-serif";
+      ctx.fillText("総合スコア", rightX + 20, 115);
 
       // 計算基準ピル
-      drawRoundedRect(ctx, rightX + 108, 96, 112, 24, 6);
+      drawRoundedRect(ctx, rightX + 116, 95, 118, 26, 6);
       ctx.fillStyle = isCelestia ? "rgba(15,23,42,0.08)" : "rgba(0,0,0,0.48)";
       ctx.fill();
       ctx.fillStyle = textSub;
-      ctx.font = "700 11.5px 'Noto Sans JP', sans-serif";
+      ctx.font = "700 12.5px 'Noto Sans JP', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(truncateText(ctx, basisLabel, 102), rightX + 164, 112);
+      ctx.fillText(truncateText(ctx, basisLabel, 108), rightX + 175, 113);
       ctx.textAlign = "left";
 
       // 巨大スコア数値（純白で一瞬で読める）
       if (activeRankTier === "ss") {
-        const gNum = ctx.createLinearGradient(rightX + 20, 128, rightX + 20, 186);
+        const gNum = ctx.createLinearGradient(rightX + 20, 126, rightX + 20, 188);
         gNum.addColorStop(0, "#ffffff");
         gNum.addColorStop(0.55, "#fef08a");
         gNum.addColorStop(1, "#f59e0b");
@@ -1135,13 +1276,13 @@ export default function ScoreShareCardModal({
       } else {
         ctx.fillStyle = textMain;
       }
-      ctx.font = "900 58px 'Montserrat', sans-serif";
-      ctx.fillText(totalScore.toFixed(1), rightX + 20, 182);
+      ctx.font = "900 64px 'Montserrat', sans-serif";
+      ctx.fillText(totalScore.toFixed(1), rightX + 20, 185);
 
       const scoreW = ctx.measureText(totalScore.toFixed(1)).width;
       ctx.fillStyle = textMuted;
-      ctx.font = "700 19px 'Montserrat', sans-serif";
-      ctx.fillText("pt", rightX + 28 + scoreW, 180);
+      ctx.font = "700 20px 'Montserrat', sans-serif";
+      ctx.fillText("pt", rightX + 28 + scoreW, 183);
 
       // ランクバッジ（参考画像風の黒ベース＋発光ランク文字）
       const badgeX = rightX + rightW - 116;
@@ -1237,26 +1378,26 @@ export default function ScoreShareCardModal({
 
         ctx.textAlign = "left";
         ctx.fillStyle = textSub;
-        ctx.font = "700 14.5px 'Noto Sans JP', sans-serif";
-        ctx.fillText(truncateText(ctx, row.label, 155), rightX + 18, y + 26);
+        ctx.font = "700 15.5px 'Noto Sans JP', sans-serif";
+        ctx.fillText(truncateText(ctx, row.label, 155), rightX + 18, y + 27);
 
         ctx.textAlign = "right";
         ctx.fillStyle = textMain;
-        ctx.font = "800 18.5px 'Montserrat', sans-serif";
-        const valY = row.base ? y + 22 : y + 27;
+        ctx.font = "800 20.5px 'Montserrat', sans-serif";
+        const valY = row.base ? y + 23 : y + 28;
         ctx.fillText(row.val, rightX + statW - 18, valY);
 
         if (row.base && row.bonus !== undefined) {
           const bonusTxt = `+${row.bonus.toLocaleString()}`;
-          ctx.font = "700 10.5px 'Montserrat', sans-serif";
+          ctx.font = "700 11px 'Montserrat', sans-serif";
           const bonusW = ctx.measureText(bonusTxt).width;
           ctx.fillStyle = greenBonus;
-          ctx.fillText(bonusTxt, rightX + statW - 18, y + 36);
+          ctx.fillText(bonusTxt, rightX + statW - 18, y + 38);
           ctx.fillStyle = textMuted;
           ctx.fillText(
             row.base.toLocaleString(),
             rightX + statW - 20 - bonusW,
-            y + 36
+            y + 38
           );
         }
       });
@@ -1299,51 +1440,51 @@ export default function ScoreShareCardModal({
           ctx.fillText(slotShort, artX + 38, y + 43);
         }
 
-        // メインステ＋+20バッジ（上部くっきり白）
+        // メインステ＋+20バッジ（上部くっきり白・大きめ）
         ctx.textAlign = "left";
         const mainText = truncateText(
           ctx,
           `${shortSubLabel(artifact.mainStat.label)} ${artifact.mainStat.value}${artifact.mainStat.isPercent ? "%" : ""}`,
-          artW - 210
+          artW - 206
         );
         ctx.fillStyle = textMain;
-        ctx.font = "800 14px 'Noto Sans JP', 'Montserrat', sans-serif";
-        ctx.fillText(mainText, artX + 74, y + 23);
+        ctx.font = "800 15.5px 'Noto Sans JP', 'Montserrat', sans-serif";
+        ctx.fillText(mainText, artX + 70, y + 23);
 
         const mainW = ctx.measureText(mainText).width;
-        drawRoundedRect(ctx, artX + 80 + mainW, y + 10, 30, 16, 4);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.78)";
+        drawRoundedRect(ctx, artX + 76 + mainW, y + 9, 32, 17, 4);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.8)";
         ctx.fill();
         ctx.textAlign = "center";
         ctx.fillStyle = "#ffffff";
-        ctx.font = "700 10px 'Montserrat', sans-serif";
-        ctx.fillText(`+${artifact.level}`, artX + 95 + mainW, y + 22);
+        ctx.font = "800 10.5px 'Montserrat', sans-serif";
+        ctx.fillText(`+${artifact.level}`, artX + 92 + mainW, y + 21);
         ctx.textAlign = "left";
 
-        // サブステ最大4件を2列×2行で表示（スコア対象は明るく強調）
-        const subColW = (artW - 178) / 2;
+        // サブステ最大4件を2列×2行で表示（スコア対象は明るく強調・大きめ）
+        const subColW = (artW - 172) / 2;
         artifact.substats.slice(0, 4).forEach((st, sIdx) => {
           const col = sIdx % 2;
           const row = Math.floor(sIdx / 2);
-          const sx = artX + 74 + col * subColW;
-          const sy = y + 43 + row * 18;
+          const sx = artX + 70 + col * subColW;
+          const sy = y + 43 + row * 19;
           const isScored = isScoredSubstat(st.propId, scoreBasis);
           ctx.fillStyle = isScored ? textMain : textMuted;
           ctx.font = isScored
-            ? "700 11px 'Noto Sans JP', 'Montserrat', sans-serif"
-            : "500 10.5px 'Noto Sans JP', 'Montserrat', sans-serif";
+            ? "800 12px 'Noto Sans JP', 'Montserrat', sans-serif"
+            : "600 11.5px 'Noto Sans JP', 'Montserrat', sans-serif";
           ctx.fillText(
             truncateText(
               ctx,
               `${shortSubLabel(st.label)} ${st.value}${st.isPercent ? "%" : ""}`,
-              subColW - 6
+              subColW - 4
             ),
             sx,
             sy
           );
         });
 
-        // 右側：スコア＆ランク
+        // 右側：スコア＆ランク（大きめ）
         ctx.textAlign = "right";
         ctx.fillStyle =
           pRank.tone === "ss"
@@ -1353,12 +1494,12 @@ export default function ScoreShareCardModal({
               : pRank.tone === "a"
                 ? "#7dd3fc"
                 : textMuted;
-        ctx.font = "900 18px 'Montserrat', sans-serif";
-        ctx.fillText(pRank.rank, artX + artW - 18, y + 29);
+        ctx.font = "900 20px 'Montserrat', sans-serif";
+        ctx.fillText(pRank.rank, artX + artW - 16, y + 29);
 
         ctx.fillStyle = textMain;
-        ctx.font = "800 18px 'Montserrat', sans-serif";
-        ctx.fillText(score.toFixed(1), artX + artW - 18, y + 55);
+        ctx.font = "900 20px 'Montserrat', sans-serif";
+        ctx.fillText(score.toFixed(1), artX + artW - 16, y + 57);
       });
 
       // フッタークレジット
@@ -1582,21 +1723,46 @@ export default function ScoreShareCardModal({
                     <h3 className="g-art-card__char-name">{character.name}</h3>
                     <div className="g-art-card__char-meta">
                       <span>Lv.{character.level}</span>
-                      <span className="g-art-card__const-pill">
-                        {character.constellation}凸
-                      </span>
                       {character.friendship > 0 && (
                         <span className="g-art-card__friend">
                           ♥ {character.friendship}
                         </span>
                       )}
                     </div>
-                    <div className="g-art-card__talents">
+                  </div>
+
+                  {/* 中段：左端に天賦丸アイコン3連、右端に凸丸アイコン6連 */}
+                  <div className="g-art-card__hero-icons">
+                    <div className="g-art-card__talents" aria-label="天賦レベル">
                       {character.talents.slice(0, 3).map((tLv, idx) => (
-                        <span key={idx} className="g-art-card__talent-pill">
-                          Lv.{tLv}
-                        </span>
+                        <div
+                          key={idx}
+                          className={`g-art-card__talent-node${tLv >= 10 ? " is-max" : ""}`}
+                        >
+                          <span className="g-art-card__talent-circle">
+                            <TalentIconSvg index={idx} />
+                          </span>
+                          <span className="g-art-card__talent-lv">Lv.{tLv}</span>
+                        </div>
                       ))}
+                    </div>
+
+                    <div
+                      className="g-art-card__constellations"
+                      aria-label={`命ノ星座 ${character.constellation}凸`}
+                    >
+                      {Array.from({ length: 6 }, (_, i) => {
+                        const unlocked = i < character.constellation;
+                        return (
+                          <span
+                            key={i}
+                            className={`g-art-card__const-node${unlocked ? " is-unlocked" : ""}`}
+                            title={unlocked ? `${i + 1}凸 解放済み` : `${i + 1}凸 未解放`}
+                          >
+                            <ConstellationIconSvg unlocked={unlocked} />
+                          </span>
+                        );
+                      })}
                     </div>
                   </div>
 
