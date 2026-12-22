@@ -2,17 +2,29 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "原神ビルド＆スコア計算機｜NSproduce Lab",
-    short_name: "原神ビルド",
+    name: "NSproduce Lab｜原神・スタレ ビルド＆スコア計算機",
+    short_name: "NSproduce Lab",
     description:
-      "UID入力だけで原神の聖遺物スコア判定・簡易ダメージ計算・立ち絵ビルドカード＆4人編成カードを作成できる無料Webアプリ。",
-    start_url: "/genshin",
+      "UID入力だけで原神・崩壊：スターレイルの聖遺物／遺物スコア判定・ダメージ計算・立ち絵ビルドカード＆4人編成カードを作成できる無料Webアプリ。",
+    start_url: "/",
     scope: "/",
     display: "standalone",
     orientation: "portrait-primary",
-    background_color: "#eef6ff",
-    theme_color: "#eef6ff",
+    background_color: "#0e1222",
+    theme_color: "#0e1222",
     lang: "ja",
+    shortcuts: [
+      {
+        name: "原神 ビルド＆スコア計算機",
+        short_name: "原神ビルド",
+        url: "/genshin",
+      },
+      {
+        name: "崩壊：スターレイル 遺物スコア計算機",
+        short_name: "スタレビルド",
+        url: "/hsr",
+      },
+    ],
     icons: [
       {
         src: "/apple-icon",

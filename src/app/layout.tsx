@@ -63,7 +63,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "原神ビルド",
+    title: "NSproduce Lab",
   },
   other: {
     "google-adsense-account": "ca-pub-4961228348082592",

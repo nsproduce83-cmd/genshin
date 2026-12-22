@@ -3,11 +3,23 @@ import Link from "next/link";
 import HsrCalculator from "./HsrCalculator";
 import HsrFloatingShareWidget from "./HsrFloatingShareWidget";
 import HsrPrBanner from "./HsrPrBanner";
+import HsrPwaBanner from "./HsrPwaBanner";
 
 export const metadata: Metadata = {
   title: "崩壊：スターレイル 遺物スコア・速度＆ダメージ計算機（UID対応）",
   description:
     "UIDを入力するだけで崩壊：スターレイルのキャラ・光円錐・遺物6部位スコア（会心／撃破特効／持続／速度サポート自動判定）・裏庭行動回数・超撃破ダメージを計算。立ち絵ビルドカードや4人編成カットインカードのPNG保存もできる無料Webツール。",
+  keywords: [
+    "崩壊スターレイル",
+    "スタレ",
+    "遺物スコア",
+    "スコア計算機",
+    "ビルドカード",
+    "速度 133.4",
+    "速度 160",
+    "超撃破 ダメージ計算",
+    "UID",
+  ],
   alternates: {
     canonical: "/hsr",
   },
@@ -20,11 +32,38 @@ export const metadata: Metadata = {
     description:
       "UID入力だけで遺物6部位スコア・裏庭速度行動回数・立ち絵ビルドカード＆4人編成カットインカード（PNG保存）が作れる無料ツール。",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "崩壊：スターレイル 遺物スコア・速度＆ダメージ計算機",
+    description:
+      "UID入力だけで遺物6部位スコア・裏庭行動回数・立ち絵ビルドカード＆4人編成カットインカードを作成できる無料Webツール。",
+  },
+};
+
+const HSR_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "崩壊：スターレイル 遺物スコア＆速度・ダメージ計算機",
+  url: "https://lab.nsproduce.com/hsr",
+  applicationCategory: "GameApplication",
+  operatingSystem: "All",
+  inLanguage: "ja",
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "JPY",
+  },
+  description:
+    "UIDを入力するだけで崩壊：スターレイルのキャラクター・光円錐・遺物6部位スコア・裏庭速度行動回数を計算し、立ち絵ビルドカードや4人編成カットインカードをPNG保存できる無料Webツール。",
 };
 
 export default function HsrPage() {
   return (
     <main className="h-main">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(HSR_JSON_LD) }}
+      />
       <div className="lab-container">
         <header className="h-head">
           <div className="h-head__left">
@@ -49,6 +88,8 @@ export default function HsrPage() {
             原神ツールへ →
           </Link>
         </header>
+
+        <HsrPwaBanner />
 
         <HsrPrBanner />
 
