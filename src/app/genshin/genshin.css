@@ -7543,22 +7543,23 @@ body:has(.g-char-dock) .lab-footer {
 }
 
 .g-art-card.is-size-mobile .g-art-card__hero-top {
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: linear-gradient(90deg, rgba(8, 10, 22, 0.72) 0%, rgba(8, 10, 22, 0.35) 75%, transparent 100%);
-  backdrop-filter: blur(4px);
-}
-
-.g-art-card.is-size-mobile.is-celestia .g-art-card__hero-top {
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.45) 75%, transparent 100%);
+  padding: 0;
+  background: none;
+  backdrop-filter: none;
 }
 
 .g-art-card.is-size-mobile .g-art-card__char-name {
   font-size: 26px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 16px rgba(0, 0, 0, 0.78);
+}
+
+.g-art-card.is-size-mobile.is-celestia .g-art-card__char-name {
+  text-shadow: 0 1px 4px rgba(255, 255, 255, 0.98), 0 0 14px rgba(255, 255, 255, 0.92);
 }
 
 .g-art-card.is-size-mobile .g-art-card__char-meta {
   font-size: 13.5px;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95), 0 0 12px rgba(0, 0, 0, 0.75);
 }
 
 .g-art-card.is-size-mobile .g-art-card__top-row.is-original,
@@ -7654,22 +7655,23 @@ body:has(.g-char-dock) .lab-footer {
   }
 
   .g-art-card:not(.is-size-pc) .g-art-card__hero-top {
-    padding: 6px 10px;
-    border-radius: 10px;
-    background: linear-gradient(90deg, rgba(8, 10, 22, 0.72) 0%, rgba(8, 10, 22, 0.35) 75%, transparent 100%);
-    backdrop-filter: blur(4px);
-  }
-
-  .g-art-card.is-celestia:not(.is-size-pc) .g-art-card__hero-top {
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.45) 75%, transparent 100%);
+    padding: 0;
+    background: none;
+    backdrop-filter: none;
   }
 
   .g-art-card:not(.is-size-pc) .g-art-card__char-name {
     font-size: 26px;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 16px rgba(0, 0, 0, 0.78);
+  }
+
+  .g-art-card.is-celestia:not(.is-size-pc) .g-art-card__char-name {
+    text-shadow: 0 1px 4px rgba(255, 255, 255, 0.98), 0 0 14px rgba(255, 255, 255, 0.92);
   }
 
   .g-art-card:not(.is-size-pc) .g-art-card__char-meta {
     font-size: 13.5px;
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95), 0 0 12px rgba(0, 0, 0, 0.75);
   }
 
   .g-art-card:not(.is-size-pc) .g-art-card__top-row.is-original,
