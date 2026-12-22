@@ -102,7 +102,9 @@ gtag('config', '${GA_ID}');`}
         <footer className="lab-footer">
           <div className="lab-footer__inner">
             <p className="lab-footer__disclaimer">
-              ※原神・崩壊：スターレイル関連ツールは HoYoverse（COGNOSPHERE）非公式のファンメイドツールです。キャラクター・装備データの取得には{" "}
+              ※原神・崩壊：スターレイル関連ツールは HoYoverse（COGNOSPHERE）非公式のファンメイドツールです。
+              <br />
+              キャラクター・装備データの取得には{" "}
               <a
                 href="https://enka.network/"
                 target="_blank"
