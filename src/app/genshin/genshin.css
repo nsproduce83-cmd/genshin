@@ -870,46 +870,51 @@ body:has(.g-theme) .lab-footer a {
   box-shadow: 0 22px 54px rgba(15, 23, 42, 0.28);
 }
 
-/* テーマ1: 立ち絵インパクト（デフォルト） */
+/* テーマ1: 立ち絵インパクト（デフォルト：元素カラー基調の高コントラスト設計） */
 .g-art-card.is-splash {
-  --sc-card-bg: rgba(13, 20, 38, 0.78);
-  --sc-sub-bg: rgba(24, 35, 62, 0.86);
-  --sc-text: #f8fafc;
-  --sc-muted: #a6b4ce;
-  --sc-gold: #e5c985;
+  --sc-card-bg: rgba(12, 14, 28, 0.72);
+  --sc-sub-bg: rgba(255, 255, 255, 0.06);
+  --sc-text: #ffffff;
+  --sc-sub-text: rgba(255, 255, 255, 0.88);
+  --sc-muted: rgba(226, 232, 240, 0.72);
+  --sc-gold: #fde047;
+  --sc-green: #4ade80;
   --sc-highlight: var(--elem-glow);
-  --sc-border: color-mix(in srgb, var(--elem-glow) 60%, rgba(255, 255, 255, 0.2));
-  --sc-border-soft: rgba(255, 255, 255, 0.16);
-  background: linear-gradient(135deg, #0b1020 0%, #131c33 52%, #0c1324 100%);
+  --sc-border: rgba(255, 255, 255, 0.22);
+  --sc-border-soft: rgba(255, 255, 255, 0.13);
+  background: linear-gradient(135deg, var(--elem-s1) 0%, var(--elem-s2) 55%, var(--elem-s1) 100%);
   color: var(--sc-text);
 }
 
-/* テーマ2: 奇抜プリズム（TCG・ホログラム残像風） */
+/* テーマ2: 奇抜プリズム（ネオンアクセント高視認性） */
 .g-art-card.is-prism {
-  --sc-card-bg: rgba(22, 14, 48, 0.8);
-  --sc-sub-bg: rgba(40, 24, 80, 0.86);
+  --sc-card-bg: rgba(18, 12, 42, 0.76);
+  --sc-sub-bg: rgba(255, 255, 255, 0.07);
   --sc-text: #ffffff;
-  --sc-muted: #c7b8e8;
+  --sc-sub-text: rgba(255, 255, 255, 0.9);
+  --sc-muted: rgba(216, 206, 242, 0.76);
   --sc-gold: #f9a8d4;
+  --sc-green: #4ade80;
   --sc-highlight: var(--elem-glow);
-  --sc-border: color-mix(in srgb, var(--elem-secondary) 72%, #38bdf8);
-  --sc-border-soft: rgba(249, 168, 212, 0.24);
-  background:
-    linear-gradient(125deg, #160a2e 0%, #24124d 45%, #0c1f3a 100%);
+  --sc-border: color-mix(in srgb, var(--elem-secondary) 68%, #38bdf8);
+  --sc-border-soft: rgba(249, 168, 212, 0.2);
+  background: linear-gradient(125deg, #160a2e 0%, #24124d 48%, #0c1f3a 100%);
   color: var(--sc-text);
 }
 
 /* テーマ3: 幻想ライト（明るい立ち絵アート） */
 .g-art-card.is-celestia {
-  --sc-card-bg: rgba(255, 255, 255, 0.8);
-  --sc-sub-bg: rgba(242, 247, 255, 0.92);
-  --sc-text: #1c2740;
-  --sc-muted: #53627d;
-  --sc-gold: #a07424;
+  --sc-card-bg: rgba(255, 255, 255, 0.88);
+  --sc-sub-bg: rgba(241, 246, 255, 0.92);
+  --sc-text: #162038;
+  --sc-sub-text: #334155;
+  --sc-muted: #5b6b84;
+  --sc-gold: #9a6c1e;
+  --sc-green: #15803d;
   --sc-highlight: var(--elem-color);
-  --sc-border: rgba(197, 155, 72, 0.55);
-  --sc-border-soft: rgba(197, 155, 72, 0.28);
-  background: linear-gradient(135deg, #e5f2ff 0%, #fbf9f2 50%, #e7f6f8 100%);
+  --sc-border: rgba(197, 155, 72, 0.52);
+  --sc-border-soft: rgba(197, 155, 72, 0.24);
+  background: linear-gradient(135deg, #e8f3ff 0%, #fbf9f2 50%, #eaf6f8 100%);
   color: var(--sc-text);
 }
 
@@ -922,114 +927,12 @@ body:has(.g-theme) .lab-footer a {
   z-index: 0;
 }
 
-.g-art-card__slash {
-  position: absolute;
-  inset: 0;
-  clip-path: polygon(0 0, 52% 0, 36% 100%, 0 100%);
-  background: linear-gradient(
-    145deg,
-    color-mix(in srgb, var(--elem-glow) 46%, transparent) 0%,
-    color-mix(in srgb, var(--elem-secondary) 24%, transparent) 100%
-  );
-}
-
-.g-art-card.is-prism .g-art-card__slash {
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--elem-glow) 62%, transparent) 0%,
-    color-mix(in srgb, var(--elem-secondary) 48%, transparent) 58%,
-    rgba(56, 189, 248, 0.3) 100%
-  );
-}
-
-.g-art-card.is-celestia .g-art-card__slash {
-  background: linear-gradient(
-    145deg,
-    color-mix(in srgb, var(--elem-glow) 26%, transparent) 0%,
-    rgba(229, 201, 133, 0.24) 100%
-  );
-}
-
-.g-art-card__slash-line {
-  position: absolute;
-  top: -20%;
-  bottom: -20%;
-  left: 44%;
-  width: 3px;
-  transform: rotate(13deg);
-  background: linear-gradient(
-    180deg,
-    transparent,
-    var(--sc-border),
-    transparent
-  );
-  box-shadow: 10px 0 0 rgba(255, 255, 255, 0.14);
-}
-
-.g-art-card__watermark {
-  position: absolute;
-  top: 46%;
-  left: 54%;
-  transform: translate(-50%, -50%) rotate(-9deg);
-  font-family: var(--font-en), sans-serif;
-  font-size: clamp(92px, 14vw, 175px);
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-  color: rgba(255, 255, 255, 0.055);
-  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--elem-glow) 28%, transparent);
-  user-select: none;
-}
-
-.g-art-card.is-prism .g-art-card__watermark {
-  color: rgba(255, 255, 255, 0.09);
-  -webkit-text-stroke: 2px color-mix(in srgb, var(--elem-secondary) 45%, transparent);
-}
-
-.g-art-card.is-celestia .g-art-card__watermark {
-  color: color-mix(in srgb, var(--elem-color) 8%, transparent);
-  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--elem-color) 18%, transparent);
-}
-
-/* 幾何学魔法陣（CSS二重リング＋回転正方形） */
+/* 背景ノイズ（斜め線・巨大透かし・複数魔法陣）を極力抑えて文字をくっきり見せる */
+.g-art-card__slash,
+.g-art-card__slash-line,
+.g-art-card__watermark,
 .g-art-card__magic-circle {
-  position: absolute;
-  border-radius: 50%;
-  border: 1.5px solid color-mix(in srgb, var(--elem-glow) 36%, transparent);
-}
-
-.g-art-card__magic-circle::before,
-.g-art-card__magic-circle::after {
-  content: "";
-  position: absolute;
-  inset: 14%;
-  border: 1px solid color-mix(in srgb, var(--sc-gold) 36%, transparent);
-}
-
-.g-art-card__magic-circle::before {
-  border-radius: 50%;
-  border-style: dashed;
-}
-
-.g-art-card__magic-circle::after {
-  inset: 18%;
-  transform: rotate(45deg);
-}
-
-.g-art-card__magic-circle.is-main {
-  width: 390px;
-  height: 390px;
-  top: 50%;
-  left: 19%;
-  transform: translate(-50%, -50%);
-}
-
-.g-art-card__magic-circle.is-sub {
-  width: 240px;
-  height: 240px;
-  top: -40px;
-  right: -30px;
-  opacity: 0.65;
+  display: none;
 }
 
 /* キャラ立ち絵アート */
@@ -1185,20 +1088,84 @@ body:has(.g-theme) .lab-footer a {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
 }
 
-.g-art-card__elem-badge {
-  align-self: flex-start;
-  padding: 5px 13px;
+.g-art-card__hero-top {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.g-art-card__char-name {
+  margin: 0;
+  font-family: var(--font-jp), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: clamp(28px, 3.2vw, 38px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+}
+
+.g-art-card.is-celestia .g-art-card__char-name {
+  text-shadow: 0 2px 12px rgba(255, 255, 255, 0.95);
+}
+
+.g-art-card__char-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-en), var(--font-jp), sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--sc-sub-text);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+.g-art-card__const-pill {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.56);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.g-art-card.is-celestia .g-art-card__const-pill {
+  background: rgba(22, 32, 56, 0.12);
+  color: #162038;
+}
+
+.g-art-card__friend {
+  color: #fda4af;
+  font-weight: 700;
+}
+
+.g-art-card.is-celestia .g-art-card__friend {
+  color: #e11d48;
+}
+
+.g-art-card__talents {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.g-art-card__talent-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  padding: 4px 10px;
   border-radius: 9999px;
   background: var(--sc-card-bg);
-  border: 1px solid var(--sc-border);
-  font-family: var(--font-en), var(--font-jp), sans-serif;
-  font-size: 11px;
+  border: 1px solid var(--sc-border-soft);
+  font-family: var(--font-en), sans-serif;
+  font-size: 11.5px;
   font-weight: 800;
-  letter-spacing: 0.1em;
-  color: var(--sc-highlight);
+  color: var(--sc-text);
   backdrop-filter: blur(8px);
 }
 
@@ -1206,25 +1173,6 @@ body:has(.g-theme) .lab-footer a {
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-.g-art-card__char-name {
-  margin: 0;
-  font-family: var(--font-jp), -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: clamp(28px, 3.2vw, 38px);
-  line-height: 1.15;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
-}
-
-.g-art-card.is-celestia .g-art-card__char-name {
-  text-shadow: 0 2px 12px rgba(255, 255, 255, 0.9);
-}
-
-.g-art-card__char-sub {
-  margin: 0 0 4px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--sc-muted);
 }
 
 .g-art-card__weapon {
@@ -1238,46 +1186,139 @@ body:has(.g-theme) .lab-footer a {
   backdrop-filter: blur(10px);
 }
 
-.g-art-card__weapon-img {
-  width: 54px;
-  height: 54px;
-  border-radius: 10px;
+.g-art-card__weapon-thumb {
+  position: relative;
+  width: 60px;
+  height: 60px;
   flex-shrink: 0;
+}
+
+.g-art-card__weapon-img {
+  width: 60px;
+  height: 60px;
+  border-radius: 10px;
+  object-fit: cover;
   background: var(--sc-sub-bg);
+}
+
+.g-art-card__weapon-ref {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.82);
+  color: #ffffff;
+  font-family: var(--font-en), sans-serif;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.4;
 }
 
 .g-art-card__weapon-info {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .g-art-card__weapon-info strong {
-  font-size: 13.5px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--sc-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.g-art-card__weapon-info > span {
+.g-art-card__weapon-subrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.g-art-card__lv-pill {
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.56);
+  color: #ffffff;
+  font-family: var(--font-en), sans-serif;
   font-size: 11px;
-  color: var(--sc-muted);
+  font-weight: 700;
 }
 
-.g-art-card__set-line {
-  color: var(--sc-highlight) !important;
-  font-weight: 700;
+.g-art-card.is-celestia .g-art-card__lv-pill {
+  background: rgba(22, 32, 56, 0.12);
+  color: #162038;
+}
+
+.g-art-card__stars {
+  color: #facc15;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.g-art-card__weapon-stats {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--sc-sub-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.g-art-card__set-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: var(--sc-card-bg);
+  border: 1px solid var(--sc-border-soft);
+  backdrop-filter: blur(10px);
+}
+
+.g-art-card__set-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--sc-green);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.g-art-card__set-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #ffffff;
+  font-family: var(--font-en), sans-serif;
+  font-size: 12.5px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.g-art-card.is-celestia .g-art-card__set-count {
+  background: rgba(22, 32, 56, 0.14);
+  color: #162038;
+}
+
+.g-art-card__set-empty {
+  font-size: 12px;
+  color: var(--sc-muted);
 }
 
 /* 右：プレイヤー・スコアバナー・ステータス＆5部位 */
 .g-art-card__data-col {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .g-art-card__player-top {
@@ -1290,7 +1331,8 @@ body:has(.g-theme) .lab-footer a {
 
 .g-art-card__player-top strong {
   font-family: var(--font-jp), -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 17px;
+  font-size: 16px;
+  font-weight: 800;
 }
 
 .g-art-card__player-top span {
@@ -1303,18 +1345,49 @@ body:has(.g-theme) .lab-footer a {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 14px 18px;
+  padding: 12px 18px;
   border-radius: 14px;
   background: var(--sc-card-bg);
   border: 1.5px solid var(--sc-border);
   backdrop-filter: blur(10px);
 }
 
+.g-art-card__score-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.g-art-card__score-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.g-art-card__score-label {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--sc-sub-text);
+}
+
+.g-art-card__basis-pill {
+  padding: 2px 9px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.5);
+  color: var(--sc-sub-text);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.g-art-card.is-celestia .g-art-card__basis-pill {
+  background: rgba(22, 32, 56, 0.08);
+  color: #334155;
+}
+
 .g-art-card__score-big {
   display: flex;
   align-items: baseline;
   gap: 6px;
-  margin-top: 2px;
   line-height: 1;
 }
 
@@ -1322,7 +1395,7 @@ body:has(.g-theme) .lab-footer a {
   font-family: var(--font-en), sans-serif;
   font-size: clamp(38px, 4.4vw, 52px);
   font-weight: 900;
-  color: var(--sc-highlight);
+  color: var(--sc-text);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1333,16 +1406,18 @@ body:has(.g-theme) .lab-footer a {
 }
 
 .g-art-card__rank-stamp {
-  min-width: 82px;
+  min-width: 84px;
   padding: 8px 14px;
   border-radius: 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  background: rgba(0, 0, 0, 0.72);
+  border: 2px solid rgba(255, 255, 255, 0.25);
   color: #ffffff;
   line-height: 1.05;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
 }
 
 .g-art-card__rank-stamp small {
@@ -1350,53 +1425,67 @@ body:has(.g-theme) .lab-footer a {
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.14em;
-  opacity: 0.9;
+  opacity: 0.75;
 }
 
 .g-art-card__rank-stamp strong {
   font-family: var(--font-en), sans-serif;
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 900;
 }
 
 .g-art-card__rank-stamp.is-ss {
-  background: linear-gradient(135deg, #fbbf24 0%, #ea580c 100%);
+  border-color: #facc15;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.35);
+}
+.g-art-card__rank-stamp.is-ss strong {
+  color: #fde047;
 }
 
 .g-art-card__rank-stamp.is-s {
-  background: linear-gradient(135deg, #a855f7 0%, #4f46e5 100%);
+  border-color: #c084fc;
+  box-shadow: 0 0 16px rgba(192, 132, 252, 0.32);
+}
+.g-art-card__rank-stamp.is-s strong {
+  color: #e879f9;
 }
 
 .g-art-card__rank-stamp.is-a {
-  background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+  border-color: #38bdf8;
+}
+.g-art-card__rank-stamp.is-a strong {
+  color: #7dd3fc;
 }
 
 .g-art-card__rank-stamp.is-b {
-  background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+  border-color: #94a3b8;
+}
+.g-art-card__rank-stamp.is-b strong {
+  color: #e2e8f0;
 }
 
 .g-art-card__sub-grid {
   display: grid;
-  grid-template-columns: 0.96fr 1.04fr;
-  gap: 12px;
+  grid-template-columns: 0.88fr 1.12fr;
+  gap: 10px;
   flex: 1;
 }
 
 @media (max-width: 640px) {
-  .g-art-card__sub-grid {
+  .g-art-card:not(.is-size-pc) .g-art-card__sub-grid {
     grid-template-columns: 1fr;
   }
 }
 
 .g-art-card__glass-box {
-  padding: 12px 14px;
+  padding: 10px 12px;
   border-radius: 14px;
   background: var(--sc-card-bg);
   border: 1px solid var(--sc-border-soft);
   backdrop-filter: blur(10px);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  justify-content: center;
 }
 
 .g-share-card__mini-kicker {
@@ -1408,41 +1497,74 @@ body:has(.g-theme) .lab-footer a {
   color: var(--sc-gold);
 }
 
-/* ステータス一覧 */
+/* ステータス一覧（参考画像風：白アイコン＋白く大きな数値＋緑ボーナス内訳） */
 .g-share-card__stats {
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 5px;
 }
 
 .g-share-card__stats > div {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  padding: 5.5px 9px;
-  border-radius: 7px;
-  background: var(--sc-sub-bg);
+  align-items: center;
+  gap: 8px;
+  padding: 6.5px 4px;
+  border-bottom: 1px solid var(--sc-border-soft);
+}
+
+.g-share-card__stats > div:last-child {
+  border-bottom: none;
 }
 
 .g-share-card__stats dt {
-  font-size: 11px;
-  color: var(--sc-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--sc-sub-text);
+  min-width: 0;
+}
+
+.g-share-card__stats dt svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  opacity: 0.92;
 }
 
 .g-share-card__stats dd {
   margin: 0;
-  font-family: var(--font-en), var(--font-jp), sans-serif;
-  font-size: 12.5px;
-  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.15;
+}
+
+.g-share-card__stats dd strong {
+  font-family: var(--font-en), sans-serif;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--sc-text);
   font-variant-numeric: tabular-nums;
 }
 
-.g-share-card__stats > div.is-accent dd {
-  color: var(--sc-highlight);
+.g-stat-breakdown {
+  font-family: var(--font-en), sans-serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--sc-muted);
+  font-variant-numeric: tabular-nums;
 }
 
-/* 5部位内訳 */
+.g-stat-breakdown em {
+  font-style: normal;
+  color: var(--sc-green);
+  margin-left: 2px;
+}
+
+/* 5部位内訳（メインステ＋+20＋サブステ4件＋Score＆ランク） */
 .g-art-card__pieces {
   list-style: none;
   margin: 0;
@@ -1454,64 +1576,143 @@ body:has(.g-theme) .lab-footer a {
 
 .g-art-card__pieces li {
   display: grid;
-  grid-template-columns: 36px 1fr auto 24px;
+  grid-template-columns: 44px minmax(0, 1fr) 48px;
   align-items: center;
   gap: 8px;
-  padding: 7px 9px;
-  border-radius: 8px;
+  padding: 6px 8px;
+  border-radius: 10px;
   background: var(--sc-sub-bg);
 }
 
+.g-art-card__piece-thumb {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.g-art-card__piece-thumb .g-art-card__piece-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.32);
+}
+
+.g-art-card__piece-lv {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.84);
+  color: #ffffff;
+  font-family: var(--font-en), sans-serif;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
 .g-art-card__slot-tag {
-  text-align: center;
-  padding: 3px 4px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--sc-highlight) 18%, transparent);
-  color: var(--sc-highlight);
-  font-weight: 700;
-  font-size: 10.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--sc-text);
+  font-weight: 800;
+  font-size: 12px;
 }
 
 .g-art-card__piece-meta {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  line-height: 1.25;
+  gap: 3px;
 }
 
-.g-art-card__piece-meta span {
+.g-art-card__piece-main {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  line-height: 1.15;
+}
+
+.g-art-card__piece-main span {
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--sc-sub-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.g-art-card__piece-meta small {
+.g-art-card__piece-main strong {
+  font-family: var(--font-en), sans-serif;
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--sc-text);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.g-art-card__piece-subs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px 6px;
+}
+
+.g-art-card__piece-subs span {
   font-size: 9.5px;
+  font-weight: 600;
   color: var(--sc-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.g-art-card__piece-subs span.is-scored {
+  color: var(--sc-text);
+  font-weight: 700;
+}
+
+.g-art-card__piece-subs span b {
+  font-family: var(--font-en), sans-serif;
+  font-weight: 800;
+}
+
+.g-art-card__piece-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  line-height: 1.15;
 }
 
 .g-share-card__piece-score {
   font-family: var(--font-en), sans-serif;
-  font-size: 13.5px;
-  font-weight: 800;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--sc-text);
   font-variant-numeric: tabular-nums;
 }
 
 .g-share-card__piece-rank {
   text-align: right;
   font-family: var(--font-en), sans-serif;
-  font-size: 11.5px;
-  font-weight: 800;
-  color: var(--sc-highlight);
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--sc-muted);
 }
 
-.g-share-card__piece-rank.is-ss { color: #f59e0b; }
-.g-share-card__piece-rank.is-s { color: #a855f7; }
+.g-share-card__piece-rank.is-ss { color: #fde047; }
+.g-share-card__piece-rank.is-s { color: #e879f9; }
+.g-share-card__piece-rank.is-a { color: #7dd3fc; }
+.g-art-card.is-celestia .g-share-card__piece-rank.is-ss { color: #d97706; }
+.g-art-card.is-celestia .g-share-card__piece-rank.is-s { color: #9333ea; }
+.g-art-card.is-celestia .g-share-card__piece-rank.is-a { color: #0284c7; }
 
 /* カードフッター */
 .g-share-card__footer {
@@ -2795,8 +2996,8 @@ body:has(.g-theme) .lab-footer a {
     font-size: 24px;
   }
 
-  .g-art-card__pieces li {
-    grid-template-columns: 32px minmax(0, 1fr) auto 22px;
+  .g-art-card:not(.is-size-pc) .g-art-card__pieces li {
+    grid-template-columns: 40px minmax(0, 1fr) 46px;
     gap: 6px;
     padding: 6px 7px;
   }
@@ -5571,6 +5772,10 @@ body:has(.g-char-dock) .lab-footer {
 .g-art-card.is-size-mobile .g-art-card__hero-col {
   min-height: 340px;
   padding-top: 2px;
+}
+
+.g-art-card.is-size-mobile .g-art-card__sub-grid {
+  grid-template-columns: 1fr;
 }
 
 /* 4人編成カットイン＆詳細カード：モバイル版（縦長）プレビュー */

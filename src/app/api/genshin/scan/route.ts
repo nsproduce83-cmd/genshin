@@ -18,14 +18,15 @@ function scoreFlashModel(name: string): number {
   } else if (name.includes("preview")) {
     score += 40;
   }
-  // lite より標準 flash をやや優先（どちらも候補に残す）
-  if (!name.includes("lite")) score += 10;
-  // バージョン番号が大きいほど優先
+  // 高速・無料枠が大きい lite 系を最優先（聖遺物OCRには十分高精度）
+  if (name.includes("lite")) score += 25;
+  // バージョン番号が大きいほど優先（2.5系は思考オフで超高速なため優遇）
+  if (name.includes("2.5")) score += 15;
   const verMatch = name.match(/gemini-(\d+)(?:\.(\d+))?/);
   if (verMatch) {
     const major = Number(verMatch[1] ?? 0);
     const minor = Number(verMatch[2] ?? 0);
-    score += major * 10 + minor;
+    score += major * 5 + minor;
   }
   return score;
 }
@@ -67,7 +68,7 @@ async function getAvailableFlashModels(apiKey: string): Promise<string[]> {
   } catch (e) {
     console.error("[genshin/scan] listModels timeout/error", e);
   }
-  return ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest"];
+  return ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-flash-lite-latest"];
 }
 
 type ParsedScanJson = {
@@ -288,7 +289,7 @@ export async function POST(req: NextRequest) {
             ],
             generationConfig,
           }),
-          signal: AbortSignal.timeout(12_000),
+          signal: AbortSignal.timeout(8_000),
         }
       );
     };

@@ -61,7 +61,7 @@ function compressImageToBase64(
         if (ratio > 4.2) {
           return reject(new Error("BAD_ASPECT"));
         }
-        const maxSide = 1280;
+        const maxSide = 960;
         const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
         const w = Math.max(1, Math.round(img.width * scale));
         const h = Math.max(1, Math.round(img.height * scale));
@@ -71,7 +71,7 @@ function compressImageToBase64(
         const ctx = canvas.getContext("2d");
         if (!ctx) return reject(new Error("canvas failed"));
         ctx.drawImage(img, 0, 0, w, h);
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.84);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
         const base64 = dataUrl.split(",")[1] ?? "";
         resolve({ base64, dataUrl, mimeType: "image/jpeg" });
       };
@@ -102,7 +102,7 @@ export default function ArtifactScannerSection() {
       setPreviewUrl(dataUrl);
 
       const controller = new AbortController();
-      const timeoutId = window.setTimeout(() => controller.abort(), 25_000);
+      const timeoutId = window.setTimeout(() => controller.abort(), 28_000);
       let res: Response;
       try {
         res = await fetch("/api/genshin/scan", {
