@@ -1,5 +1,5 @@
 import { inferHsrPreset } from "./calculator";
-import type { HsrCharacter, HsrRelic } from "./types";
+import type { HsrCharacter, HsrRelic, HsrScoreBasis } from "./types";
 
 export type HsrEffectiveStatKey =
   | "crit_rate"
@@ -10,7 +10,10 @@ export type HsrEffectiveStatKey =
   | "def_pct"
   | "break_dmg"
   | "effect_hit"
-  | "effect_res";
+  | "effect_res"
+  | "atk"
+  | "hp"
+  | "def";
 
 export const HSR_EFFECTIVE_STAT_META: {
   key: HsrEffectiveStatKey;
@@ -25,7 +28,27 @@ export const HSR_EFFECTIVE_STAT_META: {
   { key: "break_dmg", label: "撃破特効" },
   { key: "effect_hit", label: "効果命中" },
   { key: "effect_res", label: "効果抵抗" },
+  { key: "atk", label: "攻撃実数" },
+  { key: "hp", label: "HP実数" },
+  { key: "def", label: "防御実数" },
 ];
+
+export function getHsrStatsForBasis(basis: HsrScoreBasis): HsrEffectiveStatKey[] {
+  switch (basis) {
+    case "crit_hp":
+      return ["crit_rate", "crit_dmg", "hp_pct", "spd"];
+    case "crit_def":
+      return ["crit_rate", "crit_dmg", "def_pct", "spd"];
+    case "break":
+      return ["break_dmg", "spd", "atk_pct"];
+    case "dot":
+      return ["atk_pct", "spd", "effect_hit"];
+    case "sup_spd":
+      return ["spd", "hp_pct", "def_pct", "effect_res"];
+    default:
+      return ["crit_rate", "crit_dmg", "atk_pct", "spd"];
+  }
+}
 
 export type HsrEffectiveGuide = {
   roleLabel: string;
@@ -107,6 +130,12 @@ export function calcHsrCustomRelicScore(
       score += isNoCrit ? v * 1.0 + upgrades * 1.4 : v * 0.85;
     } else if (f === "effect_res" && set.has("effect_res")) {
       score += isNoCrit ? v * 1.0 + upgrades * 1.4 : v * 0.85;
+    } else if (f === "atk" && set.has("atk")) {
+      score += isNoCrit ? v / 15 + upgrades * 1.0 : v / 20;
+    } else if (f === "hp" && set.has("hp")) {
+      score += isNoCrit ? v / 35 + upgrades * 1.0 : v / 45;
+    } else if (f === "def" && set.has("def")) {
+      score += isNoCrit ? v / 15 + upgrades * 1.0 : v / 20;
     }
   }
 

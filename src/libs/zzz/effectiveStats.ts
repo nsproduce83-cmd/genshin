@@ -1,5 +1,22 @@
 import { inferZzzPreset } from "./calculator";
-import type { ZzzAgent, ZzzDisc } from "./types";
+import type { ZzzAgent, ZzzDisc, ZzzScoreBasis } from "./types";
+
+export function getZzzStatsForBasis(basis: ZzzScoreBasis): ZzzEffectiveStatKey[] {
+  switch (basis) {
+    case "rupture":
+      return ["crit_rate", "crit_dmg", "hp_pct", "atk_pct"];
+    case "sharp":
+      return ["crit_rate", "crit_dmg", "def_pct"];
+    case "anomaly":
+      return ["anomaly_prof", "atk_pct", "pen"];
+    case "stun":
+      return ["crit_rate", "crit_dmg", "atk_pct"];
+    case "support":
+      return ["atk_pct", "hp_pct", "def_pct", "anomaly_prof"];
+    default:
+      return ["crit_rate", "crit_dmg", "atk_pct"];
+  }
+}
 
 export type ZzzEffectiveStatKey =
   | "crit_rate"

@@ -1,5 +1,32 @@
 import { inferCharacterPreset } from "./calculator";
-import type { GenshinArtifact, GenshinCharacter } from "./types";
+import type { GenshinArtifact, GenshinCharacter, ScoreBasis } from "./types";
+
+export function getEffectiveStatsForBasis(basis: ScoreBasis): EffectiveStatKey[] {
+  switch (basis) {
+    case "atk":
+      return ["crit_rate", "crit_dmg", "atk_pct"];
+    case "hp":
+      return ["crit_rate", "crit_dmg", "hp_pct"];
+    case "def":
+      return ["crit_rate", "crit_dmg", "def_pct"];
+    case "em":
+      return ["crit_rate", "crit_dmg", "em"];
+    case "er":
+      return ["crit_rate", "crit_dmg", "er"];
+    case "crit":
+      return ["crit_rate", "crit_dmg"];
+    case "sup_hp":
+      return ["hp_pct", "hp_flat", "er"];
+    case "sup_em":
+      return ["em", "er"];
+    case "sup_atk":
+      return ["atk_pct", "atk_flat", "er"];
+    case "sup_def":
+      return ["def_pct", "def_flat", "er"];
+    default:
+      return ["crit_rate", "crit_dmg", "atk_pct"];
+  }
+}
 
 export type EffectiveStatKey =
   | "crit_rate"

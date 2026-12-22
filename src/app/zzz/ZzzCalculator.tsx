@@ -21,6 +21,7 @@ import {
   type ZzzEffectiveStatKey,
   calcZzzCustomDiscScore,
   getZzzEffectiveGuide,
+  getZzzStatsForBasis,
 } from "@/libs/zzz/effectiveStats";
 import ZzzDiscScannerSection from "./ZzzDiscScannerSection";
 import ZzzPartyCardModal from "./ZzzPartyCardModal";
@@ -706,12 +707,36 @@ export default function ZzzCalculator() {
                     <select
                       id="z-main-basis-select"
                       className="z-basis-select"
-                      value={scoreBasis}
+                      value={useCustomEffective ? "__custom__" : scoreBasis}
                       onChange={(e) => {
-                        setScoreBasis(e.target.value as ZzzScoreBasis);
+                        const val = e.target.value;
+                        if (val === "__custom__") {
+                          setUseCustomEffective(true);
+                          return;
+                        }
+                        const nextBasis = val as ZzzScoreBasis;
+                        setScoreBasis(nextBasis);
+                        setCustomEffectiveStats(getZzzStatsForBasis(nextBasis));
                         setUseCustomEffective(false);
+                        if (selectedAgent) {
+                          try {
+                            const raw = window.localStorage.getItem("nsproduce_zzz_custom_stats_v1");
+                            if (raw) {
+                              const map = JSON.parse(raw) as Record<string, ZzzEffectiveStatKey[]>;
+                              delete map[String(selectedAgent.id)];
+                              window.localStorage.setItem("nsproduce_zzz_custom_stats_v1", JSON.stringify(map));
+                            }
+                          } catch {
+                            // ignore
+                          }
+                        }
                       }}
                     >
+                      {useCustomEffective && (
+                        <option value="__custom__">
+                          ✦ カスタム（下の有効ステで計算中）
+                        </option>
+                      )}
                       {ZZZ_SCORE_BASIS_OPTIONS.map((opt) => (
                         <option key={opt.id} value={opt.id}>
                           {opt.label}

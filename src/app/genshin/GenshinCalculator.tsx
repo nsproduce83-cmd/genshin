@@ -20,6 +20,7 @@ import {
   type EffectiveStatKey,
   calcCustomArtifactScore,
   getCharacterEffectiveGuide,
+  getEffectiveStatsForBasis,
 } from "@/libs/genshin/effectiveStats";
 import {
   type SavedBuildEntry,
@@ -1944,12 +1945,26 @@ export default function GenshinCalculator() {
                     <select
                       id="g-main-basis-select"
                       className="g-basis-select"
-                      value={scoreBasis}
+                      value={useCustomEffective ? "__custom__" : scoreBasis}
                       onChange={(e) => {
-                        setScoreBasis(e.target.value as ScoreBasis);
+                        const val = e.target.value;
+                        if (val === "__custom__") {
+                          setUseCustomEffective(true);
+                          return;
+                        }
+                        const nextBasis = val as ScoreBasis;
+                        setScoreBasis(nextBasis);
+                        setCustomEffectiveStats(
+                          getEffectiveStatsForBasis(nextBasis)
+                        );
                         setUseCustomEffective(false);
                       }}
                     >
+                      {useCustomEffective && (
+                        <option value="__custom__">
+                          ✦ カスタム（下の有効ステで計算中）
+                        </option>
+                      )}
                       <optgroup label="アタッカー向け（会心あり）">
                         {SCORE_BASIS_OPTIONS.filter(
                           (opt) => opt.category === "dps"

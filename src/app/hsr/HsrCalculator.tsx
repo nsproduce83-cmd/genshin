@@ -24,6 +24,7 @@ import {
   type HsrEffectiveStatKey,
   calcHsrCustomRelicScore,
   getHsrEffectiveGuide,
+  getHsrStatsForBasis,
 } from "@/libs/hsr/effectiveStats";
 import HsrPartyCardModal from "./HsrPartyCardModal";
 import HsrRankingSection from "./HsrRankingSection";
@@ -731,12 +732,36 @@ export default function HsrCalculator() {
                     <select
                       id="h-main-basis-select"
                       className="h-basis-select"
-                      value={scoreBasis}
+                      value={useCustomEffective ? "__custom__" : scoreBasis}
                       onChange={(e) => {
-                        setScoreBasis(e.target.value as HsrScoreBasis);
+                        const val = e.target.value;
+                        if (val === "__custom__") {
+                          setUseCustomEffective(true);
+                          return;
+                        }
+                        const nextBasis = val as HsrScoreBasis;
+                        setScoreBasis(nextBasis);
+                        setCustomEffectiveStats(getHsrStatsForBasis(nextBasis));
                         setUseCustomEffective(false);
+                        if (selectedChar) {
+                          try {
+                            const raw = window.localStorage.getItem("nsproduce_hsr_custom_stats_v1");
+                            if (raw) {
+                              const map = JSON.parse(raw) as Record<string, HsrEffectiveStatKey[]>;
+                              delete map[selectedChar.id];
+                              window.localStorage.setItem("nsproduce_hsr_custom_stats_v1", JSON.stringify(map));
+                            }
+                          } catch {
+                            // ignore
+                          }
+                        }
                       }}
                     >
+                      {useCustomEffective && (
+                        <option value="__custom__">
+                          ✦ カスタム（下の有効ステで計算中）
+                        </option>
+                      )}
                       <optgroup label="アタッカー向け（会心あり）">
                         {HSR_SCORE_BASIS_OPTIONS.filter(
                           (opt) => opt.category === "dps"
