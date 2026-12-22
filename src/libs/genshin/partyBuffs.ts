@@ -1,3 +1,8 @@
+import {
+  isHexereiChar,
+  isMoonsignChar,
+  isStellarChar,
+} from "./calculator";
 import type { GenshinCharacter, ScalingStat } from "./types";
 
 export type PartyBuffSource = {
@@ -150,6 +155,98 @@ export function computePartyBuffsForMain(
       category: "resonance",
       effect: "元素熟知 +80（反応発動想定）",
     });
+  }
+
+  // 1-b. 特殊共鳴（魔導秘儀・月兆満照・星共鳴）
+  const hexereiCount = members.filter((m) => isHexereiChar(m.name)).length;
+  if (hexereiCount >= 2) {
+    const hasVenti = members.some((m) => m.name.includes("ウェンティ"));
+    if (hasVenti) {
+      result.dmgBonus += 50;
+      result.sources.push({
+        source: "魔導秘儀（ウェンティ）",
+        category: "resonance",
+        effect: "拡散後与ダメ +50%",
+      });
+    } else if (main.name.includes("ローエン")) {
+      result.dmgBonus += 40;
+      result.sources.push({
+        source: "魔導秘儀（ローエン）",
+        category: "resonance",
+        effect: "通常・重撃ダメ +40%",
+      });
+    } else {
+      result.sources.push({
+        source: "魔導秘儀（魔導共鳴）",
+        category: "resonance",
+        effect: `魔導キャラ${hexereiCount}人・固有効果強化`,
+      });
+    }
+  }
+
+  const moonsignCount = members.filter((m) => isMoonsignChar(m.name)).length;
+  if (moonsignCount >= 2) {
+    // 満照時：非月兆キャラのステータスに応じて月反応ダメ最大+36%
+    let bestBonus = 0;
+    let bestName = "";
+    for (const m of members) {
+      if (isMoonsignChar(m.name)) continue;
+      let ratio = 0;
+      if (m.element === "Pyro" || m.element === "Electro" || m.element === "Cryo") {
+        ratio = m.stats.atk / 4000;
+      } else if (m.element === "Hydro") {
+        ratio = m.stats.maxHp / 60000;
+      } else if (m.element === "Geo") {
+        ratio = m.stats.def / 3600;
+      } else if (m.element === "Anemo" || m.element === "Dendro") {
+        ratio = m.stats.em / 1600;
+      }
+      const bonus = Math.min(36, Math.round(ratio * 36 * 10) / 10);
+      if (bonus > bestBonus) {
+        bestBonus = bonus;
+        bestName = m.name;
+      }
+    }
+    if (bestBonus > 0) {
+      result.dmgBonus += bestBonus;
+      result.sources.push({
+        source: `月兆・満照（${bestName}）`,
+        category: "resonance",
+        effect: `月反応ダメ +${bestBonus.toFixed(1)}%`,
+      });
+    } else {
+      result.sources.push({
+        source: "月兆・満照（月共鳴）",
+        category: "resonance",
+        effect: "月兆キャラ固有効果最大強化",
+      });
+    }
+  }
+
+  const stellarCount = members.filter((m) => isStellarChar(m.name)).length;
+  if (stellarCount >= 1) {
+    if ((elemCounts.Cryo ?? 0) >= 1 && (elemCounts.Electro ?? 0) >= 1) {
+      if (main.element === "Cryo" || main.element === "Electro") {
+        result.dmgBonus += 25;
+        result.sources.push({
+          source: "星共鳴・星電導",
+          category: "resonance",
+          effect: "極星フィールド 氷・雷ダメ +25%",
+        });
+      } else {
+        result.sources.push({
+          source: "星共鳴・星電導",
+          category: "resonance",
+          effect: "極星フィールド展開",
+        });
+      }
+    } else if ((elemCounts.Cryo ?? 0) >= 1 && (elemCounts.Anemo ?? 0) >= 1) {
+      result.sources.push({
+        source: "星共鳴・星拡散",
+        category: "resonance",
+        effect: "星の嵐（星拡散会心・強化）",
+      });
+    }
   }
 
   // =========================================================

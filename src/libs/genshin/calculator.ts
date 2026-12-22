@@ -604,11 +604,61 @@ export type ElementalResonance = {
   color: string;
 };
 
-/** 選択された編成メンバー（最大4人）から発動する元素共鳴を判定 */
+export const HEXEREI_NAMES = [
+  "ウェンティ",
+  "クレー",
+  "アルベド",
+  "モナ",
+  "ドゥリン",
+  "ファルカ",
+  "ニコ",
+  "ローエン",
+  "レザー",
+  "フィッシュル",
+  "スクロース",
+  "プルーネ",
+];
+
+export const MOONSIGN_NAMES = [
+  "コロンビーナ",
+  "フリンズ",
+  "ネフェル",
+  "ラウマ",
+  "イネファ",
+  "兹白",
+  "アイノ",
+  "ヤフォダ",
+  "イルーガ",
+  "リンネア",
+];
+
+export const STELLAR_NAMES = [
+  "アナスターシャ",
+  "ミティヤ",
+  "ダニカ",
+  "サンドローネ",
+  "オデット",
+  "ヴェスナ",
+  "ヴォジャニーツァ",
+];
+
+export function isHexereiChar(name: string): boolean {
+  return HEXEREI_NAMES.some((k) => name.includes(k));
+}
+
+export function isMoonsignChar(name: string): boolean {
+  return MOONSIGN_NAMES.some((k) => name.includes(k));
+}
+
+export function isStellarChar(name: string): boolean {
+  return STELLAR_NAMES.some((k) => name.includes(k));
+}
+
+/** 選択された編成メンバー（最大4人）から発動する元素共鳴・特殊共鳴（魔導/月兆/星）を判定 */
 export function getElementalResonances(
   members: GenshinCharacter[]
 ): ElementalResonance[] {
-  if (members.length < 2) return [];
+  if (members.length === 0) return [];
 
   const counts: Record<ElementType, number> = {
     Pyro: 0,
@@ -627,88 +677,168 @@ export function getElementalResonances(
 
   const resonances: ElementalResonance[] = [];
 
-  if (counts.Pyro >= 2) {
-    resonances.push({
-      id: "pyro",
-      name: "熱誠の炎",
-      element: "Pyro",
-      shortEffect: "攻撃力 +25%",
-      detail: "氷元素付着の継続時間-40%。チーム全員の攻撃力+25%。",
-      color: "#e05a2b",
-    });
+  if (members.length >= 2) {
+    if (counts.Pyro >= 2) {
+      resonances.push({
+        id: "pyro",
+        name: "熱誠の炎",
+        element: "Pyro",
+        shortEffect: "攻撃力 +25%",
+        detail: "氷元素付着の継続時間-40%。チーム全員の攻撃力+25%。",
+        color: "#e05a2b",
+      });
+    }
+    if (counts.Hydro >= 2) {
+      resonances.push({
+        id: "hydro",
+        name: "治療の水",
+        element: "Hydro",
+        shortEffect: "HP上限 +25%",
+        detail: "炎元素付着の継続時間-40%。チーム全員のHP上限+25%。",
+        color: "#1d8fe1",
+      });
+    }
+    if (counts.Electro >= 2) {
+      resonances.push({
+        id: "electro",
+        name: "強権の雷",
+        element: "Electro",
+        shortEffect: "雷粒子生成",
+        detail: "水元素付着の継続時間-40%。雷関連反応時に雷元素粒子を1個生成（CT5秒）。",
+        color: "#8b46d9",
+      });
+    }
+    if (counts.Cryo >= 2) {
+      resonances.push({
+        id: "cryo",
+        name: "粉砕の氷",
+        element: "Cryo",
+        shortEffect: "会心率 +15%",
+        detail: "雷元素付着の継続時間-40%。氷付着・凍結状態の敵への会心率+15%。",
+        color: "#1b9db8",
+      });
+    }
+    if (counts.Anemo >= 2) {
+      resonances.push({
+        id: "anemo",
+        name: "迅速の風",
+        element: "Anemo",
+        shortEffect: "移動速度+10% / CT-5%",
+        detail: "スタミナ消費-15%、移動速度+10%、スキルクールタイム-5%。",
+        color: "#16a085",
+      });
+    }
+    if (counts.Geo >= 2) {
+      resonances.push({
+        id: "geo",
+        name: "不動の岩",
+        element: "Geo",
+        shortEffect: "与ダメ+15% / 岩耐性-20%",
+        detail: "シールド強化+15%。シールド状態時の与ダメージ+15%、敵の岩元素耐性-20%。",
+        color: "#c88a14",
+      });
+    }
+    if (counts.Dendro >= 2) {
+      resonances.push({
+        id: "dendro",
+        name: "蔓生の草",
+        element: "Dendro",
+        shortEffect: "元素熟知 +50〜100",
+        detail: "元素熟知+50。燃焼/原激化/開花で+30、超激化/草激化/超開花/烈開花でさらに+20。",
+        color: "#3a9d3f",
+      });
+    }
+
+    // 4人編成かつ全員が異なる元素の場合「交錯の護り」
+    if (members.length === 4 && resonances.length === 0) {
+      const distinct = new Set(members.map((m) => m.element));
+      if (distinct.size === 4 && !distinct.has("Unknown")) {
+        resonances.push({
+          id: "protective",
+          name: "交錯の護り",
+          element: "All",
+          shortEffect: "全元素・物理耐性 +15%",
+          detail: "チーム全員の全元素耐性+15%、物理耐性+15%。",
+          color: "#c59b48",
+        });
+      }
+    }
   }
-  if (counts.Hydro >= 2) {
+
+  // 特殊共鳴：魔導秘儀（魔導共鳴：魔導キャラ2人以上）
+  const hexereiCount = members.filter((m) => isHexereiChar(m.name)).length;
+  if (hexereiCount >= 2) {
     resonances.push({
-      id: "hydro",
-      name: "治療の水",
-      element: "Hydro",
-      shortEffect: "HP上限 +25%",
-      detail: "炎元素付着の継続時間-40%。チーム全員のHP上限+25%。",
-      color: "#1d8fe1",
-    });
-  }
-  if (counts.Electro >= 2) {
-    resonances.push({
-      id: "electro",
-      name: "強権の雷",
-      element: "Electro",
-      shortEffect: "雷粒子生成",
-      detail: "水元素付着の継続時間-40%。雷関連反応時に雷元素粒子を1個生成（CT5秒）。",
-      color: "#8b46d9",
-    });
-  }
-  if (counts.Cryo >= 2) {
-    resonances.push({
-      id: "cryo",
-      name: "粉砕の氷",
-      element: "Cryo",
-      shortEffect: "会心率 +15%",
-      detail: "雷元素付着の継続時間-40%。氷付着・凍結状態の敵への会心率+15%。",
-      color: "#1b9db8",
-    });
-  }
-  if (counts.Anemo >= 2) {
-    resonances.push({
-      id: "anemo",
-      name: "迅速の風",
-      element: "Anemo",
-      shortEffect: "移動速度+10% / CT-5%",
-      detail: "スタミナ消費-15%、移動速度+10%、スキルクールタイム-5%。",
-      color: "#16a085",
-    });
-  }
-  if (counts.Geo >= 2) {
-    resonances.push({
-      id: "geo",
-      name: "不動の岩",
-      element: "Geo",
-      shortEffect: "与ダメ+15% / 岩耐性-20%",
-      detail: "シールド強化+15%。シールド状態時の与ダメージ+15%、敵の岩元素耐性-20%。",
-      color: "#c88a14",
-    });
-  }
-  if (counts.Dendro >= 2) {
-    resonances.push({
-      id: "dendro",
-      name: "蔓生の草",
-      element: "Dendro",
-      shortEffect: "元素熟知 +50〜100",
-      detail: "元素熟知+50。燃焼/原激化/開花で+30、超激化/草激化/超開花/烈開花でさらに+20。",
-      color: "#3a9d3f",
+      id: "hexerei",
+      name: "魔導秘儀（魔導共鳴）",
+      element: "All",
+      shortEffect: `魔導キャラ${hexereiCount}人・追加天賦強化`,
+      detail:
+        "魔導キャラ2人以上編成で発動。魔導キャラの追加天賦（魔女からの贈り物）やスキル・星座効果が強化されます。",
+      color: "#a855f7",
     });
   }
 
-  // 4人編成かつ全員が異なる元素の場合「交錯の護り」
-  if (members.length === 4 && resonances.length === 0) {
-    const distinct = new Set(members.map((m) => m.element));
-    if (distinct.size === 4 && !distinct.has("Unknown")) {
+  // 特殊共鳴：月兆（初照：1人 / 満照・月共鳴：2人以上）
+  const moonsignCount = members.filter((m) => isMoonsignChar(m.name)).length;
+  if (moonsignCount >= 2) {
+    resonances.push({
+      id: "moonsign_full",
+      name: "月兆・満照（月共鳴）",
+      element: "All",
+      shortEffect: "月反応ダメ最大 +36% / 月兆強化",
+      detail:
+        "月兆キャラ2人以上編成で満照発動。月兆キャラの固有強化に加え、非月兆キャラのステータスに応じてチーム全体の月反応ダメージ最大+36%。",
+      color: "#38bdf8",
+    });
+  } else if (moonsignCount === 1) {
+    resonances.push({
+      id: "moonsign_init",
+      name: "月兆・初照",
+      element: "All",
+      shortEffect: "月反応解放（あと1人で満照）",
+      detail:
+        "月兆キャラ1人編成で初照発動。もう1人月兆キャラを編成すると満照（月共鳴）へ強化されます。",
+      color: "#7dd3fc",
+    });
+  }
+
+  // 特殊共鳴：星共鳴（星電導・星拡散・星の楔）
+  const stellarCount = members.filter((m) => isStellarChar(m.name)).length;
+  if (stellarCount >= 1) {
+    const hasCryo = counts.Cryo >= 1;
+    const hasElectro = counts.Electro >= 1;
+    const hasAnemo = counts.Anemo >= 1;
+    if (hasCryo && hasElectro) {
       resonances.push({
-        id: "protective",
-        name: "交錯の護り",
+        id: "stellar_sc",
+        name: "星共鳴・星電導",
         element: "All",
-        shortEffect: "全元素・物理耐性 +15%",
-        detail: "チーム全員の全元素耐性+15%、物理耐性+15%。",
-        color: "#c59b48",
+        shortEffect: "極星フィールド（氷雷ダメUP）",
+        detail:
+          "星反応キャラ＋氷・雷編成で星電導（極星フィールド）が発動。物理耐性ダウンに加え星電導・氷/雷ダメージが強化されます。",
+        color: "#06b6d4",
+      });
+    }
+    if (hasCryo && hasAnemo) {
+      resonances.push({
+        id: "stellar_swirl",
+        name: "星共鳴・星拡散",
+        element: "All",
+        shortEffect: "星の嵐（星拡散会心発生）",
+        detail:
+          "星反応キャラ＋氷・風編成で星拡散（星の嵐）が発動。会心が発生する星拡散ダメージとLv.2強化が解放されます。",
+        color: "#22d3ee",
+      });
+    }
+    if (stellarCount >= 2 && !(hasCryo && hasElectro) && !(hasCryo && hasAnemo)) {
+      resonances.push({
+        id: "stellar",
+        name: "星共鳴（星の楔）",
+        element: "All",
+        shortEffect: `星キャラ${stellarCount}人・星反応強化`,
+        detail: "星の楔キャラ2人以上の編成による星反応シナジーが発動します。",
+        color: "#0891b2",
       });
     }
   }
