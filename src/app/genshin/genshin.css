@@ -4793,10 +4793,13 @@ body:has(.g-char-dock) .lab-footer {
 }
 
 .g-art-card.is-rank-ss .g-art-card__char-name {
-  background: linear-gradient(180deg, #ffffff 0%, #fef3c7 70%, #fcd34d 100%);
+  font-weight: 900;
+  background: linear-gradient(180deg, #ffffff 0%, #ffffff 54%, #fef0c7 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  text-shadow: none !important;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.78));
 }
 
 /* ★5金色流星＆黄金光輪＋右側アストロラーベ天球儀レイヤー */
