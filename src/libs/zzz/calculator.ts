@@ -118,10 +118,11 @@ export function calcZzzDiscScore(disc: ZzzDisc, basis: ZzzScoreBasis): number {
       else if (f === "crit_dmg") score += v * 0.8;
       else if (f === "atk_pct") score += v * 1.2;
     } else if (basis === "support") {
-      if (f === "atk_pct") score += v * 1.4;
-      else if (f === "anomaly_prof") score += v * 0.35;
-      else if (f === "hp_pct") score += v * 0.9;
-      else if (f === "def_pct") score += v * 0.9;
+      const upgrades = Math.max(0, (sub.rolls ?? 1) - 1);
+      if (f === "atk_pct") score += v * 1.5 + upgrades * 1.6;
+      else if (f === "anomaly_prof") score += v * 0.4 + upgrades * 1.4;
+      else if (f === "hp_pct") score += v * 1.0 + upgrades * 1.4;
+      else if (f === "def_pct") score += v * 1.0 + upgrades * 1.4;
     }
   }
   return Math.round(score * 10) / 10;

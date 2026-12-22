@@ -146,11 +146,12 @@ export function calcHsrRelicScore(
       else if (f === "spd") score += v * 2.5;
       else if (f === "effect_hit") score += v;
     } else if (basis === "sup_spd") {
-      if (f === "spd") score += v * 2.5;
-      else if (f === "hp_pct") score += v * 0.9;
-      else if (f === "def_pct") score += v * 0.8;
-      else if (f === "effect_res") score += v * 0.9;
-      else if (f === "break_dmg") score += v * 0.4;
+      const upgrades = Math.max(0, (sub.count ?? 1) - 1);
+      if (f === "spd") score += v * 2.5 + upgrades * 1.8;
+      else if (f === "hp_pct") score += v * 1.0 + upgrades * 1.5;
+      else if (f === "def_pct") score += v * 0.9 + upgrades * 1.5;
+      else if (f === "effect_res") score += v * 1.0 + upgrades * 1.5;
+      else if (f === "break_dmg") score += v * 0.45 + upgrades * 0.8;
     }
   }
   return Math.round(score * 10) / 10;

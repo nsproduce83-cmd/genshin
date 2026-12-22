@@ -53,25 +53,25 @@ export const SCORE_BASIS_OPTIONS: {
   {
     id: "sup_hp",
     label: "HPサポ（会心なし）",
-    formula: "HP%×1.33 + 元チャ%×1.2 + HP実数÷250（会心除外）",
+    formula: "HP%×1.45 + 元チャ%×1.25 + HP実数÷120 + 必要ステ伸び回数ボーナス + メイン一致補正",
     category: "support",
   },
   {
     id: "sup_em",
     label: "熟知サポ（会心なし）",
-    formula: "元素熟知÷3 + 元チャ%×1.2（会心除外）",
+    formula: "元素熟知×0.36 + 元チャ%×1.25 + 必要ステ伸び回数ボーナス + メイン一致補正",
     category: "support",
   },
   {
     id: "sup_atk",
     label: "攻撃サポ（会心なし）",
-    formula: "攻撃力%×1.33 + 元チャ%×1.2 + 攻撃実数÷20（会心除外）",
+    formula: "攻撃力%×1.45 + 元チャ%×1.25 + 攻撃実数÷12 + 必要ステ伸び回数ボーナス + メイン一致補正",
     category: "support",
   },
   {
     id: "sup_def",
     label: "防御サポ（会心なし）",
-    formula: "防御力%×1.07 + 元チャ%×1.2 + 防御実数÷25（会心除外）",
+    formula: "防御力%×1.18 + 元チャ%×1.25 + 防御実数÷15 + 必要ステ伸び回数ボーナス + メイン一致補正",
     category: "support",
   },
 ];
@@ -247,41 +247,82 @@ export function calcArtifactScore(
 ): number {
   let score = 0;
 
-  // サポート向け（会心除外・キャラの必要ステータスのみを1伸び≒7.8pt換算でスコア化）
+  // サポート向け（会心除外・必要ステータス＋伸び回数ボーナス＋メインステ一致補正で適正評価）
   if (
     basis === "sup_hp" ||
     basis === "sup_em" ||
     basis === "sup_atk" ||
     basis === "sup_def"
   ) {
+    const getUpgradeCount = (sub: GenshinArtifact["substats"][number], avgRoll: number) => {
+      if (sub.rolls && sub.rolls.length > 0) {
+        return Math.max(0, sub.rolls.length - 1);
+      }
+      return Math.max(0, Math.round(sub.value / avgRoll) - 1);
+    };
+
     for (const sub of artifact.substats) {
       switch (sub.propId) {
         case "FIGHT_PROP_HP_PERCENT":
-          if (basis === "sup_hp") score += sub.value * 1.33;
+          if (basis === "sup_hp") {
+            score += sub.value * 1.45 + getUpgradeCount(sub, 4.95) * 2.0;
+          }
           break;
         case "FIGHT_PROP_HP":
-          if (basis === "sup_hp") score += sub.value / 250;
+          if (basis === "sup_hp") {
+            score += sub.value / 120 + getUpgradeCount(sub, 254) * 1.0;
+          }
           break;
         case "FIGHT_PROP_ELEMENT_MASTERY":
-          if (basis === "sup_em") score += sub.value / 3;
+          if (basis === "sup_em") {
+            score += sub.value * 0.36 + getUpgradeCount(sub, 19.8) * 2.0;
+          }
           break;
         case "FIGHT_PROP_ATTACK_PERCENT":
-          if (basis === "sup_atk") score += sub.value * 1.33;
+          if (basis === "sup_atk") {
+            score += sub.value * 1.45 + getUpgradeCount(sub, 4.95) * 2.0;
+          }
           break;
         case "FIGHT_PROP_ATTACK":
-          if (basis === "sup_atk") score += sub.value / 20;
+          if (basis === "sup_atk") {
+            score += sub.value / 12 + getUpgradeCount(sub, 16.5) * 1.0;
+          }
           break;
         case "FIGHT_PROP_DEFENSE_PERCENT":
-          if (basis === "sup_def") score += sub.value * 1.07;
+          if (basis === "sup_def") {
+            score += sub.value * 1.18 + getUpgradeCount(sub, 6.2) * 2.0;
+          }
           break;
         case "FIGHT_PROP_DEFENSE":
-          if (basis === "sup_def") score += sub.value / 25;
+          if (basis === "sup_def") {
+            score += sub.value / 15 + getUpgradeCount(sub, 19.8) * 1.0;
+          }
           break;
         case "FIGHT_PROP_CHARGE_EFFICIENCY":
-          score += sub.value * 1.2;
+          score += sub.value * 1.25 + getUpgradeCount(sub, 5.5) * 2.0;
           break;
       }
     }
+
+    // 時計・杯・冠はメインステが必要ステ（または元チャ・治療効果）と一致すると同サブステが出現不可になるため補正を加算
+    const isVariableMainSlot =
+      artifact.slot === "EQUIP_SHOES" ||
+      artifact.slot === "EQUIP_RING" ||
+      artifact.slot === "EQUIP_DRESS";
+    if (isVariableMainSlot) {
+      const mp = artifact.mainStat?.propId ?? "";
+      const isMatchedMain =
+        mp === "FIGHT_PROP_CHARGE_EFFICIENCY" ||
+        mp === "FIGHT_PROP_HEAL_ADD" ||
+        (basis === "sup_hp" && mp === "FIGHT_PROP_HP_PERCENT") ||
+        (basis === "sup_em" && mp === "FIGHT_PROP_ELEMENT_MASTERY") ||
+        (basis === "sup_atk" && mp === "FIGHT_PROP_ATTACK_PERCENT") ||
+        (basis === "sup_def" && mp === "FIGHT_PROP_DEFENSE_PERCENT");
+      if (isMatchedMain) {
+        score += 10;
+      }
+    }
+
     return Math.round(score * 10) / 10;
   }
 
