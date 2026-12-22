@@ -1225,13 +1225,15 @@ export default function PartyShareCardModal({
                   </div>
                 </div>
 
-                <div className="g-party-card__meta-right">
-                  <strong>{player.nickname}</strong>
-                  <span>
-                    {showUid
-                      ? `UID: ${player.uid} ｜ 冒険ランク ${player.level}`
-                      : `冒険ランク ${player.level} ｜ 世界ランク ${player.worldLevel}`}
-                  </span>
+                <div className="g-party-card__meta-right g-party-card__meta-detail">
+                  <div className="g-party-cutin__player-meta">
+                    <strong>{player.nickname}</strong>
+                    <span>
+                      {showUid
+                        ? `UID: ${player.uid} ｜ 冒険ランク ${player.level}`
+                        : `冒険ランク ${player.level} ｜ 世界ランク ${player.worldLevel}`}
+                    </span>
+                  </div>
                   <div className="g-party-card__totals">
                     TOTAL <strong>{partyTotalScore.toFixed(1)}</strong> pt ／ AVG{" "}
                     <strong>{partyAvgScore.toFixed(1)}</strong> pt
