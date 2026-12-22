@@ -18,6 +18,8 @@ export type SavedBuildEntry = {
   uid: string;
   nickname: string;
   scoreBasis: ScoreBasis;
+  useCustomEffective?: boolean;
+  customEffectiveStats?: string[];
   totalScore: number;
   character: GenshinCharacter;
 };

@@ -416,6 +416,8 @@ export default function GenshinCalculator() {
         uid: player.uid,
         nickname: player.nickname,
         scoreBasis,
+        useCustomEffective,
+        customEffectiveStats,
         totalScore,
         character: selectedChar,
       },
@@ -430,6 +432,18 @@ export default function GenshinCalculator() {
     setError(null);
     setIsSearchOpen(false);
     setScoreBasis(entry.scoreBasis);
+    if (
+      entry.useCustomEffective &&
+      Array.isArray(entry.customEffectiveStats) &&
+      entry.customEffectiveStats.length > 0
+    ) {
+      setCustomEffectiveStats(entry.customEffectiveStats as EffectiveStatKey[]);
+      setUseCustomEffective(true);
+    } else {
+      const guide = getCharacterEffectiveGuide(entry.character);
+      setCustomEffectiveStats(guide.effectiveStats);
+      setUseCustomEffective(false);
+    }
 
     if (player && player.characters.length > 0) {
       const existingIdx = player.characters.findIndex(
@@ -541,16 +555,46 @@ export default function GenshinCalculator() {
     EffectiveStatKey[]
   >(["crit_rate", "crit_dmg", "atk_pct"]);
 
+  // キャラ切替時に保存済みの計算基準・有効ステ設定を自動復元（未保存ならプリセット）
+  const applyCharBuildSettings = (
+    targetChar: GenshinCharacter,
+    buildsList: SavedBuildEntry[]
+  ) => {
+    const preset = inferCharacterPreset(targetChar);
+    const guide = getCharacterEffectiveGuide(targetChar);
+    const saved = buildsList.find(
+      (b) =>
+        b.character.avatarId === targetChar.avatarId &&
+        b.character.name === targetChar.name &&
+        b.character.element === targetChar.element
+    );
+    if (saved) {
+      setScoreBasis(saved.scoreBasis);
+      setScalingStat(preset.scalingStat);
+      if (
+        saved.useCustomEffective &&
+        Array.isArray(saved.customEffectiveStats) &&
+        saved.customEffectiveStats.length > 0
+      ) {
+        setCustomEffectiveStats(saved.customEffectiveStats as EffectiveStatKey[]);
+        setUseCustomEffective(true);
+      } else {
+        setCustomEffectiveStats(guide.effectiveStats);
+        setUseCustomEffective(false);
+      }
+    } else {
+      setScoreBasis(preset.scoreBasis);
+      setScalingStat(preset.scalingStat);
+      setCustomEffectiveStats(guide.effectiveStats);
+      setUseCustomEffective(false);
+    }
+  };
+
   const handleSelectCharacter = (index: number) => {
     setSelectedIndex(index);
     const nextChar = player?.characters[index];
     if (nextChar) {
-      const preset = inferCharacterPreset(nextChar);
-      setScoreBasis(preset.scoreBasis);
-      setScalingStat(preset.scalingStat);
-      const guide = getCharacterEffectiveGuide(nextChar);
-      setCustomEffectiveStats(guide.effectiveStats);
-      setUseCustomEffective(false);
+      applyCharBuildSettings(nextChar, savedBuilds);
     }
   };
 
@@ -559,11 +603,15 @@ export default function GenshinCalculator() {
     [selectedChar]
   );
 
+  // 初回ロード時やUID再取得時に選択中キャラの保存設定を復元
+  const lastRestoredCharKeyRef = useRef<string>("");
   useEffect(() => {
-    if (!effectiveGuide) return;
-    setCustomEffectiveStats(effectiveGuide.effectiveStats);
-    setUseCustomEffective(false);
-  }, [effectiveGuide]);
+    if (!selectedChar) return;
+    const key = `${player?.uid ?? ""}:${selectedChar.avatarId}:${selectedChar.name}:${selectedChar.element}`;
+    if (lastRestoredCharKeyRef.current === key) return;
+    lastRestoredCharKeyRef.current = key;
+    applyCharBuildSettings(selectedChar, savedBuilds);
+  }, [selectedChar, player?.uid, savedBuilds]);
 
   const handleToggleEffectiveStat = (key: EffectiveStatKey) => {
     setUseCustomEffective(true);
@@ -635,17 +683,42 @@ export default function GenshinCalculator() {
   );
 
   const partyTotalScore = useMemo(() => {
-    const sum = partyMembers.reduce(
-      (acc, char) =>
+    const sum = partyMembers.reduce((acc, char) => {
+      const saved = savedBuilds.find(
+        (b) =>
+          b.character.avatarId === char.avatarId &&
+          b.character.name === char.name &&
+          b.character.element === char.element
+      );
+      if (
+        saved?.useCustomEffective &&
+        Array.isArray(saved.customEffectiveStats) &&
+        saved.customEffectiveStats.length > 0
+      ) {
+        return (
+          acc +
+          char.artifacts.reduce(
+            (aSum, art) =>
+              aSum +
+              calcCustomArtifactScore(
+                art,
+                saved.customEffectiveStats as EffectiveStatKey[]
+              ),
+            0
+          )
+        );
+      }
+      const basis = saved?.scoreBasis ?? inferCharacterPreset(char).scoreBasis;
+      return (
         acc +
         char.artifacts.reduce(
-          (aSum, art) => aSum + calcArtifactScore(art, scoreBasis),
+          (aSum, art) => aSum + calcArtifactScore(art, basis),
           0
-        ),
-      0
-    );
+        )
+      );
+    }, 0);
     return Math.round(sum * 10) / 10;
-  }, [partyMembers, scoreBasis]);
+  }, [partyMembers, savedBuilds]);
 
   // 1番目キャラに対する編成バフ・デバフ理論値＆現在ステータスとの比較
   const partyMainComparison = useMemo(() => {
