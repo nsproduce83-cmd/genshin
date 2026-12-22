@@ -1551,10 +1551,17 @@ export default function GenshinCalculator() {
                             {artifact.substats.map((sub, i) => (
                               <li key={`${sub.propId}-${i}`}>
                                 <span>{sub.label}</span>
-                                <strong>
-                                  +{sub.value}
-                                  {sub.isPercent ? "%" : ""}
-                                </strong>
+                                <div className="g-artifact-card__sub-val">
+                                  <strong>
+                                    +{sub.value}
+                                    {sub.isPercent ? "%" : ""}
+                                  </strong>
+                                  {sub.rolls && sub.rolls.length > 0 && (
+                                    <small className="g-artifact-card__rolls">
+                                      {sub.rolls.join("+")}
+                                    </small>
+                                  )}
+                                </div>
                               </li>
                             ))}
                           </ul>
