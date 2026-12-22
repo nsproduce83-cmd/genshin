@@ -221,6 +221,10 @@ const SPEC_MAP: Record<string, { type: ZzzSpecialtyType; label: string }> = {
   Defense: { type: "Defense", label: "防護" },
   Rupture: { type: "Rupture", label: "命破" },
   Sheer: { type: "Rupture", label: "命破" },
+  Sharp: { type: "Sharp", label: "鋭御" },
+  Vanguard: { type: "Sharp", label: "鋭御" },
+  Blade: { type: "Sharp", label: "鋭御" },
+  Edge: { type: "Sharp", label: "鋭御" },
 };
 
 function resolveElementInfo(
@@ -267,7 +271,16 @@ function resolveSpecialtyInfo(
   charName: string,
   locs: Record<string, string>
 ): { type: ZzzSpecialtyType; label: string } {
-  if (rawSpec && SPEC_MAP[rawSpec]) return SPEC_MAP[rawSpec];
+  if (rawSpec) {
+    if (SPEC_MAP[rawSpec]) return SPEC_MAP[rawSpec];
+    const lower = rawSpec.toLowerCase();
+    if (lower.includes("sharp") || lower.includes("vanguard") || lower.includes("edge") || lower.includes("eigyo")) {
+      return { type: "Sharp", label: "鋭御" };
+    }
+    if (lower.includes("rupture") || lower.includes("sheer")) {
+      return { type: "Rupture", label: "命破" };
+    }
+  }
   if (charName.includes("瞬光")) return { type: "Attack", label: "強攻" };
   if (charName.includes("レミエール")) return { type: "Anomaly", label: "異常" };
   if (charName.includes("儀玄") || charName.includes("イーシェン")) {

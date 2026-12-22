@@ -17,6 +17,7 @@ export type ZzzSpecialtyType =
   | "Support" // 支援
   | "Defense" // 防護
   | "Rupture" // 命破
+  | "Sharp" // 鋭御
   | "Unknown";
 
 export type ZzzStatItem = {
@@ -99,8 +100,9 @@ export type ZzzPlayerResponse = {
 export type ZzzScoreBasis =
   | "crit_atk"
   | "rupture"
+  | "sharp"
   | "anomaly"
   | "stun"
   | "support";
 
-export type ZzzDamageMode = "normal" | "sheer" | "anomaly";
+export type ZzzDamageMode = "normal" | "sheer" | "sharp" | "anomaly";

@@ -36,6 +36,11 @@ export const ZZZ_SCORE_BASIS_OPTIONS: {
     formula: "会心率×2 + 会心ダメ + HP%×1.2 + 攻撃力%×0.6",
   },
   {
+    id: "sharp",
+    label: "鋭御（防御%＋多重会心）",
+    formula: "会心率×2 + 会心ダメ + 防御力%×0.9（攻撃力非参照）",
+  },
+  {
     id: "anomaly",
     label: "異常マスタリー（会心なし）",
     formula: "異常マスタリー×0.52 + 攻撃力%×1.2 + 貫通値÷3",
@@ -60,6 +65,9 @@ export function inferZzzPreset(agent: ZzzAgent): {
   scoreBasis: ZzzScoreBasis;
   damageMode: ZzzDamageMode;
 } {
+  if (agent.specialty === "Sharp") {
+    return { scoreBasis: "sharp", damageMode: "sharp" };
+  }
   if (agent.specialty === "Rupture" || RUPTURE_AGENTS.has(agent.name)) {
     return { scoreBasis: "rupture", damageMode: "sheer" };
   }
@@ -97,6 +105,10 @@ export function calcZzzDiscScore(disc: ZzzDisc, basis: ZzzScoreBasis): number {
       else if (f === "crit_dmg") score += v;
       else if (f === "hp_pct") score += v * 1.2;
       else if (f === "atk_pct") score += v * 0.6;
+    } else if (basis === "sharp") {
+      if (f === "crit_rate") score += v * 2;
+      else if (f === "crit_dmg") score += v;
+      else if (f === "def_pct") score += v * 0.9;
     } else if (basis === "anomaly") {
       if (f === "anomaly_prof") score += v * 0.52;
       else if (f === "atk_pct") score += v * 1.2;
@@ -141,6 +153,7 @@ export type ZzzDamageInput = {
   agentLevel: number;
   mode: ZzzDamageMode;
   atk: number;
+  def?: number;
   extraFlatAtk: number;
   extraAtkPct: number;
   skillMultiplier: number; // % (通常/終結 or 異常基礎倍率 例: 強撃713%)
@@ -173,6 +186,29 @@ export function calculateZzzDamage(input: ZzzDamageInput): ZzzDamageResult {
   const levelFactor = 794; // Lv60標準係数
   const enemyDef = 953 * Math.max(0, 1 - input.defShred / 100) * Math.max(0, 1 - input.penRatio / 100);
   const defMult = levelFactor / (levelFactor + enemyDef);
+
+  // 鋭御・鋭撃ダメージ（100%防御力参照・会心率100%超過時は多重会心対応）
+  if (input.mode === "sharp") {
+    const effectiveDef =
+      (input.def ?? 1000) * (1 + input.extraAtkPct / 100) + input.extraFlatAtk;
+    const nonCritRaw =
+      effectiveDef *
+      (input.skillMultiplier / 100) *
+      dmgBonusMult *
+      defMult *
+      resMult *
+      stunMult;
+    const critRaw = nonCritRaw * (1 + input.critDmg / 100);
+    // 多重会心：会心率100%超過分もそのまま期待値に乗る
+    const rawCritRatio = Math.max(0, input.critRate) / 100;
+    const expectedRaw = nonCritRaw * (1 + rawCritRatio * (input.critDmg / 100));
+    return {
+      nonCrit: Math.round(nonCritRaw),
+      crit: Math.round(critRaw),
+      expected: Math.round(expectedRaw),
+      note: `鋭御（鋭撃）式：防御力 ${Math.round(effectiveDef).toLocaleString()} 参照・多重会心対応（会心率 ${input.critRate.toFixed(1)}%）`,
+    };
+  }
 
   // 命破・透徹ダメージ（敵防御力無視・会心あり）
   if (input.mode === "sheer") {

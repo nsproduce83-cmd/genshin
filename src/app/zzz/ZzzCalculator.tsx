@@ -180,6 +180,7 @@ export default function ZzzCalculator() {
       agentLevel: selectedAgent.level,
       mode: damageMode,
       atk: selectedAgent.stats.atk,
+      def: selectedAgent.stats.def,
       extraFlatAtk,
       extraAtkPct,
       skillMultiplier,
@@ -786,6 +787,7 @@ export default function ZzzCalculator() {
                       >
                         <option value="normal">通常・終結スキル（会心あり）</option>
                         <option value="sheer">命破・透徹ダメージ（防御無視・会心あり）</option>
+                        <option value="sharp">鋭御・鋭撃ダメージ（防御力参照・多重会心）</option>
                         <option value="anomaly">状態異常・強撃（会心なし）</option>
                       </select>
                     </label>
@@ -816,7 +818,11 @@ export default function ZzzCalculator() {
                       />
                     </label>
                     <label className="z-field">
-                      <span>追加固定攻撃力（シーザー等）</span>
+                      <span>
+                        {damageMode === "sharp"
+                          ? "追加固定防御力"
+                          : "追加固定攻撃力（シーザー等）"}
+                      </span>
                       <input
                         type="number"
                         step="100"
@@ -827,7 +833,11 @@ export default function ZzzCalculator() {
                       />
                     </label>
                     <label className="z-field">
-                      <span>追加攻撃力 % バフ</span>
+                      <span>
+                        {damageMode === "sharp"
+                          ? "追加防御力 % バフ"
+                          : "追加攻撃力 % バフ"}
+                      </span>
                       <input
                         type="number"
                         step="5"
