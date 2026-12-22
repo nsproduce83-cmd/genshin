@@ -16,6 +16,12 @@ import {
 } from "@/libs/genshin/calculator";
 import { computePartyBuffsForMain } from "@/libs/genshin/partyBuffs";
 import {
+  EFFECTIVE_STAT_META,
+  type EffectiveStatKey,
+  calcCustomArtifactScore,
+  getCharacterEffectiveGuide,
+} from "@/libs/genshin/effectiveStats";
+import {
   type SavedBuildEntry,
   type SavedPartyEntry,
   type SavedUidEntry,
@@ -505,6 +511,11 @@ export default function GenshinCalculator() {
     });
   };
 
+  const [useCustomEffective, setUseCustomEffective] = useState(false);
+  const [customEffectiveStats, setCustomEffectiveStats] = useState<
+    EffectiveStatKey[]
+  >(["crit_rate", "crit_dmg", "atk_pct"]);
+
   const handleSelectCharacter = (index: number) => {
     setSelectedIndex(index);
     const nextChar = player?.characters[index];
@@ -512,7 +523,28 @@ export default function GenshinCalculator() {
       const preset = inferCharacterPreset(nextChar);
       setScoreBasis(preset.scoreBasis);
       setScalingStat(preset.scalingStat);
+      const guide = getCharacterEffectiveGuide(nextChar);
+      setCustomEffectiveStats(guide.effectiveStats);
+      setUseCustomEffective(false);
     }
+  };
+
+  const effectiveGuide = useMemo(
+    () => (selectedChar ? getCharacterEffectiveGuide(selectedChar) : null),
+    [selectedChar]
+  );
+
+  useEffect(() => {
+    if (!effectiveGuide) return;
+    setCustomEffectiveStats(effectiveGuide.effectiveStats);
+    setUseCustomEffective(false);
+  }, [effectiveGuide]);
+
+  const handleToggleEffectiveStat = (key: EffectiveStatKey) => {
+    setUseCustomEffective(true);
+    setCustomEffectiveStats((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
+    );
   };
 
   // 聖遺物スコア集計
@@ -520,9 +552,11 @@ export default function GenshinCalculator() {
     if (!selectedChar) return [];
     return selectedChar.artifacts.map((art) => ({
       artifact: art,
-      score: calcArtifactScore(art, scoreBasis),
+      score: useCustomEffective
+        ? calcCustomArtifactScore(art, customEffectiveStats)
+        : calcArtifactScore(art, scoreBasis),
     }));
-  }, [selectedChar, scoreBasis]);
+  }, [selectedChar, scoreBasis, useCustomEffective, customEffectiveStats]);
 
   const totalScore = useMemo(() => {
     const sum = artifactScores.reduce((acc, item) => acc + item.score, 0);
@@ -1756,7 +1790,10 @@ export default function GenshinCalculator() {
                       id="g-main-basis-select"
                       className="g-basis-select"
                       value={scoreBasis}
-                      onChange={(e) => setScoreBasis(e.target.value as ScoreBasis)}
+                      onChange={(e) => {
+                        setScoreBasis(e.target.value as ScoreBasis);
+                        setUseCustomEffective(false);
+                      }}
                     >
                       <optgroup label="アタッカー向け（会心あり）">
                         {SCORE_BASIS_OPTIONS.filter(
@@ -1779,12 +1816,78 @@ export default function GenshinCalculator() {
                     </select>
                   </div>
                   <p className="g-formula-note">
-                    計算式：
-                    {
-                      SCORE_BASIS_OPTIONS.find((o) => o.id === scoreBasis)
-                        ?.formula
-                    }
+                    {useCustomEffective
+                      ? `カスタム計算中：${customEffectiveStats
+                          .map(
+                            (k) =>
+                              EFFECTIVE_STAT_META.find((m) => m.key === k)
+                                ?.label ?? k
+                          )
+                          .join(" + ") || "未選択"}`
+                      : `計算式：${
+                          SCORE_BASIS_OPTIONS.find((o) => o.id === scoreBasis)
+                            ?.formula
+                        }`}
                   </p>
+
+                  {/* キャラ別 有効ステータスガイド ＆ カスタムON/OFF */}
+                  {effectiveGuide && (
+                    <div className="g-effective-guide">
+                      <div className="g-effective-guide__head">
+                        <div className="g-effective-guide__meta">
+                          <span className="g-effective-role-badge">
+                            ✦ {effectiveGuide.roleLabel}
+                          </span>
+                          <small>{effectiveGuide.mainStatHint}</small>
+                        </div>
+                        {useCustomEffective && (
+                          <button
+                            type="button"
+                            className="g-btn g-btn--mini"
+                            onClick={() => {
+                              setCustomEffectiveStats(
+                                effectiveGuide.effectiveStats
+                              );
+                              setUseCustomEffective(false);
+                            }}
+                          >
+                            標準に戻す
+                          </button>
+                        )}
+                      </div>
+                      <div
+                        className="g-effective-toggles"
+                        role="group"
+                        aria-label="有効ステータスのカスタムON/OFF"
+                      >
+                        {EFFECTIVE_STAT_META.map((stat) => {
+                          const isChecked = customEffectiveStats.includes(
+                            stat.key
+                          );
+                          const isRec = effectiveGuide.effectiveStats.includes(
+                            stat.key
+                          );
+                          return (
+                            <button
+                              key={stat.key}
+                              type="button"
+                              aria-pressed={isChecked}
+                              className={`g-effective-toggle ${
+                                isChecked ? "is-on" : ""
+                              }`}
+                              onClick={() =>
+                                handleToggleEffectiveStat(stat.key)
+                              }
+                            >
+                              <span>{isChecked ? "✓" : "+"}</span>
+                              <strong>{stat.label}</strong>
+                              {isRec && <em title="推奨有効ステ">推奨</em>}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                   <div className="g-score-hero__actions">
                     <button
                       type="button"

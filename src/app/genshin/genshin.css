@@ -8365,3 +8365,96 @@ body:has(.g-char-dock) .lab-footer {
 .g-skill-select {
   max-width: none !important;
 }
+
+
+/* =========================================================
+   キャラ別 有効ステータスガイド ＆ カスタムON/OFF
+   ========================================================= */
+.g-effective-guide {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: rgba(244, 248, 255, 0.92);
+  border: 1px solid rgba(154, 178, 212, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.g-effective-guide__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.g-effective-guide__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.g-effective-role-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: rgba(197, 155, 72, 0.16);
+  border: 1px solid rgba(197, 155, 72, 0.45);
+  color: #925c0a;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.g-effective-guide__meta small {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.g-effective-toggles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (max-width: 600px) {
+  .g-effective-toggles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.g-effective-toggle {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 8px;
+  border-radius: 9px;
+  border: 1.2px solid rgba(148, 163, 184, 0.45);
+  background: rgba(255, 255, 255, 0.86);
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.g-effective-toggle.is-on {
+  border-color: #c59b48;
+  background: linear-gradient(135deg, rgba(255, 250, 235, 0.98), rgba(254, 243, 199, 0.85));
+  color: #7c4a03;
+}
+
+.g-effective-toggle em {
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
