@@ -617,12 +617,34 @@ export default function GenshinCalculator() {
   const handleToggleEffectiveStat = (key: EffectiveStatKey) => {
     setCustomEffectiveStats((prev) => {
       if (prev.includes(key)) {
+        const next = prev.filter((k) => k !== key);
         setUseCustomEffective(true);
-        return prev.filter((k) => k !== key);
+        if (selectedChar && typeof window !== "undefined") {
+          try {
+            const raw = window.localStorage.getItem("nsproduce_genshin_custom_stats_v1");
+            const map = raw ? (JSON.parse(raw) as Record<string, EffectiveStatKey[]>) : {};
+            map[`${selectedChar.avatarId}:${selectedChar.element}`] = next;
+            window.localStorage.setItem("nsproduce_genshin_custom_stats_v1", JSON.stringify(map));
+          } catch {
+            // ignore
+          }
+        }
+        return next;
       }
       if (prev.length >= 4) return prev;
+      const next = [...prev, key];
       setUseCustomEffective(true);
-      return [...prev, key];
+      if (selectedChar && typeof window !== "undefined") {
+        try {
+          const raw = window.localStorage.getItem("nsproduce_genshin_custom_stats_v1");
+          const map = raw ? (JSON.parse(raw) as Record<string, EffectiveStatKey[]>) : {};
+          map[`${selectedChar.avatarId}:${selectedChar.element}`] = next;
+          window.localStorage.setItem("nsproduce_genshin_custom_stats_v1", JSON.stringify(map));
+        } catch {
+          // ignore
+        }
+      }
+      return next;
     });
   };
 
@@ -691,6 +713,15 @@ export default function GenshinCalculator() {
   );
 
   const partyMemberScores = useMemo(() => {
+    let customMap: Record<string, EffectiveStatKey[]> = {};
+    if (typeof window !== "undefined") {
+      try {
+        const raw = window.localStorage.getItem("nsproduce_genshin_custom_stats_v1");
+        if (raw) customMap = JSON.parse(raw) as Record<string, EffectiveStatKey[]>;
+      } catch {
+        // ignore
+      }
+    }
     return partyMembers.map((char) => {
       // 現在選択中のキャラは未保存のカスタム変更も含めてライブ反映
       if (
@@ -700,6 +731,17 @@ export default function GenshinCalculator() {
         char.element === selectedChar.element
       ) {
         return totalScore;
+      }
+      const localCustom = customMap[`${char.avatarId}:${char.element}`];
+      if (Array.isArray(localCustom) && localCustom.length > 0) {
+        return (
+          Math.round(
+            char.artifacts.reduce(
+              (aSum, art) => aSum + calcCustomArtifactScore(art, localCustom),
+              0
+            ) * 10
+          ) / 10
+        );
       }
       const saved = savedBuilds.find(
         (b) =>
@@ -736,7 +778,7 @@ export default function GenshinCalculator() {
         ) / 10
       );
     });
-  }, [partyMembers, selectedChar, totalScore, savedBuilds]);
+  }, [partyMembers, selectedChar, totalScore, savedBuilds, useCustomEffective, customEffectiveStats]);
 
   const partyTotalScore = useMemo(() => {
     const sum = partyMemberScores.reduce((acc, s) => acc + s, 0);

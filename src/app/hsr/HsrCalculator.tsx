@@ -363,20 +363,48 @@ export default function HsrCalculator() {
       .filter((c): c is NonNullable<typeof c> => Boolean(c));
   }, [player, partyIndices]);
 
-  const partyTotalScore = useMemo(() => {
-    return Math.round(
-      partyMembers.reduce((sum, m) => {
-        const preset = inferHsrPreset(m);
+  const partyMemberScores = useMemo(() => {
+    let customMap: Record<string, HsrEffectiveStatKey[]> = {};
+    if (typeof window !== "undefined") {
+      try {
+        const raw = window.localStorage.getItem("nsproduce_hsr_custom_stats_v1");
+        if (raw) customMap = JSON.parse(raw) as Record<string, HsrEffectiveStatKey[]>;
+      } catch {
+        // ignore
+      }
+    }
+    return partyMembers.map((m) => {
+      if (selectedChar && m.id === selectedChar.id) {
+        return totalScore;
+      }
+      const savedKeys = customMap[m.id];
+      if (Array.isArray(savedKeys) && savedKeys.length > 0) {
         return (
-          sum +
+          Math.round(
+            m.relics.reduce(
+              (a, r) => a + calcHsrCustomRelicScore(r, savedKeys),
+              0
+            ) * 10
+          ) / 10
+        );
+      }
+      const preset = inferHsrPreset(m);
+      return (
+        Math.round(
           m.relics.reduce(
             (a, r) => a + calcHsrRelicScore(r, preset.scoreBasis),
             0
-          )
-        );
-      }, 0) * 10
-    ) / 10;
-  }, [partyMembers]);
+          ) * 10
+        ) / 10
+      );
+    });
+  }, [partyMembers, selectedChar, totalScore, useCustomEffective, customEffectiveStats]);
+
+  const partyTotalScore = useMemo(() => {
+    return (
+      Math.round(partyMemberScores.reduce((sum, s) => sum + s, 0) * 10) / 10
+    );
+  }, [partyMemberScores]);
 
   return (
     <div className="h-app">
@@ -1425,6 +1453,7 @@ export default function HsrCalculator() {
             onClose={() => setIsPartyCardOpen(false)}
             player={player}
             members={partyMembers}
+            memberScores={partyMemberScores}
           />
         </>
       )}

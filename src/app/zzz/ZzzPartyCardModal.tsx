@@ -15,6 +15,7 @@ type Props = {
   onClose: () => void;
   player: ZzzPlayerResponse;
   members: ZzzAgent[];
+  memberScores?: number[];
 };
 
 type CardLayout = "pc" | "mobile";
@@ -59,6 +60,7 @@ export default function ZzzPartyCardModal({
   onClose,
   player,
   members,
+  memberScores,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [title, setTitle] = useState("ZZZ SQUAD");
@@ -136,10 +138,13 @@ export default function ZzzPartyCardModal({
           const elemColor = ZZZ_ELEMENT_COLORS[m.element] || "#d4ff00";
           const y0 = topH + 16 + i * (cardH + cardGap);
           const preset = inferZzzPreset(m);
-          const score = m.discs.reduce(
-            (acc, d) => acc + calcZzzDiscScore(d, preset.scoreBasis),
-            0
-          );
+          const score =
+            memberScores && typeof memberScores[i] === "number"
+              ? memberScores[i]
+              : m.discs.reduce(
+                  (acc, d) => acc + calcZzzDiscScore(d, preset.scoreBasis),
+                  0
+                );
           const cRank = getZzzTotalRank(score);
           const rAccent =
             cRank.tone === "ss"
@@ -291,10 +296,13 @@ export default function ZzzPartyCardModal({
           const elemColor = ZZZ_ELEMENT_COLORS[m.element] || "#d4ff00";
           const x0 = padX + i * (cardW + cardGap);
           const preset = inferZzzPreset(m);
-          const score = m.discs.reduce(
-            (acc, d) => acc + calcZzzDiscScore(d, preset.scoreBasis),
-            0
-          );
+          const score =
+            memberScores && typeof memberScores[i] === "number"
+              ? memberScores[i]
+              : m.discs.reduce(
+                  (acc, d) => acc + calcZzzDiscScore(d, preset.scoreBasis),
+                  0
+                );
           const cRank = getZzzTotalRank(score);
           const rAccent =
             cRank.tone === "ss"
@@ -476,7 +484,10 @@ export default function ZzzPartyCardModal({
       ctx.font = `900 ${isMobile ? 36 : 38}px ${JP_FONT}`;
       ctx.fillText(title || "ZZZ SQUAD", 28, isMobile ? 96 : 86);
 
-      const totalPartyScore = members.slice(0, 3).reduce((sum, m) => {
+      const totalPartyScore = members.slice(0, 3).reduce((sum, m, idx) => {
+        if (memberScores && typeof memberScores[idx] === "number") {
+          return sum + memberScores[idx];
+        }
         const preset = inferZzzPreset(m);
         return (
           sum +

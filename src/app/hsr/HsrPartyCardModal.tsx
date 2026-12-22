@@ -15,6 +15,7 @@ type Props = {
   onClose: () => void;
   player: HsrPlayerResponse;
   members: HsrCharacter[];
+  memberScores?: number[];
 };
 
 type CardLayout = "pc" | "mobile";
@@ -59,6 +60,7 @@ export default function HsrPartyCardModal({
   onClose,
   player,
   members,
+  memberScores,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [title, setTitle] = useState("STAR RAIL PARTY");
@@ -134,10 +136,13 @@ export default function HsrPartyCardModal({
           const elemColor = HSR_ELEMENT_COLORS[m.element] || "#e4c378";
           const y0 = topH + 14 + i * (cardH + cardGap);
           const preset = inferHsrPreset(m);
-          const charScore = m.relics.reduce(
-            (acc, r) => acc + calcHsrRelicScore(r, preset.scoreBasis),
-            0
-          );
+          const charScore =
+            memberScores && typeof memberScores[i] === "number"
+              ? memberScores[i]
+              : m.relics.reduce(
+                  (acc, r) => acc + calcHsrRelicScore(r, preset.scoreBasis),
+                  0
+                );
           const cRank = getHsrTotalRank(charScore);
           const rAccent =
             cRank.tone === "ss"
@@ -336,10 +341,13 @@ export default function HsrPartyCardModal({
           ctx.fillRect(x0 - slant, topH + panelH - 180, segW + slant * 2, 180);
 
           const preset = inferHsrPreset(m);
-          const charScore = m.relics.reduce(
-            (acc, r) => acc + calcHsrRelicScore(r, preset.scoreBasis),
-            0
-          );
+          const charScore =
+            memberScores && typeof memberScores[i] === "number"
+              ? memberScores[i]
+              : m.relics.reduce(
+                  (acc, r) => acc + calcHsrRelicScore(r, preset.scoreBasis),
+                  0
+                );
 
           const textX = i === 0 ? 24 : botLeft + 26;
           ctx.fillStyle = elemColor;
@@ -391,7 +399,10 @@ export default function HsrPartyCardModal({
       ctx.font = `900 ${isMobile ? 34 : 32}px ${JP_FONT}`;
       ctx.fillText(title || "STAR RAIL PARTY", 28, isMobile ? 90 : 72);
 
-      const totalPartyScore = members.slice(0, 4).reduce((sum, m) => {
+      const totalPartyScore = members.slice(0, 4).reduce((sum, m, idx) => {
+        if (memberScores && typeof memberScores[idx] === "number") {
+          return sum + memberScores[idx];
+        }
         const preset = inferHsrPreset(m);
         return (
           sum +

@@ -346,22 +346,48 @@ export default function ZzzCalculator() {
       .filter((a): a is NonNullable<typeof a> => Boolean(a));
   }, [player, squadIndices]);
 
+  const squadMemberScores = useMemo(() => {
+    let customMap: Record<string, ZzzEffectiveStatKey[]> = {};
+    if (typeof window !== "undefined") {
+      try {
+        const raw = window.localStorage.getItem("nsproduce_zzz_custom_stats_v1");
+        if (raw) customMap = JSON.parse(raw) as Record<string, ZzzEffectiveStatKey[]>;
+      } catch {
+        // ignore
+      }
+    }
+    return squadMembers.map((m) => {
+      if (selectedAgent && m.id === selectedAgent.id) {
+        return totalScore;
+      }
+      const savedKeys = customMap[String(m.id)];
+      if (Array.isArray(savedKeys) && savedKeys.length > 0) {
+        return (
+          Math.round(
+            m.discs.reduce(
+              (a, d) => a + calcZzzCustomDiscScore(d, savedKeys),
+              0
+            ) * 10
+          ) / 10
+        );
+      }
+      const preset = inferZzzPreset(m);
+      return (
+        Math.round(
+          m.discs.reduce(
+            (a, d) => a + calcZzzDiscScore(d, preset.scoreBasis),
+            0
+          ) * 10
+        ) / 10
+      );
+    });
+  }, [squadMembers, selectedAgent, totalScore, useCustomEffective, customEffectiveStats]);
+
   const squadTotalScore = useMemo(() => {
     return (
-      Math.round(
-        squadMembers.reduce((sum, m) => {
-          const preset = inferZzzPreset(m);
-          return (
-            sum +
-            m.discs.reduce(
-              (a, d) => a + calcZzzDiscScore(d, preset.scoreBasis),
-              0
-            )
-          );
-        }, 0) * 10
-      ) / 10
+      Math.round(squadMemberScores.reduce((sum, s) => sum + s, 0) * 10) / 10
     );
-  }, [squadMembers]);
+  }, [squadMemberScores]);
 
   return (
     <div className="z-app">
@@ -1219,6 +1245,7 @@ export default function ZzzCalculator() {
             onClose={() => setIsSquadCardOpen(false)}
             player={player}
             members={squadMembers}
+            memberScores={squadMemberScores}
           />
         </>
       )}
