@@ -16,6 +16,9 @@ type Props = {
   members: HsrCharacter[];
 };
 
+const NUM_FONT = '"Space Grotesk", "Montserrat", sans-serif';
+const JP_FONT = '"Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif';
+
 function loadImg(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     if (!src) return resolve(null);
@@ -49,15 +52,24 @@ export default function HsrPartyCardModal({
       if (!ctx) return;
 
       setRendering(true);
+      if (typeof document !== "undefined" && "fonts" in document) {
+        try {
+          await document.fonts.ready;
+        } catch {
+          // ignore
+        }
+      }
+      if (cancelled) return;
+
       const W = 1200;
       const H = 675;
-      const topH = 84;
-      const botH = 54;
+      const topH = 88;
+      const botH = 52;
       const panelH = H - topH - botH;
       canvas.width = W;
       canvas.height = H;
 
-      ctx.fillStyle = "#090d1c";
+      ctx.fillStyle = "#080c1c";
       ctx.fillRect(0, 0, W, H);
 
       const portraits = await Promise.all(
@@ -67,7 +79,7 @@ export default function HsrPartyCardModal({
 
       const count = Math.min(4, members.length);
       const segW = W / count;
-      const slant = 38;
+      const slant = 42;
 
       members.slice(0, count).forEach((m, i) => {
         const elemColor = HSR_ELEMENT_COLORS[m.element] || "#e4c378";
@@ -88,8 +100,9 @@ export default function HsrPartyCardModal({
         ctx.clip();
 
         const bg = ctx.createLinearGradient(x0, topH, x1, topH + panelH);
-        bg.addColorStop(0, `${elemColor}44`);
-        bg.addColorStop(1, "#0b1024");
+        bg.addColorStop(0, `${elemColor}4c`);
+        bg.addColorStop(0.55, "#101733");
+        bg.addColorStop(1, "#070b18");
         ctx.fillStyle = bg;
         ctx.fillRect(x0 - slant, topH, segW + slant * 2, panelH);
 
@@ -110,12 +123,13 @@ export default function HsrPartyCardModal({
           );
         }
 
-        // 下部グラデーション
-        const fade = ctx.createLinearGradient(0, topH + panelH - 160, 0, topH + panelH);
-        fade.addColorStop(0, "rgba(8, 12, 26, 0)");
-        fade.addColorStop(1, "rgba(8, 12, 26, 0.92)");
+        // 下部暗幕グラデーション
+        const fade = ctx.createLinearGradient(0, topH + panelH - 180, 0, topH + panelH);
+        fade.addColorStop(0, "rgba(7, 10, 22, 0)");
+        fade.addColorStop(0.55, "rgba(7, 10, 22, 0.72)");
+        fade.addColorStop(1, "rgba(7, 10, 22, 0.96)");
         ctx.fillStyle = fade;
-        ctx.fillRect(x0 - slant, topH + panelH - 160, segW + slant * 2, 160);
+        ctx.fillRect(x0 - slant, topH + panelH - 180, segW + slant * 2, 180);
 
         const preset = inferHsrPreset(m);
         const charScore = m.relics.reduce(
@@ -123,21 +137,30 @@ export default function HsrPartyCardModal({
           0
         );
 
-        const textX = i === 0 ? 22 : botLeft + 24;
+        const textX = i === 0 ? 24 : botLeft + 26;
+
+        // 左端属性ライン
         ctx.fillStyle = elemColor;
-        ctx.font = "700 13px sans-serif";
-        ctx.fillText(`${m.elementLabel} • ${m.pathLabel}`, textX, topH + panelH - 66);
+        ctx.fillRect(textX, topH + panelH - 86, 3.5, 68);
 
-        ctx.fillStyle = "#fffaf0";
-        ctx.font = "800 24px sans-serif";
-        ctx.fillText(m.name, textX, topH + panelH - 38);
-
-        ctx.fillStyle = "#e4c378";
-        ctx.font = "700 13.5px sans-serif";
+        ctx.fillStyle = elemColor;
+        ctx.font = `700 12px ${JP_FONT}`;
         ctx.fillText(
-          `SPD ${m.stats.spd.toFixed(1)}  /  ${charScore.toFixed(1)}pt`,
-          textX,
-          topH + panelH - 15
+          `${m.elementLabel} • ${m.pathLabel}  E${m.rank}`,
+          textX + 12,
+          topH + panelH - 72
+        );
+
+        ctx.fillStyle = "#fffdf7";
+        ctx.font = `800 26px ${JP_FONT}`;
+        ctx.fillText(m.name, textX + 12, topH + panelH - 42);
+
+        ctx.fillStyle = "#f3dc9b";
+        ctx.font = `700 15px ${NUM_FONT}`;
+        ctx.fillText(
+          `SPD ${m.stats.spd.toFixed(1)}   |   ${charScore.toFixed(1)} pt`,
+          textX + 12,
+          topH + panelH - 18
         );
 
         ctx.restore();
@@ -147,21 +170,29 @@ export default function HsrPartyCardModal({
           ctx.beginPath();
           ctx.moveTo(topLeft, topH);
           ctx.lineTo(botLeft, topH + panelH);
-          ctx.strokeStyle = "rgba(228, 195, 120, 0.72)";
+          ctx.strokeStyle = "rgba(243, 220, 155, 0.78)";
           ctx.lineWidth = 2.5;
           ctx.stroke();
         }
       });
 
       // 上部タイトルバー
-      ctx.fillStyle = "#0b1024";
+      const topBarGrad = ctx.createLinearGradient(0, 0, W, 0);
+      topBarGrad.addColorStop(0, "#0b1024");
+      topBarGrad.addColorStop(1, "#121a38");
+      ctx.fillStyle = topBarGrad;
       ctx.fillRect(0, 0, W, topH);
+
       ctx.fillStyle = "#e4c378";
-      ctx.font = "700 12px sans-serif";
+      ctx.fillRect(0, topH - 2, W, 2);
+
+      ctx.fillStyle = "#e4c378";
+      ctx.font = `700 11.5px ${NUM_FONT}`;
       ctx.fillText("HONKAI: STAR RAIL  •  4-PARTY CUT-IN CARD", 28, 30);
-      ctx.fillStyle = "#fffaf0";
-      ctx.font = "800 28px sans-serif";
-      ctx.fillText(title || "STAR RAIL PARTY", 28, 66);
+
+      ctx.fillStyle = "#fffdf7";
+      ctx.font = `800 30px ${JP_FONT}`;
+      ctx.fillText(title || "STAR RAIL PARTY", 28, 68);
 
       const totalPartyScore = members.slice(0, 4).reduce((sum, m) => {
         const preset = inferHsrPreset(m);
@@ -175,25 +206,35 @@ export default function HsrPartyCardModal({
       }, 0);
 
       ctx.textAlign = "right";
-      ctx.fillStyle = "#e4c378";
-      ctx.font = "800 24px sans-serif";
-      ctx.fillText(`TOTAL ${totalPartyScore.toFixed(1)} pt`, W - 28, 56);
+      ctx.fillStyle = "#9aa7c4";
+      ctx.font = `700 11px ${NUM_FONT}`;
+      ctx.fillText("PARTY TOTAL SCORE", W - 28, 28);
+
+      const scoreGrad = ctx.createLinearGradient(0, 32, 0, 74);
+      scoreGrad.addColorStop(0, "#ffffff");
+      scoreGrad.addColorStop(1, "#f3dc9b");
+      ctx.fillStyle = scoreGrad;
+      ctx.font = `700 36px ${NUM_FONT}`;
+      ctx.fillText(`${totalPartyScore.toFixed(1)} pt`, W - 28, 68);
       ctx.textAlign = "left";
 
       // 下部フッターバー
-      ctx.fillStyle = "#0b1024";
+      ctx.fillStyle = "#090e21";
       ctx.fillRect(0, H - botH, W, botH);
+      ctx.fillStyle = "rgba(216, 180, 103, 0.45)";
+      ctx.fillRect(0, H - botH, W, 1.5);
+
       ctx.fillStyle = "#9aa7c4";
-      ctx.font = "600 14px sans-serif";
+      ctx.font = `600 13.5px ${JP_FONT}`;
       ctx.fillText(
-        `${player.nickname}${hideUid ? "" : `  |  UID: ${player.uid}`}`,
+        `${player.nickname}${hideUid ? "" : `  |  UID ${player.uid}`}`,
         28,
-        H - 22
+        H - 20
       );
       ctx.textAlign = "right";
       ctx.fillStyle = "#e4c378";
-      ctx.font = "700 14px sans-serif";
-      ctx.fillText("lab.nsproduce.com/hsr", W - 28, H - 22);
+      ctx.font = `700 13.5px ${NUM_FONT}`;
+      ctx.fillText("NSPRODUCE LAB  •  lab.nsproduce.com/hsr", W - 28, H - 20);
       ctx.textAlign = "left";
 
       setRendering(false);
