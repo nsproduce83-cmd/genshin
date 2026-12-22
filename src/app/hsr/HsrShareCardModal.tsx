@@ -334,22 +334,26 @@ export default function HsrShareCardModal({
         ctx.fillRect(0, 0, W, heroH + 60);
 
         if (portrait) {
-          const scale = Math.max(W / portrait.width, heroH / portrait.height);
+          const scale = Math.max(
+            (W * 0.96) / portrait.width,
+            (heroH * 0.96) / portrait.height
+          );
           const dw = portrait.width * scale;
           const dh = portrait.height * scale;
           ctx.save();
           ctx.beginPath();
-          ctx.rect(0, 0, W, heroH);
+          ctx.rect(0, 0, W, heroH + 40);
           ctx.clip();
-          ctx.drawImage(portrait, W / 2 - dw / 2, heroH / 2 - dh / 2 + 24, dw, dh);
+          // 頭頂〜顔が見切れないよう上からゆとりを持って下へ配置
+          ctx.drawImage(portrait, W / 2 - dw / 2, 54, dw, dh);
           ctx.restore();
 
-          const botFade = ctx.createLinearGradient(0, 230, 0, heroH);
+          const botFade = ctx.createLinearGradient(0, 260, 0, heroH + 40);
           botFade.addColorStop(0, "rgba(11, 16, 36, 0)");
-          botFade.addColorStop(0.6, "rgba(11, 16, 36, 0.72)");
+          botFade.addColorStop(0.65, "rgba(11, 16, 36, 0.72)");
           botFade.addColorStop(1, "rgba(11, 16, 36, 1)");
           ctx.fillStyle = botFade;
-          ctx.fillRect(0, 230, W, heroH - 230);
+          ctx.fillRect(0, 260, W, heroH - 220);
         }
 
         const topFade = ctx.createLinearGradient(0, 0, 0, 128);
@@ -615,30 +619,30 @@ export default function HsrShareCardModal({
           ctx.fillRect(0, 0, W, H);
         }
 
-        // 左上：キャラ立ち絵（上段エリアに鮮やかに配置）
+        // 左上：キャラ立ち絵（迫力が出るよう大きく広げ、右・下パネル背面に自然にかかる配置）
         if (portrait) {
-          const scale = Math.max(500 / portrait.width, 460 / portrait.height);
+          const scale = Math.max(760 / portrait.width, 640 / portrait.height);
           const dw = portrait.width * scale;
           const dh = portrait.height * scale;
           ctx.save();
           ctx.beginPath();
-          ctx.rect(16, 16, 510, 444);
+          ctx.rect(16, 16, 620, 560);
           ctx.clip();
-          ctx.drawImage(portrait, 250 - dw / 2, 235 - dh / 2, dw, dh);
+          ctx.drawImage(portrait, 285 - dw / 2, 24, dw, dh);
           ctx.restore();
 
-          const rightFade = ctx.createLinearGradient(320, 0, 530, 0);
+          const rightFade = ctx.createLinearGradient(390, 0, 636, 0);
           rightFade.addColorStop(0, "rgba(11, 16, 36, 0)");
-          rightFade.addColorStop(0.7, "rgba(11, 16, 36, 0.78)");
+          rightFade.addColorStop(0.68, "rgba(11, 16, 36, 0.76)");
           rightFade.addColorStop(1, "rgba(11, 16, 36, 1)");
           ctx.fillStyle = rightFade;
-          ctx.fillRect(320, 16, 215, 444);
+          ctx.fillRect(390, 16, 250, 560);
 
-          const botFade = ctx.createLinearGradient(0, 340, 0, 460);
+          const botFade = ctx.createLinearGradient(0, 410, 0, 576);
           botFade.addColorStop(0, "rgba(11, 16, 36, 0)");
           botFade.addColorStop(1, "rgba(11, 16, 36, 1)");
           ctx.fillStyle = botFade;
-          ctx.fillRect(16, 340, 510, 120);
+          ctx.fillRect(16, 410, 620, 166);
         }
 
         const topMask = ctx.createLinearGradient(0, 0, 0, 150);
