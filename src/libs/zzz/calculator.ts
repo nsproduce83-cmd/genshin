@@ -14,6 +14,7 @@ export const ZZZ_ELEMENT_COLORS: Record<ZzzElementType, string> = {
   Frost: "#67e8f9",
   Electric: "#3b82f6",
   Ether: "#ec4899",
+  AuricInk: "#d9a441",
   Unknown: "#94a3b8",
 };
 
@@ -26,6 +27,11 @@ export const ZZZ_SCORE_BASIS_OPTIONS: {
     id: "crit_atk",
     label: "会心＋攻撃%（強攻・汎用）",
     formula: "会心率×2 + 会心ダメ + 攻撃力%×1.2",
+  },
+  {
+    id: "rupture",
+    label: "命破（会心＋HP%・透徹）",
+    formula: "会心率×2 + 会心ダメ + HP%×1.2 + 攻撃力%×0.6",
   },
   {
     id: "anomaly",
@@ -45,12 +51,16 @@ export const ZZZ_SCORE_BASIS_OPTIONS: {
 ];
 
 const CRIT_ANOMALY_AGENTS = new Set(["星見雅", "雅"]);
+const RUPTURE_AGENTS = new Set(["儀玄", "イーシェン", "潘引壺"]);
 
 /** エージェント名・特性・ステータスから最適なディスクスコア基準を自動判定 */
 export function inferZzzPreset(agent: ZzzAgent): {
   scoreBasis: ZzzScoreBasis;
   damageMode: ZzzDamageMode;
 } {
+  if (agent.specialty === "Rupture" || RUPTURE_AGENTS.has(agent.name)) {
+    return { scoreBasis: "rupture", damageMode: "sheer" };
+  }
   if (CRIT_ANOMALY_AGENTS.has(agent.name)) {
     return { scoreBasis: "crit_atk", damageMode: "normal" };
   }
@@ -80,6 +90,11 @@ export function calcZzzDiscScore(disc: ZzzDisc, basis: ZzzScoreBasis): number {
       if (f === "crit_rate") score += v * 2;
       else if (f === "crit_dmg") score += v;
       else if (f === "atk_pct") score += v * 1.2;
+    } else if (basis === "rupture") {
+      if (f === "crit_rate") score += v * 2;
+      else if (f === "crit_dmg") score += v;
+      else if (f === "hp_pct") score += v * 1.2;
+      else if (f === "atk_pct") score += v * 0.6;
     } else if (basis === "anomaly") {
       if (f === "anomaly_prof") score += v * 0.52;
       else if (f === "atk_pct") score += v * 1.2;
@@ -156,6 +171,25 @@ export function calculateZzzDamage(input: ZzzDamageInput): ZzzDamageResult {
   const levelFactor = 794; // Lv60標準係数
   const enemyDef = 953 * Math.max(0, 1 - input.defShred / 100) * Math.max(0, 1 - input.penRatio / 100);
   const defMult = levelFactor / (levelFactor + enemyDef);
+
+  // 命破・透徹ダメージ（敵防御力無視・会心あり）
+  if (input.mode === "sheer") {
+    const nonCritRaw =
+      effectiveAtk *
+      (input.skillMultiplier / 100) *
+      dmgBonusMult *
+      resMult *
+      stunMult;
+    const critRaw = nonCritRaw * (1 + input.critDmg / 100);
+    const clampedCrit = Math.min(100, Math.max(0, input.critRate)) / 100;
+    const expectedRaw = nonCritRaw * (1 - clampedCrit) + critRaw * clampedCrit;
+    return {
+      nonCrit: Math.round(nonCritRaw),
+      crit: Math.round(critRaw),
+      expected: Math.round(expectedRaw),
+      note: `命破・透徹ダメージ式：敵防御力完全無視・ブレイク弱体 ${input.stunMultiplier}%・会心期待値`,
+    };
+  }
 
   if (input.mode === "anomaly") {
     // 状態異常ダメージ（強撃・感電・熱傷・砕氷・侵蝕）：会心なし・異常マスタリー依存

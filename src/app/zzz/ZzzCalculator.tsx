@@ -646,6 +646,19 @@ export default function ZzzCalculator() {
 
                   {selectedAgent.weapon && (
                     <div className="z-weapon-box">
+                      {selectedAgent.weapon.iconUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={selectedAgent.weapon.iconUrl}
+                          alt={selectedAgent.weapon.name}
+                          style={{
+                            width: 54,
+                            height: 54,
+                            objectFit: "contain",
+                            flexShrink: 0,
+                          }}
+                        />
+                      )}
                       <div>
                         <span className="z-kicker">W-ENGINE</span>
                         <strong style={{ display: "block", fontSize: 15 }}>
@@ -681,13 +694,29 @@ export default function ZzzCalculator() {
                               display: "flex",
                               justifyContent: "space-between",
                               alignItems: "center",
+                              gap: 8,
                             }}
                           >
-                            <div>
+                            {disc.iconUrl && (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={disc.iconUrl}
+                                alt={disc.setName}
+                                style={{
+                                  width: 36,
+                                  height: 36,
+                                  objectFit: "contain",
+                                  flexShrink: 0,
+                                }}
+                              />
+                            )}
+                            <div style={{ flex: 1, minWidth: 0 }}>
                               <span className="z-kicker">
                                 {disc.slotLabel} +{disc.level}
                               </span>
-                              <strong style={{ fontSize: 12.5 }}>{disc.setName}</strong>
+                              <strong style={{ fontSize: 12.5, display: "block" }}>
+                                {disc.setName}
+                              </strong>
                             </div>
                             <span className={`z-rank is-sm is-${rank.tone}`}>
                               {rank.rank}
@@ -756,6 +785,7 @@ export default function ZzzCalculator() {
                         }
                       >
                         <option value="normal">通常・終結スキル（会心あり）</option>
+                        <option value="sheer">命破・透徹ダメージ（防御無視・会心あり）</option>
                         <option value="anomaly">状態異常・強撃（会心なし）</option>
                       </select>
                     </label>

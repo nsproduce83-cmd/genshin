@@ -5,6 +5,7 @@ export type ZzzElementType =
   | "Electric"
   | "Ether"
   | "Frost"
+  | "AuricInk" // 玄墨
   | "Unknown";
 
 export type ZzzSpecialtyType =
@@ -13,6 +14,7 @@ export type ZzzSpecialtyType =
   | "Stun" // 撃破
   | "Support" // 支援
   | "Defense" // 防護
+  | "Rupture" // 命破
   | "Unknown";
 
 export type ZzzStatItem = {
@@ -92,6 +94,11 @@ export type ZzzPlayerResponse = {
   agents: ZzzAgent[];
 };
 
-export type ZzzScoreBasis = "crit_atk" | "anomaly" | "stun" | "support";
+export type ZzzScoreBasis =
+  | "crit_atk"
+  | "rupture"
+  | "anomaly"
+  | "stun"
+  | "support";
 
-export type ZzzDamageMode = "normal" | "anomaly";
+export type ZzzDamageMode = "normal" | "sheer" | "anomaly";

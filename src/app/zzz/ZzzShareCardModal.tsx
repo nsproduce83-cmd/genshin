@@ -205,6 +205,8 @@ export default function ZzzShareCardModal({
 
       // 左下：音動機＆クレジット
       if (agent.weapon) {
+        const wImg = await loadImg(agent.weapon.iconUrl);
+        if (cancelled) return;
         drawRoundedRect(ctx, 28, 502, 434, 72, 12);
         ctx.fillStyle = "rgba(18, 20, 27, 0.92)";
         ctx.fill();
@@ -212,16 +214,20 @@ export default function ZzzShareCardModal({
         ctx.lineWidth = 1.2;
         ctx.stroke();
 
+        const wTextX = wImg ? 106 : 46;
+        if (wImg) {
+          ctx.drawImage(wImg, 40, 510, 56, 56);
+        }
         ctx.fillStyle = "#d4ff00";
         ctx.font = `700 11.5px ${NUM_FONT}`;
         ctx.fillText(
           `W-ENGINE  •  Lv.${agent.weapon.level}  •  ★${agent.weapon.star}`,
-          46,
+          wTextX,
           528
         );
         ctx.fillStyle = "#ffffff";
         ctx.font = `700 17px ${JP_FONT}`;
-        ctx.fillText(agent.weapon.name.slice(0, 20), 46, 556);
+        ctx.fillText(agent.weapon.name.slice(0, 18), wTextX, 556);
       }
 
       ctx.fillStyle = "#9ca3af";
@@ -292,7 +298,12 @@ export default function ZzzShareCardModal({
         ctx.fillText(v, sx, sy + 17);
       });
 
-      // 右下：ドライバディスク6枚（2列×3行）
+      // 右下：ドライバディスク6枚（2列×3行・アイコン描画対応）
+      const discImgs = await Promise.all(
+        agent.discs.slice(0, 6).map((d) => loadImg(d.iconUrl))
+      );
+      if (cancelled) return;
+
       agent.discs.slice(0, 6).forEach((disc, idx) => {
         const col = idx % 2;
         const row = Math.floor(idx / 2);
@@ -302,6 +313,8 @@ export default function ZzzShareCardModal({
         const rh = 150;
         const pScore = calcZzzDiscScore(disc, scoreBasis);
         const pRank = getZzzDiscRank(pScore);
+        const dImg = discImgs[idx];
+        const headX = dImg ? rx + 58 : rx + 14;
 
         drawRoundedRect(ctx, rx, ry, rw, rh, 12);
         ctx.fillStyle = "rgba(18, 20, 27, 0.94)";
@@ -313,9 +326,13 @@ export default function ZzzShareCardModal({
         ctx.lineWidth = 1;
         ctx.stroke();
 
+        if (dImg) {
+          ctx.drawImage(dImg, rx + 12, ry + 12, 40, 40);
+        }
+
         ctx.fillStyle = "#d4ff00";
         ctx.font = `800 12px ${NUM_FONT}`;
-        ctx.fillText(`${disc.slotLabel}  +${disc.level}`, rx + 14, ry + 26);
+        ctx.fillText(`${disc.slotLabel}  +${disc.level}`, headX, ry + 26);
 
         ctx.textAlign = "right";
         ctx.fillStyle = pRank.tone === "ss" ? "#d4ff00" : "#e5e7eb";
@@ -325,7 +342,7 @@ export default function ZzzShareCardModal({
 
         ctx.fillStyle = "#ffffff";
         ctx.font = `700 13.5px ${JP_FONT}`;
-        ctx.fillText(disc.mainStat.label.slice(0, 8), rx + 14, ry + 50);
+        ctx.fillText(disc.mainStat.label.slice(0, 7), headX, ry + 50);
         ctx.textAlign = "right";
         ctx.fillStyle = "#d4ff00";
         ctx.font = `700 14px ${NUM_FONT}`;

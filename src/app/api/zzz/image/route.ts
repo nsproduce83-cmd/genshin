@@ -7,15 +7,33 @@ export async function GET(request: Request) {
   if (
     !rawPath ||
     rawPath.includes("..") ||
-    !/^[a-zA-Z0-9_./-]+$/.test(rawPath)
+    !/^[a-zA-Z0-9_.:/-]+$/.test(rawPath)
   ) {
     return new NextResponse("Invalid image path", { status: 400 });
   }
 
-  const urls = [
-    `https://enka.network/${rawPath}`,
-    `https://enka.network/ui/zzz/${rawPath}`,
-  ];
+  const urls: string[] = [];
+  if (rawPath.startsWith("hakush:")) {
+    const clean = rawPath.slice("hakush:".length).replace(/^\/+/, "");
+    const baseName = clean.replace(/\.(png|webp)$/i, "");
+    urls.push(
+      `https://api.hakush.in/zzz/UI/${baseName}.webp`,
+      `https://api.hakush.in/zzz/UI/${baseName}.png`,
+      `https://enka.network/ui/zzz/${baseName}.png`
+    );
+  } else {
+    const baseName = rawPath.split("/").pop()?.replace(/\.(png|webp)$/i, "") ?? "";
+    urls.push(
+      `https://enka.network/${rawPath}`,
+      `https://enka.network/ui/zzz/${rawPath}`,
+      ...(baseName
+        ? [
+            `https://api.hakush.in/zzz/UI/${baseName}.webp`,
+            `https://api.hakush.in/zzz/UI/${baseName}.png`,
+          ]
+        : [])
+    );
+  }
 
   for (const url of urls) {
     try {

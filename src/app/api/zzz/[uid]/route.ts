@@ -72,6 +72,7 @@ type StoreWeapons = Record<
     ItemName?: string;
     Rarity?: number;
     ImagePath?: string;
+    Icon?: string;
     MainStat?: { PropertyId?: number; PropertyValue?: number };
   }
 >;
@@ -81,8 +82,16 @@ type StoreSuits = Record<
   {
     Name?: string;
     Icon?: string;
+    ImagePath?: string;
   }
 >;
+
+type HakushItem = {
+  icon?: string;
+  JP?: string;
+  EN?: string;
+  code?: string;
+};
 
 type StoreLocs = {
   ja?: Record<string, string>;
@@ -95,6 +104,9 @@ let storeCache: {
   weapons: StoreWeapons;
   suits: StoreSuits;
   locs: Record<string, string>;
+  hakushChars: Record<string, HakushItem>;
+  hakushWeapons: Record<string, HakushItem>;
+  hakushEquips: Record<string, HakushItem>;
 } | null = null;
 
 async function fetchJsonSafe<T>(url: string, fallback: T): Promise<T> {
@@ -113,14 +125,35 @@ async function getZzzStore() {
   }
   const base =
     "https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/zzz";
-  const [avatars, weapons, suits, locsAll] = await Promise.all([
+  const hakush = "https://api.hakush.in/zzz/data";
+  const [
+    avatars,
+    weapons,
+    suits,
+    locsAll,
+    hakushChars,
+    hakushWeapons,
+    hakushEquips,
+  ] = await Promise.all([
     fetchJsonSafe<StoreAvatars>(`${base}/avatars.json`, {}),
     fetchJsonSafe<StoreWeapons>(`${base}/weapons.json`, {}),
     fetchJsonSafe<StoreSuits>(`${base}/equipments.json`, {}),
     fetchJsonSafe<StoreLocs>(`${base}/locs.json`, {}),
+    fetchJsonSafe<Record<string, HakushItem>>(`${hakush}/character.json`, {}),
+    fetchJsonSafe<Record<string, HakushItem>>(`${hakush}/weapon.json`, {}),
+    fetchJsonSafe<Record<string, HakushItem>>(`${hakush}/equipment.json`, {}),
   ]);
   const locs = { ...(locsAll.en ?? {}), ...(locsAll.ja ?? {}) };
-  storeCache = { ts: Date.now(), avatars, weapons, suits, locs };
+  storeCache = {
+    ts: Date.now(),
+    avatars,
+    weapons,
+    suits,
+    locs,
+    hakushChars,
+    hakushWeapons,
+    hakushEquips,
+  };
   return storeCache;
 }
 
@@ -161,6 +194,9 @@ const ELEM_MAP: Record<string, { type: ZzzElementType; label: string }> = {
   Elec: { type: "Electric", label: "電気" },
   Electric: { type: "Electric", label: "電気" },
   Ether: { type: "Ether", label: "エーテル" },
+  AuricInk: { type: "AuricInk", label: "玄墨" },
+  Ink: { type: "AuricInk", label: "玄墨" },
+  XuanMo: { type: "AuricInk", label: "玄墨" },
 };
 
 const SPEC_MAP: Record<string, { type: ZzzSpecialtyType; label: string }> = {
@@ -169,6 +205,8 @@ const SPEC_MAP: Record<string, { type: ZzzSpecialtyType; label: string }> = {
   Stun: { type: "Stun", label: "撃破" },
   Support: { type: "Support", label: "支援" },
   Defense: { type: "Defense", label: "防護" },
+  Rupture: { type: "Rupture", label: "命破" },
+  Sheer: { type: "Rupture", label: "命破" },
 };
 
 function proxyZzzImage(path?: string): string {
@@ -260,8 +298,14 @@ export async function GET(
     const agents: ZzzAgent[] = rawList.map((av) => {
       const id = Number(av.Id ?? 0);
       const meta = store.avatars[String(id)];
+      const hChar = store.hakushChars[String(id)];
       const rawNameKey = meta?.Name ?? "";
-      const name = store.locs[rawNameKey] || rawNameKey || `Agent:${id}`;
+      const name =
+        store.locs[rawNameKey] ||
+        hChar?.JP ||
+        rawNameKey ||
+        hChar?.EN ||
+        `Agent:${id}`;
       const elemInfo =
         ELEM_MAP[meta?.ElementTypes?.[0] ?? ""] ?? {
           type: "Unknown" as ZzzElementType,
@@ -279,9 +323,19 @@ export async function GET(
           const d = eq.Equipment;
           const discId = Number(d?.Id ?? 0);
           const suitId = String(Math.floor(discId / 100) * 100);
-          const suitMeta = store.suits[suitId];
+          const suitMeta = store.suits[suitId] ?? store.suits[String(discId)];
+          const hSuit = store.hakushEquips[suitId] ?? store.hakushEquips[String(discId)];
           const suitNameKey = suitMeta?.Name ?? "";
-          const setName = store.locs[suitNameKey] || suitNameKey || `DiscSet`;
+          const setName =
+            store.locs[suitNameKey] ||
+            hSuit?.JP ||
+            suitNameKey ||
+            hSuit?.EN ||
+            `DiscSet`;
+          const discIconPath =
+            suitMeta?.Icon ||
+            suitMeta?.ImagePath ||
+            (hSuit?.icon ? `hakush:${hSuit.icon}` : "");
 
           return {
             slot,
@@ -290,7 +344,7 @@ export async function GET(
             setName,
             rarity: 4,
             level: Number(d?.Level ?? 0),
-            iconUrl: proxyZzzImage(suitMeta?.Icon),
+            iconUrl: proxyZzzImage(discIconPath),
             mainStat: parseProp(d?.MainPropertyList?.[0]),
             substats: (d?.RandomPropertyList ?? []).map((s) => parseProp(s)),
           };
@@ -344,8 +398,26 @@ export async function GET(
 
       const wRaw = av.Weapon;
       const wMeta = wRaw?.Id ? store.weapons[String(wRaw.Id)] : undefined;
+      const hWeapon = wRaw?.Id ? store.hakushWeapons[String(wRaw.Id)] : undefined;
       const wNameKey = wMeta?.ItemName ?? "";
-      const wName = store.locs[wNameKey] || wNameKey || `音動機:${wRaw?.Id ?? ""}`;
+      const wName =
+        store.locs[wNameKey] ||
+        hWeapon?.JP ||
+        wNameKey ||
+        hWeapon?.EN ||
+        `音動機:${wRaw?.Id ?? ""}`;
+      const wIconPath =
+        wMeta?.ImagePath ||
+        wMeta?.Icon ||
+        (hWeapon?.icon ? `hakush:${hWeapon.icon}` : "");
+      const charIconPath =
+        meta?.CircleIcon ||
+        meta?.Image ||
+        (hChar?.icon ? `hakush:${hChar.icon}` : "");
+      const charPortraitPath =
+        meta?.Image ||
+        meta?.CircleIcon ||
+        (hChar?.icon ? `hakush:${hChar.icon}` : "");
 
       const baseAtk = 850 + (wMeta?.MainStat?.PropertyValue ? 650 : 500);
       const baseHp = 7400;
@@ -361,8 +433,8 @@ export async function GET(
         elementLabel: elemInfo.label,
         specialty: specInfo.type,
         specialtyLabel: specInfo.label,
-        iconUrl: proxyZzzImage(meta?.CircleIcon || meta?.Image),
-        portraitUrl: proxyZzzImage(meta?.Image || meta?.CircleIcon),
+        iconUrl: proxyZzzImage(charIconPath),
+        portraitUrl: proxyZzzImage(charPortraitPath),
         coreLevel: Number(av.CoreSkillEnhancement ?? 0),
         skillLevels: (av.SkillLevelList ?? []).slice(0, 5).map((s) => Number(s.Level ?? 1)),
         stats: {
@@ -386,7 +458,7 @@ export async function GET(
               rarity: Number(wMeta?.Rarity ?? 4),
               level: Number(wRaw.Level ?? 1),
               star: Number(wRaw.UpgradeLevel ?? 1),
-              iconUrl: proxyZzzImage(wMeta?.ImagePath),
+              iconUrl: proxyZzzImage(wIconPath),
               mainStatLabel: "音動機",
               mainStatValue: `Lv.${wRaw.Level ?? 1}`,
             }
