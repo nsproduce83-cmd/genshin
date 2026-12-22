@@ -283,7 +283,7 @@ export default function HsrShareCardModal({
 
       const isMobile = layout === "mobile";
       const W = isMobile ? 820 : 1440;
-      const H = isMobile ? 1460 : 860;
+      const H = isMobile ? 1560 : 860;
       canvas.width = W;
       canvas.height = H;
 
@@ -324,36 +324,48 @@ export default function HsrShareCardModal({
 
       if (isMobile) {
         // =====================================================
-        // モバイル版（縦長 820×1460）：大文字＆高視認性レイアウト
+        // モバイル版（縦長 820×1560）：広い立ち絵エリア＋四辺ぼかし馴染ませ
         // =====================================================
-        const heroH = 440;
-        const glow = ctx.createRadialGradient(W / 2, 210, 30, W / 2, 210, 360);
-        glow.addColorStop(0, `${elemColor}48`);
+        const heroH = 540;
+        const glow = ctx.createRadialGradient(W / 2, 260, 30, W / 2, 260, 400);
+        glow.addColorStop(0, `${elemColor}4c`);
         glow.addColorStop(1, "rgba(11, 16, 36, 0)");
         ctx.fillStyle = glow;
         ctx.fillRect(0, 0, W, heroH + 60);
 
         if (portrait) {
           const scale = Math.max(
-            (W * 0.96) / portrait.width,
-            (heroH * 0.96) / portrait.height
+            (W * 1.12) / portrait.width,
+            (heroH * 1.06) / portrait.height
           );
           const dw = portrait.width * scale;
           const dh = portrait.height * scale;
           ctx.save();
           ctx.beginPath();
-          ctx.rect(0, 0, W, heroH + 40);
+          ctx.rect(12, 12, W - 24, heroH + 20);
           ctx.clip();
-          // 頭頂〜顔が見切れないよう上からゆとりを持って下へ配置
-          ctx.drawImage(portrait, W / 2 - dw / 2, 54, dw, dh);
+          ctx.drawImage(portrait, W / 2 - dw / 2, 18, dw, dh);
           ctx.restore();
 
-          const botFade = ctx.createLinearGradient(0, 260, 0, heroH + 40);
+          // 下・左・右・上の四辺をなめらかにぼかして背景に溶け込ませる
+          const botFade = ctx.createLinearGradient(0, heroH - 220, 0, heroH + 32);
           botFade.addColorStop(0, "rgba(11, 16, 36, 0)");
-          botFade.addColorStop(0.65, "rgba(11, 16, 36, 0.72)");
+          botFade.addColorStop(0.6, "rgba(11, 16, 36, 0.72)");
           botFade.addColorStop(1, "rgba(11, 16, 36, 1)");
           ctx.fillStyle = botFade;
-          ctx.fillRect(0, 260, W, heroH - 220);
+          ctx.fillRect(0, heroH - 220, W, 256);
+
+          const leftFade = ctx.createLinearGradient(0, 0, 120, 0);
+          leftFade.addColorStop(0, "rgba(11, 16, 36, 0.92)");
+          leftFade.addColorStop(1, "rgba(11, 16, 36, 0)");
+          ctx.fillStyle = leftFade;
+          ctx.fillRect(0, 0, 120, heroH + 32);
+
+          const rightFade = ctx.createLinearGradient(W - 120, 0, W, 0);
+          rightFade.addColorStop(0, "rgba(11, 16, 36, 0)");
+          rightFade.addColorStop(1, "rgba(11, 16, 36, 0.92)");
+          ctx.fillStyle = rightFade;
+          ctx.fillRect(W - 120, 0, 120, heroH + 32);
         }
 
         const topFade = ctx.createLinearGradient(0, 0, 0, 128);
@@ -383,8 +395,8 @@ export default function HsrShareCardModal({
           128
         );
 
-        // スコア＆ランクカード
-        drawRoundedRect(ctx, 28, 354, W - 56, 146, 18);
+        // スコア＆ランクカード（立ち絵エリア拡大に合わせて +100px 下へ）
+        drawRoundedRect(ctx, 28, 454, W - 56, 146, 18);
         ctx.fillStyle = "rgba(16, 22, 46, 0.94)";
         ctx.fill();
         ctx.strokeStyle = isSS ? "rgba(253, 224, 71, 0.85)" : "rgba(216, 180, 103, 0.45)";
@@ -393,21 +405,21 @@ export default function HsrShareCardModal({
 
         ctx.fillStyle = "#e4c378";
         ctx.font = `800 15px ${JP_FONT}`;
-        ctx.fillText(`総合スコア（${basisLabel}）`, 48, 386);
+        ctx.fillText(`総合スコア（${basisLabel}）`, 48, 486);
 
-        const sGrad = ctx.createLinearGradient(0, 396, 0, 476);
+        const sGrad = ctx.createLinearGradient(0, 496, 0, 576);
         sGrad.addColorStop(0, "#ffffff");
         sGrad.addColorStop(1, "#fde047");
         ctx.fillStyle = sGrad;
         ctx.font = `900 70px ${NUM_FONT}`;
         const sTxt = totalScore.toFixed(1);
-        ctx.fillText(sTxt, 48, 468);
+        ctx.fillText(sTxt, 48, 568);
         const sW = ctx.measureText(sTxt).width;
         ctx.fillStyle = "#e4c378";
         ctx.font = `700 24px ${NUM_FONT}`;
-        ctx.fillText("pt", 58 + sW, 466);
+        ctx.fillText("pt", 58 + sW, 566);
 
-        drawRoundedRect(ctx, W - 146, 392, 96, 74, 14);
+        drawRoundedRect(ctx, W - 146, 492, 96, 74, 14);
         ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
         ctx.fill();
         ctx.strokeStyle = isSS ? "#fde047" : elemColor;
@@ -416,11 +428,11 @@ export default function HsrShareCardModal({
         ctx.fillStyle = isSS ? "#fde047" : "#ffffff";
         ctx.font = `900 38px ${NUM_FONT}`;
         ctx.textAlign = "center";
-        ctx.fillText(totalRank.rank, W - 98, 442);
+        ctx.fillText(totalRank.rank, W - 98, 542);
         ctx.textAlign = "left";
 
         // 主要ステータス（3列×2行）＋光円錐
-        drawRoundedRect(ctx, 28, 514, W - 56, 214, 18);
+        drawRoundedRect(ctx, 28, 614, W - 56, 214, 18);
         ctx.fillStyle = "rgba(13, 19, 40, 0.94)";
         ctx.fill();
         ctx.strokeStyle = "rgba(216, 180, 103, 0.3)";
@@ -439,7 +451,7 @@ export default function HsrShareCardModal({
           const col = i % 3;
           const row = Math.floor(i / 3);
           const sx = 48 + col * 246;
-          const sy = 548 + row * 56;
+          const sy = 648 + row * 56;
           const isHi = k === "SPD" || k === "CRIT";
           drawHsrStatIcon(ctx, sx + 6, sy - 5, k, isHi ? "#fde047" : "#cbd5e1");
           ctx.fillStyle = "#cbd5e1";
@@ -453,21 +465,21 @@ export default function HsrShareCardModal({
         if (character.lightCone) {
           ctx.strokeStyle = "rgba(216, 180, 103, 0.22)";
           ctx.beginPath();
-          ctx.moveTo(46, 650);
-          ctx.lineTo(W - 46, 650);
+          ctx.moveTo(46, 750);
+          ctx.lineTo(W - 46, 750);
           ctx.stroke();
 
           if (lcImg) {
             ctx.save();
-            drawRoundedRect(ctx, 28, 650, W - 56, 78, 18);
+            drawRoundedRect(ctx, 28, 750, W - 56, 78, 18);
             ctx.clip();
             ctx.globalAlpha = 0.88;
-            ctx.drawImage(lcImg, 32, 642, 96, 96);
-            const lcFade = ctx.createLinearGradient(82, 650, 148, 650);
+            ctx.drawImage(lcImg, 32, 742, 96, 96);
+            const lcFade = ctx.createLinearGradient(82, 750, 148, 750);
             lcFade.addColorStop(0, "rgba(13, 19, 40, 0)");
             lcFade.addColorStop(1, "rgba(13, 19, 40, 0.96)");
             ctx.fillStyle = lcFade;
-            ctx.fillRect(82, 650, 68, 78);
+            ctx.fillRect(82, 750, 68, 78);
             ctx.restore();
           }
           ctx.fillStyle = "#e4c378";
@@ -475,11 +487,11 @@ export default function HsrShareCardModal({
           ctx.fillText(
             `光円錐  •  Lv.${character.lightCone.level}  •  重畳S${character.lightCone.rank}`,
             126,
-            680
+            780
           );
           ctx.fillStyle = "#ffffff";
           ctx.font = `800 19px ${JP_FONT}`;
-          ctx.fillText(character.lightCone.name.slice(0, 24), 126, 708);
+          ctx.fillText(character.lightCone.name.slice(0, 24), 126, 808);
         }
 
         // 遺物6部位（2列×3行・大判＆大文字）
@@ -489,7 +501,7 @@ export default function HsrShareCardModal({
           const rw = 374;
           const rh = 204;
           const rx = 28 + col * (rw + 16);
-          const ry = 744 + row * (rh + 14);
+          const ry = 844 + row * (rh + 14);
           const pScore = calcHsrRelicScore(relic, scoreBasis);
           const pRank = getHsrPieceRank(pScore);
           const pAccent =
@@ -619,30 +631,37 @@ export default function HsrShareCardModal({
           ctx.fillRect(0, 0, W, H);
         }
 
-        // 左上：キャラ立ち絵（迫力が出るよう大きく広げ、右・下パネル背面に自然にかかる配置）
+        // 左上：キャラ立ち絵（さらに大きく配置し、四辺をなめらかにぼかして背景へ馴染ませる）
         if (portrait) {
-          const scale = Math.max(760 / portrait.width, 640 / portrait.height);
+          const scale = Math.max(940 / portrait.width, 780 / portrait.height);
           const dw = portrait.width * scale;
           const dh = portrait.height * scale;
           ctx.save();
           ctx.beginPath();
-          ctx.rect(16, 16, 620, 560);
+          ctx.rect(14, 14, 650, 580);
           ctx.clip();
-          ctx.drawImage(portrait, 285 - dw / 2, 24, dw, dh);
+          ctx.drawImage(portrait, 290 - dw / 2, 10, dw, dh);
           ctx.restore();
 
-          const rightFade = ctx.createLinearGradient(390, 0, 636, 0);
+          const leftFade = ctx.createLinearGradient(14, 0, 120, 0);
+          leftFade.addColorStop(0, "rgba(11, 16, 36, 0.9)");
+          leftFade.addColorStop(1, "rgba(11, 16, 36, 0)");
+          ctx.fillStyle = leftFade;
+          ctx.fillRect(14, 14, 110, 580);
+
+          const rightFade = ctx.createLinearGradient(390, 0, 664, 0);
           rightFade.addColorStop(0, "rgba(11, 16, 36, 0)");
-          rightFade.addColorStop(0.68, "rgba(11, 16, 36, 0.76)");
+          rightFade.addColorStop(0.62, "rgba(11, 16, 36, 0.72)");
           rightFade.addColorStop(1, "rgba(11, 16, 36, 1)");
           ctx.fillStyle = rightFade;
-          ctx.fillRect(390, 16, 250, 560);
+          ctx.fillRect(390, 14, 276, 580);
 
-          const botFade = ctx.createLinearGradient(0, 410, 0, 576);
+          const botFade = ctx.createLinearGradient(0, 390, 0, 594);
           botFade.addColorStop(0, "rgba(11, 16, 36, 0)");
+          botFade.addColorStop(0.65, "rgba(11, 16, 36, 0.78)");
           botFade.addColorStop(1, "rgba(11, 16, 36, 1)");
           ctx.fillStyle = botFade;
-          ctx.fillRect(16, 410, 620, 166);
+          ctx.fillRect(14, 390, 650, 206);
         }
 
         const topMask = ctx.createLinearGradient(0, 0, 0, 150);
