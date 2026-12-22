@@ -5957,14 +5957,20 @@ body:has(.g-char-dock) .lab-footer {
   flex-shrink: 0;
 }
 
-/* スマホで横型を選んだときは画面幅にピタッと収まるよう縮小表示（clip を使うことで S/SS の3Dカードでも内部スクロールバーが出ない） */
+/* PCでは S/SS のドロップシャドウ・光彩が見切れないよう overflow: visible にし、モバイル横型時のみ clip */
 .g-card-stage {
   flex-shrink: 0;
-  overflow-x: clip;
-  overflow-y: visible;
+  overflow: visible;
+  padding: 6px 10px 14px;
 }
 
 @media (max-width: 860px) {
+  .g-card-stage {
+    overflow-x: clip;
+    overflow-y: visible;
+    padding: 4px 0 8px;
+  }
+
   .g-art-card.is-size-pc,
   .g-party-cutin.is-size-pc,
   .g-party-card.is-size-pc {
