@@ -102,15 +102,28 @@ export function loadSavedBuilds(): SavedBuildEntry[] {
 }
 
 export function saveBuildEntry(
-  entry: Omit<SavedBuildEntry, "id" | "savedAt">
+  entry: Omit<SavedBuildEntry, "id" | "savedAt">,
+  fallbackCurrent?: SavedBuildEntry[]
 ): SavedBuildEntry[] {
-  const current = loadSavedBuilds();
+  const fromStorage = loadSavedBuilds();
+  const current =
+    fromStorage.length > 0 ? fromStorage : (fallbackCurrent ?? []);
+  // 同一UID・同一キャラ（ID＋名前＋元素）は最新データで上書きし、別キャラはすべて保持（最大50人）
+  const filtered = current.filter(
+    (item) =>
+      !(
+        item.uid === entry.uid &&
+        item.character.avatarId === entry.character.avatarId &&
+        item.character.name === entry.character.name &&
+        item.character.element === entry.character.element
+      )
+  );
   const nextItem: SavedBuildEntry = {
     ...entry,
     id: `${entry.character.avatarId}-${Date.now()}`,
     savedAt: new Date().toISOString(),
   };
-  const next = [nextItem, ...current].slice(0, 30);
+  const next = [nextItem, ...filtered].slice(0, 50);
   safeWrite(KEYS.BUILDS, next);
   return next;
 }

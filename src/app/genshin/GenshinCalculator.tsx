@@ -411,34 +411,59 @@ export default function GenshinCalculator() {
 
   const handleSaveCurrentBuild = () => {
     if (!player || !selectedChar) return;
-    const next = saveBuildEntry({
-      uid: player.uid,
-      nickname: player.nickname,
-      scoreBasis,
-      totalScore,
-      character: selectedChar,
-    });
+    const next = saveBuildEntry(
+      {
+        uid: player.uid,
+        nickname: player.nickname,
+        scoreBasis,
+        totalScore,
+        character: selectedChar,
+      },
+      savedBuilds
+    );
     setSavedBuilds(next);
     setBuildSavedFlash(true);
     setTimeout(() => setBuildSavedFlash(false), 2000);
   };
 
   const handleLoadSavedBuild = (entry: SavedBuildEntry) => {
+    setError(null);
+    setIsSearchOpen(false);
+    setScoreBasis(entry.scoreBasis);
+
+    if (player && player.characters.length > 0) {
+      const existingIdx = player.characters.findIndex(
+        (c) =>
+          c.avatarId === entry.character.avatarId &&
+          c.name === entry.character.name &&
+          c.element === entry.character.element
+      );
+      if (existingIdx !== -1) {
+        const updatedChars = player.characters.map((c, i) =>
+          i === existingIdx ? entry.character : c
+        );
+        setPlayer({ ...player, characters: updatedChars });
+        setSelectedIndex(existingIdx);
+      } else {
+        const updatedChars = [...player.characters, entry.character];
+        setPlayer({ ...player, characters: updatedChars });
+        setSelectedIndex(updatedChars.length - 1);
+      }
+      return;
+    }
+
     const restoredPlayer: GenshinPlayerResponse = {
       uid: entry.uid,
       nickname: `${entry.nickname}（保存ビルド）`,
-      level: player?.level ?? 60,
-      worldLevel: player?.worldLevel ?? 8,
+      level: 60,
+      worldLevel: 8,
       signature: "",
       ttl: 60,
       characters: [entry.character],
     };
-    setError(null);
     setPlayer(restoredPlayer);
-    setIsSearchOpen(false);
     setSelectedIndex(0);
     setPartyIndices([0]);
-    setScoreBasis(entry.scoreBasis);
   };
 
   const handleSaveCurrentParty = () => {
@@ -1942,8 +1967,8 @@ export default function GenshinCalculator() {
                       onClick={handleSaveCurrentBuild}
                     >
                       {buildSavedFlash
-                        ? "マイキャラ帳に保存しました ✓"
-                        : "★ 保存（4人編成でも利用可）"}
+                        ? `マイキャラ帳に保存しました（計${savedBuilds.length}人） ✓`
+                        : `★ 保存（計${savedBuilds.length}人・4人編成でも利用可）`}
                     </button>
                   </div>
                 </section>
