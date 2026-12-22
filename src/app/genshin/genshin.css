@@ -7801,3 +7801,63 @@ body:has(.g-char-dock) .lab-footer {
 .g-art-card.is-size-mobile .g-foil-layer {
   display: none !important;
 }
+
+/* 原神 迫力カットイン（縦型・モバイル）上部ヘッダーの整列レイアウト */
+.g-party-cutin__player-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+
+.g-party-cutin.is-size-mobile .g-party-cutin__top-bar {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 14px 16px 12px;
+}
+
+.g-party-cutin.is-size-mobile .g-party-cutin__meta {
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.g-party-cutin.is-celestia.is-size-mobile .g-party-cutin__meta {
+  border-top-color: rgba(197, 155, 72, 0.25);
+}
+
+.g-party-cutin.is-size-mobile .g-party-cutin__player-meta {
+  align-items: flex-start;
+}
+
+@media (max-width: 720px) {
+  .g-party-cutin:not(.is-size-pc) .g-party-cutin__top-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 14px 16px 12px;
+  }
+
+  .g-party-cutin:not(.is-size-pc) .g-party-cutin__meta {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .g-party-cutin.is-celestia:not(.is-size-pc) .g-party-cutin__meta {
+    border-top-color: rgba(197, 155, 72, 0.25);
+  }
+
+  .g-party-cutin:not(.is-size-pc) .g-party-cutin__player-meta {
+    align-items: flex-start;
+  }
+}

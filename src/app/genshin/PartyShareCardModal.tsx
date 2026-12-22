@@ -322,7 +322,7 @@ export default function PartyShareCardModal({
         ctx.font = "800 28px 'Noto Sans JP', sans-serif";
         ctx.fillText(truncateText(ctx, displayTitle, 440), 28, 72);
 
-        if (resonances.length > 0) {
+        if (cardLayout !== "cutin" && resonances.length > 0) {
           ctx.fillStyle = isCelestia ? "#475569" : "#cbd5e1";
           ctx.font = "600 12.5px 'Noto Sans JP', sans-serif";
           ctx.fillText(
@@ -526,26 +526,8 @@ export default function PartyShareCardModal({
         ctx.fillText(`✦ GENSHIN PARTY CUT-IN  •  ${basisLabel}`, 34, 34);
 
         ctx.fillStyle = textMain;
-        ctx.font = "800 26px 'Noto Sans JP', sans-serif";
-        ctx.fillText(truncateText(ctx, displayTitle, 460), 34, 68);
-
-        if (resonances.length > 0) {
-          let rX = 34;
-          resonances.forEach((res) => {
-            const label = `✦ ${res.name}：${res.shortEffect}`;
-            ctx.font = "700 11px 'Noto Sans JP', sans-serif";
-            const rw = ctx.measureText(label).width + 20;
-            drawRoundedRect(ctx, rX, 78, rw, 23, 11.5);
-            ctx.fillStyle = isCelestia ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.08)";
-            ctx.fill();
-            ctx.strokeStyle = res.color;
-            ctx.lineWidth = 1.2;
-            ctx.stroke();
-            ctx.fillStyle = isCelestia ? res.color : "#ffffff";
-            ctx.fillText(label, rX + 10, 93);
-            rX += rw + 8;
-          });
-        }
+        ctx.font = "800 28px 'Noto Sans JP', sans-serif";
+        ctx.fillText(truncateText(ctx, displayTitle, 520), 34, 74);
 
         ctx.textAlign = "right";
         ctx.fillStyle = textMain;
@@ -1098,34 +1080,23 @@ export default function PartyShareCardModal({
         <div className="g-card-stage">
           {cardLayout === "cutin" ? (
             <article className={`g-party-cutin is-${cardTheme} is-size-${cardSize}`}>
-              {/* 独立した上部ヘッダー帯（キャラの顔に一切かぶらない） */}
+              {/* 独立した上部ヘッダー帯（迫力時は元素共鳴を省いてスッキリ配置） */}
               <header className="g-party-cutin__top-bar">
-                <div>
+                <div className="g-party-cutin__title-block">
                   <span className="g-share-card__mini-kicker">
                     ✦ GENSHIN PARTY CUT-IN • {basisLabel}
                   </span>
                   <h3 className="g-party-card__title">{displayTitle}</h3>
-                  {resonances.length > 0 && (
-                    <div className="g-party-card__resonances">
-                      {resonances.map((r) => (
-                        <span
-                          key={r.id}
-                          className="g-party-card__res-pill"
-                          style={{ "--res-color": r.color } as React.CSSProperties}
-                        >
-                          ✦ {r.name}：{r.shortEffect}
-                        </span>
-                      ))}
-                    </div>
-                  )}
                 </div>
-                <div className="g-party-card__meta-right">
-                  <strong>{player.nickname}</strong>
-                  <span>
-                    {showUid
-                      ? `UID: ${player.uid}`
-                      : `冒険ランク ${player.level}`}
-                  </span>
+                <div className="g-party-card__meta-right g-party-cutin__meta">
+                  <div className="g-party-cutin__player-meta">
+                    <strong>{player.nickname}</strong>
+                    <span>
+                      {showUid
+                        ? `UID: ${player.uid}`
+                        : `冒険ランク ${player.level}`}
+                    </span>
+                  </div>
                   <div className="g-party-card__totals">
                     TOTAL <strong>{partyTotalScore.toFixed(1)}</strong> pt
                   </div>
