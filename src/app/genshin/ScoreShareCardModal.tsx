@@ -1176,8 +1176,8 @@ export default function ScoreShareCardModal({
         ctx.restore();
       };
 
-      // 天賦アイコン3連（左端：ゆるやかに左へ弧を描く配置＋キャラ固有アイコン＋装飾メダリオン＋下部Lvピル）
-      const talentArcX = [60, 50, 60];
+      // 天賦アイコン3連（左端：左へ弧を描く配置＋キャラ固有アイコン＋装飾メダリオン＋下部Lvピル）
+      const talentArcX = [64, 48, 64];
       character.talents.slice(0, 3).forEach((tLv, idx) => {
         const cx = talentArcX[idx] ?? 56;
         const cy = 224 + idx * 74;
@@ -1217,12 +1217,12 @@ export default function ScoreShareCardModal({
         ctx.restore();
       });
 
-      // 命ノ星座（凸）アイコン6連（キャラ右側：ゆるやかに右へ弧を描く配置＋キャラ固有凸アイコン＋装飾メダリオン）
-      const constArcX = [392, 404, 412, 412, 404, 392];
+      // 命ノ星座（凸）アイコン6連（少し下に下げてキャラに被らないよう外側へ傾けた弧配置）
+      const constArcX = [414, 420, 420, 416, 408, 396];
       for (let i = 0; i < 6; i++) {
         const unlocked = i < character.constellation;
-        const cx = constArcX[i] ?? 406;
-        const cy = 118 + i * 54;
+        const cx = constArcX[i] ?? 414;
+        const cy = 146 + i * 50;
         const cImg = constImgs[i];
         drawOrnateMedallion(
           cx,
@@ -1598,18 +1598,18 @@ export default function ScoreShareCardModal({
         ctx.fillText(`+${artifact.level}`, artX + 92 + mainW, y + 21);
         ctx.textAlign = "left";
 
-        // サブステ最大4件を2列×2行で表示（スコア対象は明るく強調・大きめ）
+        // サブステ最大4件を2列×2行で表示（スコア対象は明るく強調＋下に伸び幅内訳を表示）
         const subColW = (artW - 172) / 2;
         artifact.substats.slice(0, 4).forEach((st, sIdx) => {
           const col = sIdx % 2;
           const row = Math.floor(sIdx / 2);
           const sx = artX + 70 + col * subColW;
-          const sy = y + 43 + row * 19;
+          const sy = y + 39 + row * 21;
           const isScored = isScoredSubstat(st.propId, scoreBasis);
           ctx.fillStyle = isScored ? textMain : textMuted;
           ctx.font = isScored
-            ? "800 12px 'Noto Sans JP', 'Montserrat', sans-serif"
-            : "600 11.5px 'Noto Sans JP', 'Montserrat', sans-serif";
+            ? "800 11.5px 'Noto Sans JP', 'Montserrat', sans-serif"
+            : "600 11px 'Noto Sans JP', 'Montserrat', sans-serif";
           ctx.fillText(
             truncateText(
               ctx,
@@ -1619,6 +1619,21 @@ export default function ScoreShareCardModal({
             sx,
             sy
           );
+          if (st.rolls && st.rolls.length > 0) {
+            ctx.fillStyle = isScored
+              ? isCelestia
+                ? "rgba(22, 32, 56, 0.6)"
+                : "rgba(255, 255, 255, 0.62)"
+              : isCelestia
+                ? "rgba(91, 107, 132, 0.65)"
+                : "rgba(203, 213, 225, 0.45)";
+            ctx.font = "600 8.5px 'Montserrat', sans-serif";
+            ctx.fillText(
+              truncateText(ctx, st.rolls.join("+"), subColW - 4),
+              sx,
+              sy + 9.5
+            );
+          }
         });
 
         // 右側：スコア＆ランク（大きめ）
@@ -2181,20 +2196,27 @@ export default function ScoreShareCardModal({
                                 </div>
                                 <div className="g-art-card__piece-subs">
                                   {artifact.substats.slice(0, 4).map((st, sIdx) => (
-                                    <span
+                                    <div
                                       key={sIdx}
-                                      className={
+                                      className={`g-art-card__sub-item${
                                         isScoredSubstat(st.propId, scoreBasis)
-                                          ? "is-scored"
+                                          ? " is-scored"
                                           : ""
-                                      }
+                                      }`}
                                     >
-                                      {shortSubLabel(st.label)}{" "}
-                                      <b>
-                                        {st.value}
-                                        {st.isPercent ? "%" : ""}
-                                      </b>
-                                    </span>
+                                      <span>
+                                        {shortSubLabel(st.label)}{" "}
+                                        <b>
+                                          {st.value}
+                                          {st.isPercent ? "%" : ""}
+                                        </b>
+                                      </span>
+                                      {st.rolls && st.rolls.length > 0 && (
+                                        <small className="g-art-card__sub-rolls">
+                                          {st.rolls.join("+")}
+                                        </small>
+                                      )}
+                                    </div>
                                   ))}
                                 </div>
                               </div>

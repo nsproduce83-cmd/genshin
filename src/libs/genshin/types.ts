@@ -20,6 +20,8 @@ export type StatItem = {
   label: string;
   value: number;
   isPercent: boolean;
+  /** 聖遺物サブステータスの強化ごとの伸び幅内訳（例: [5.4, 7.0, 7.8, 7.8]） */
+  rolls?: number[];
 };
 
 export type GenshinArtifact = {

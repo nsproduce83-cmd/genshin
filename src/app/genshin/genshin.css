@@ -1164,15 +1164,16 @@ body:has(.g-theme) .lab-footer a {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  padding-left: 6px;
 }
 
 .g-art-card__talent-node:nth-child(1),
 .g-art-card__talent-node:nth-child(3) {
-  transform: translateX(6px);
+  transform: translateX(10px);
 }
 
 .g-art-card__talent-node:nth-child(2) {
-  transform: translateX(-2px);
+  transform: translateX(-4px);
 }
 
 .g-art-card__talent-node {
@@ -1255,23 +1256,32 @@ body:has(.g-theme) .lab-footer a {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  padding-right: 10px;
+  margin-top: 26px;
+  padding-left: 12px;
+  padding-right: 4px;
+  align-self: flex-end;
 }
 
-/* 6凸アイコンをゆるやかな弧を描くように配置 */
-.g-art-card__const-node:nth-child(1),
-.g-art-card__const-node:nth-child(6) {
-  transform: translateX(-12px);
+/* 6凸アイコンを少し下に下げ、キャラに被らないよう外側へ傾けた弧配置 */
+.g-art-card__const-node:nth-child(1) {
+  transform: translateX(4px);
 }
 
 .g-art-card__const-node:nth-child(2),
+.g-art-card__const-node:nth-child(3) {
+  transform: translateX(10px);
+}
+
+.g-art-card__const-node:nth-child(4) {
+  transform: translateX(6px);
+}
+
 .g-art-card__const-node:nth-child(5) {
   transform: translateX(-2px);
 }
 
-.g-art-card__const-node:nth-child(3),
-.g-art-card__const-node:nth-child(4) {
-  transform: translateX(6px);
+.g-art-card__const-node:nth-child(6) {
+  transform: translateX(-12px);
 }
 
 .g-art-card__const-node {
@@ -1885,10 +1895,17 @@ body:has(.g-theme) .lab-footer a {
 .g-art-card__piece-subs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px 6px;
+  gap: 3px 6px;
 }
 
-.g-art-card__piece-subs span {
+.g-art-card__sub-item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.g-art-card__sub-item > span {
   font-size: 11px;
   font-weight: 600;
   color: var(--sc-muted);
@@ -1898,14 +1915,30 @@ body:has(.g-theme) .lab-footer a {
   font-variant-numeric: tabular-nums;
 }
 
-.g-art-card__piece-subs span.is-scored {
+.g-art-card__sub-item.is-scored > span {
   color: var(--sc-text);
   font-weight: 700;
 }
 
-.g-art-card__piece-subs span b {
+.g-art-card__sub-item > span b {
   font-family: var(--font-en), sans-serif;
   font-weight: 800;
+}
+
+.g-art-card__sub-rolls {
+  font-family: var(--font-en), sans-serif;
+  font-size: 8.5px;
+  font-weight: 600;
+  color: var(--sc-muted);
+  opacity: 0.78;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.g-art-card__sub-item.is-scored .g-art-card__sub-rolls {
+  opacity: 0.9;
 }
 
 .g-art-card__piece-right {

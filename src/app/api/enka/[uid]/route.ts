@@ -177,6 +177,92 @@ function toStatItem(propId: string, value: number): StatItem {
   };
 }
 
+/** 原神 ★5 / ★4 聖遺物 appendPropIdList → サブステ種別・伸び幅（公式ReliquaryAffixテーブル） */
+const RELIC_ROLL_MAP: Record<number, { propId: string; value: number }> = {
+  // ★5 聖遺物 (501xxx)
+  501021: { propId: "FIGHT_PROP_HP", value: 209 },
+  501022: { propId: "FIGHT_PROP_HP", value: 239 },
+  501023: { propId: "FIGHT_PROP_HP", value: 269 },
+  501024: { propId: "FIGHT_PROP_HP", value: 299 },
+  501031: { propId: "FIGHT_PROP_HP_PERCENT", value: 4.1 },
+  501032: { propId: "FIGHT_PROP_HP_PERCENT", value: 4.7 },
+  501033: { propId: "FIGHT_PROP_HP_PERCENT", value: 5.3 },
+  501034: { propId: "FIGHT_PROP_HP_PERCENT", value: 5.8 },
+  501051: { propId: "FIGHT_PROP_ATTACK", value: 14 },
+  501052: { propId: "FIGHT_PROP_ATTACK", value: 16 },
+  501053: { propId: "FIGHT_PROP_ATTACK", value: 18 },
+  501054: { propId: "FIGHT_PROP_ATTACK", value: 19 },
+  501061: { propId: "FIGHT_PROP_ATTACK_PERCENT", value: 4.1 },
+  501062: { propId: "FIGHT_PROP_ATTACK_PERCENT", value: 4.7 },
+  501063: { propId: "FIGHT_PROP_ATTACK_PERCENT", value: 5.3 },
+  501064: { propId: "FIGHT_PROP_ATTACK_PERCENT", value: 5.8 },
+  501081: { propId: "FIGHT_PROP_DEFENSE", value: 16 },
+  501082: { propId: "FIGHT_PROP_DEFENSE", value: 19 },
+  501083: { propId: "FIGHT_PROP_DEFENSE", value: 21 },
+  501084: { propId: "FIGHT_PROP_DEFENSE", value: 23 },
+  501091: { propId: "FIGHT_PROP_DEFENSE_PERCENT", value: 5.1 },
+  501092: { propId: "FIGHT_PROP_DEFENSE_PERCENT", value: 5.8 },
+  501093: { propId: "FIGHT_PROP_DEFENSE_PERCENT", value: 6.6 },
+  501094: { propId: "FIGHT_PROP_DEFENSE_PERCENT", value: 7.3 },
+  501201: { propId: "FIGHT_PROP_CRITICAL", value: 2.7 },
+  501202: { propId: "FIGHT_PROP_CRITICAL", value: 3.1 },
+  501203: { propId: "FIGHT_PROP_CRITICAL", value: 3.5 },
+  501204: { propId: "FIGHT_PROP_CRITICAL", value: 3.9 },
+  501221: { propId: "FIGHT_PROP_CRITICAL_HURT", value: 5.4 },
+  501222: { propId: "FIGHT_PROP_CRITICAL_HURT", value: 6.2 },
+  501223: { propId: "FIGHT_PROP_CRITICAL_HURT", value: 7.0 },
+  501224: { propId: "FIGHT_PROP_CRITICAL_HURT", value: 7.8 },
+  501231: { propId: "FIGHT_PROP_CHARGE_EFFICIENCY", value: 4.5 },
+  501232: { propId: "FIGHT_PROP_CHARGE_EFFICIENCY", value: 5.2 },
+  501233: { propId: "FIGHT_PROP_CHARGE_EFFICIENCY", value: 5.8 },
+  501234: { propId: "FIGHT_PROP_CHARGE_EFFICIENCY", value: 6.5 },
+  501241: { propId: "FIGHT_PROP_ELEMENT_MASTERY", value: 16 },
+  501242: { propId: "FIGHT_PROP_ELEMENT_MASTERY", value: 19 },
+  501243: { propId: "FIGHT_PROP_ELEMENT_MASTERY", value: 21 },
+  501244: { propId: "FIGHT_PROP_ELEMENT_MASTERY", value: 23 },
+  // ★4 聖遺物 (401xxx)
+  401021: { propId: "FIGHT_PROP_HP", value: 167 },
+  401022: { propId: "FIGHT_PROP_HP", value: 191 },
+  401023: { propId: "FIGHT_PROP_HP", value: 215 },
+  401024: { propId: "FIGHT_PROP_HP", value: 239 },
+  401031: { propId: "FIGHT_PROP_HP_PERCENT", value: 3.3 },
+  401032: { propId: "FIGHT_PROP_HP_PERCENT", value: 3.7 },
+  401033: { propId: "FIGHT_PROP_HP_PERCENT", value: 4.2 },
+  401034: { propId: "FIGHT_PROP_HP_PERCENT", value: 4.7 },
+  401051: { propId: "FIGHT_PROP_ATTACK", value: 11 },
+  401052: { propId: "FIGHT_PROP_ATTACK", value: 12 },
+  401053: { propId: "FIGHT_PROP_ATTACK", value: 14 },
+  401054: { propId: "FIGHT_PROP_ATTACK", value: 16 },
+  401061: { propId: "FIGHT_PROP_ATTACK_PERCENT", value: 3.3 },
+  401062: { propId: "FIGHT_PROP_ATTACK_PERCENT", value: 3.7 },
+  401063: { propId: "FIGHT_PROP_ATTACK_PERCENT", value: 4.2 },
+  401064: { propId: "FIGHT_PROP_ATTACK_PERCENT", value: 4.7 },
+  401081: { propId: "FIGHT_PROP_DEFENSE", value: 13 },
+  401082: { propId: "FIGHT_PROP_DEFENSE", value: 15 },
+  401083: { propId: "FIGHT_PROP_DEFENSE", value: 17 },
+  401084: { propId: "FIGHT_PROP_DEFENSE", value: 19 },
+  401091: { propId: "FIGHT_PROP_DEFENSE_PERCENT", value: 4.1 },
+  401092: { propId: "FIGHT_PROP_DEFENSE_PERCENT", value: 4.7 },
+  401093: { propId: "FIGHT_PROP_DEFENSE_PERCENT", value: 5.3 },
+  401094: { propId: "FIGHT_PROP_DEFENSE_PERCENT", value: 5.8 },
+  401201: { propId: "FIGHT_PROP_CRITICAL", value: 2.2 },
+  401202: { propId: "FIGHT_PROP_CRITICAL", value: 2.5 },
+  401203: { propId: "FIGHT_PROP_CRITICAL", value: 2.8 },
+  401204: { propId: "FIGHT_PROP_CRITICAL", value: 3.1 },
+  401221: { propId: "FIGHT_PROP_CRITICAL_HURT", value: 4.4 },
+  401222: { propId: "FIGHT_PROP_CRITICAL_HURT", value: 5.0 },
+  401223: { propId: "FIGHT_PROP_CRITICAL_HURT", value: 5.6 },
+  401224: { propId: "FIGHT_PROP_CRITICAL_HURT", value: 6.2 },
+  401231: { propId: "FIGHT_PROP_CHARGE_EFFICIENCY", value: 3.6 },
+  401232: { propId: "FIGHT_PROP_CHARGE_EFFICIENCY", value: 4.1 },
+  401233: { propId: "FIGHT_PROP_CHARGE_EFFICIENCY", value: 4.7 },
+  401234: { propId: "FIGHT_PROP_CHARGE_EFFICIENCY", value: 5.2 },
+  401241: { propId: "FIGHT_PROP_ELEMENT_MASTERY", value: 13 },
+  401242: { propId: "FIGHT_PROP_ELEMENT_MASTERY", value: 15 },
+  401243: { propId: "FIGHT_PROP_ELEMENT_MASTERY", value: 17 },
+  401244: { propId: "FIGHT_PROP_ELEMENT_MASTERY", value: 19 },
+};
+
 function extractElemDmg(
   fightPropMap: Record<string, number>,
   element: ElementType
@@ -228,6 +314,7 @@ type EnkaRawResponse = {
       };
       reliquary?: {
         level?: number;
+        appendPropIdList?: number[];
       };
       flat?: {
         itemType?: string;
@@ -447,9 +534,24 @@ export async function GET(
               )
             : { propId: "", label: "-", value: 0, isPercent: false };
 
-          const substats = (flat.reliquarySubstats ?? []).map((s) =>
-            toStatItem(s.appendPropId, s.statValue)
-          );
+          const rollsByProp = new Map<string, number[]>();
+          for (const rollId of eq.reliquary.appendPropIdList ?? []) {
+            const r = RELIC_ROLL_MAP[rollId];
+            if (!r) continue;
+            const arr = rollsByProp.get(r.propId) ?? [];
+            arr.push(r.value);
+            rollsByProp.set(r.propId, arr);
+          }
+
+          const substats = (flat.reliquarySubstats ?? []).map((s) => {
+            const item = toStatItem(s.appendPropId, s.statValue);
+            const rolls = rollsByProp.get(s.appendPropId);
+            if (rolls && rolls.length > 0) {
+              rolls.sort((a, b) => a - b);
+              item.rolls = rolls;
+            }
+            return item;
+          });
 
           artifacts.push({
             slot,
