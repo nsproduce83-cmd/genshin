@@ -8458,3 +8458,21 @@ body:has(.g-char-dock) .lab-footer {
   background: rgba(16, 185, 129, 0.14);
   color: #047857;
 }
+
+
+/* 4人編成ピッカー内の保存済みキャラバッジ */
+.g-party-pick-pill.is-saved-extra {
+  border-style: dashed;
+}
+
+.g-party-pick-pill__saved {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 9999px;
+  background: rgba(197, 155, 72, 0.16);
+  color: #9e6308;
+  flex-shrink: 0;
+}

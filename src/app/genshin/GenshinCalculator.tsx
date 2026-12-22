@@ -565,13 +565,44 @@ export default function GenshinCalculator() {
 
   const totalRank = getTotalRank(totalScore);
 
+  // 4人編成の選択候補（現在の展示棚キャラ ＋ マイキャラ帳に保存済みの別キャラ）
+  const partyCandidateChars = useMemo(() => {
+    const list: Array<{
+      key: string;
+      char: GenshinCharacter;
+      isSavedExtra: boolean;
+      savedEntry?: SavedBuildEntry;
+    }> = [];
+    const seenIds = new Set<number>();
+    if (player) {
+      player.characters.forEach((char, idx) => {
+        seenIds.add(char.avatarId);
+        list.push({
+          key: `cur-${char.avatarId}-${idx}`,
+          char,
+          isSavedExtra: false,
+        });
+      });
+    }
+    for (const entry of savedBuilds) {
+      if (seenIds.has(entry.character.avatarId)) continue;
+      seenIds.add(entry.character.avatarId);
+      list.push({
+        key: `saved-${entry.id}`,
+        char: entry.character,
+        isSavedExtra: true,
+        savedEntry: entry,
+      });
+    }
+    return list;
+  }, [player, savedBuilds]);
+
   // 編成メンバー＆元素共鳴・編成スコア
   const partyMembers = useMemo(() => {
-    if (!player) return [];
     return partyIndices
-      .map((idx) => player.characters[idx])
+      .map((idx) => partyCandidateChars[idx]?.char)
       .filter((c): c is NonNullable<typeof c> => Boolean(c));
-  }, [player, partyIndices]);
+  }, [partyCandidateChars, partyIndices]);
 
   const partyResonances = useMemo(
     () => getElementalResonances(partyMembers),
@@ -684,7 +715,13 @@ export default function GenshinCalculator() {
     if (!partyMainComparison || partyIndices.length === 0) return;
     const { main, scalingStat: mainScaling, buffs } = partyMainComparison;
     const mainIdx = partyIndices[0];
-    setSelectedIndex(mainIdx);
+    const candidate = partyCandidateChars[mainIdx];
+    if (candidate?.isSavedExtra && candidate.savedEntry) {
+      // 保存済みキャラが1番目の場合はそのスナップショットを一時的に読み込んで反映
+      handleLoadSavedBuild(candidate.savedEntry);
+    } else if (player && mainIdx < player.characters.length) {
+      setSelectedIndex(mainIdx);
+    }
     const preset = inferCharacterPreset(main);
     setScoreBasis(preset.scoreBasis);
     setScalingStat(mainScaling);
@@ -1398,19 +1435,19 @@ export default function GenshinCalculator() {
                   </button>
                 </div>
 
-                {/* メンバー選択トグル */}
+                {/* メンバー選択トグル（展示棚＋マイキャラ帳保存キャラ） */}
                 <div className="g-party-picker">
-                  {player.characters.map((char, idx) => {
+                  {partyCandidateChars.map(({ key, char, isSavedExtra }, idx) => {
                     const slotPos = partyIndices.indexOf(idx);
                     const isSelected = slotPos !== -1;
                     const isFull = partyIndices.length >= 4 && !isSelected;
                     return (
                       <button
-                        key={`pick-${char.avatarId}-${idx}`}
+                        key={key}
                         type="button"
                         className={`g-party-pick-pill ${
                           isSelected ? "is-selected" : ""
-                        }`}
+                        } ${isSavedExtra ? "is-saved-extra" : ""}`}
                         style={
                           isSelected
                             ? ({
@@ -1435,6 +1472,9 @@ export default function GenshinCalculator() {
                           />
                         )}
                         <span>{char.name}</span>
+                        {isSavedExtra && (
+                          <em className="g-party-pick-pill__saved">★保存</em>
+                        )}
                       </button>
                     );
                   })}
@@ -1903,7 +1943,7 @@ export default function GenshinCalculator() {
                     >
                       {buildSavedFlash
                         ? "マイキャラ帳に保存しました ✓"
-                        : "★ このビルドを保存"}
+                        : "★ 保存（4人編成でも利用可）"}
                     </button>
                   </div>
                 </section>
