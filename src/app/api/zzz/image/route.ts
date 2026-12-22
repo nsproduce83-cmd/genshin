@@ -14,20 +14,28 @@ export async function GET(request: Request) {
 
   const urls: string[] = [];
   if (rawPath.startsWith("hakush:")) {
-    const clean = rawPath.slice("hakush:".length).replace(/^\/+/, "");
-    const baseName = clean.replace(/\.(png|webp)$/i, "");
+    const clean = rawPath
+      .slice("hakush:".length)
+      .replace(/^\/+/, "")
+      .replace(/^UI\//i, "");
+    const baseNoExt = clean.replace(/\.(png|webp)$/i, "");
+    const fileOnly = baseNoExt.split("/").pop() ?? baseNoExt;
     urls.push(
-      `https://api.hakush.in/zzz/UI/${baseName}.webp`,
-      `https://api.hakush.in/zzz/UI/${baseName}.png`,
-      `https://enka.network/ui/zzz/${baseName}.png`
+      `https://api.hakush.in/zzz/UI/${fileOnly}.webp`,
+      `https://api.hakush.in/zzz/UI/${fileOnly}.png`,
+      `https://api.hakush.in/zzz/UI/${baseNoExt}.webp`,
+      `https://api.hakush.in/zzz/UI/${baseNoExt}.png`,
+      `https://enka.network/ui/zzz/${fileOnly}.png`
     );
   } else {
-    const baseName = rawPath.split("/").pop()?.replace(/\.(png|webp)$/i, "") ?? "";
+    const baseName =
+      rawPath.split("/").pop()?.replace(/\.(png|webp)$/i, "") ?? "";
     urls.push(
       `https://enka.network/${rawPath}`,
       `https://enka.network/ui/zzz/${rawPath}`,
       ...(baseName
         ? [
+            `https://enka.network/ui/zzz/${baseName}.png`,
             `https://api.hakush.in/zzz/UI/${baseName}.webp`,
             `https://api.hakush.in/zzz/UI/${baseName}.png`,
           ]
@@ -35,7 +43,9 @@ export async function GET(request: Request) {
     );
   }
 
-  for (const url of urls) {
+  const uniqueUrls = Array.from(new Set(urls));
+
+  for (const url of uniqueUrls) {
     try {
       const upstream = await fetch(url, { next: { revalidate: 86400 } });
       if (!upstream.ok) continue;

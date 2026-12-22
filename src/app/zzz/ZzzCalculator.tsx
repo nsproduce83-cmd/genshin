@@ -77,7 +77,7 @@ export default function ZzzCalculator() {
         } else if ("data" in parsed && parsed.data) {
           last = parsed.data;
           needsRefresh =
-            parsed.schemaVersion !== 2 ||
+            parsed.schemaVersion !== 3 ||
             !parsed.fetchedAt ||
             Date.now() - parsed.fetchedAt > 60 * 60 * 1000;
         }
@@ -100,7 +100,7 @@ export default function ZzzCalculator() {
                   try {
                     window.localStorage.setItem(
                       STORAGE_LAST_KEY,
-                      JSON.stringify({ schemaVersion: 2, fetchedAt: Date.now(), data: fresh })
+                      JSON.stringify({ schemaVersion: 3, fetchedAt: Date.now(), data: fresh })
                     );
                   } catch {
                     // ignore
@@ -157,7 +157,7 @@ export default function ZzzCalculator() {
       try {
         window.localStorage.setItem(
           STORAGE_LAST_KEY,
-          JSON.stringify({ schemaVersion: 2, fetchedAt: Date.now(), data })
+          JSON.stringify({ schemaVersion: 3, fetchedAt: Date.now(), data })
         );
         const nextUids = [
           { uid: data.uid, nickname: data.nickname },
@@ -588,6 +588,9 @@ export default function ZzzCalculator() {
                     <div>
                       <span className="z-kicker">DRIVE DISC SCORE</span>
                       <h2 className="z-panel-title">
+                        <span className="z-title-icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+                        </span>
                         {selectedAgent.name} ディスクスコア
                       </h2>
                     </div>
@@ -634,7 +637,12 @@ export default function ZzzCalculator() {
                   <div className="z-panel-head">
                     <div>
                       <span className="z-kicker">AGENT &amp; W-ENGINE</span>
-                      <h2 className="z-panel-title">ステータス＆音動機</h2>
+                      <h2 className="z-panel-title">
+                        <span className="z-title-icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 20V10" /><path d="M12 20V4" /><path d="M6 20v-6" /></svg>
+                        </span>
+                        ステータス＆音動機
+                      </h2>
                     </div>
                     <span className="z-note">
                       {selectedAgent.elementLabel} ／ {selectedAgent.specialtyLabel}
@@ -719,7 +727,12 @@ export default function ZzzCalculator() {
                   <div className="z-panel-head">
                     <div>
                       <span className="z-kicker">DRIVE DISCS</span>
-                      <h2 className="z-panel-title">ドライバディスク（6枚）</h2>
+                      <h2 className="z-panel-title">
+                        <span className="z-title-icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="3" /></svg>
+                        </span>
+                        ドライバディスク（6枚）
+                      </h2>
                     </div>
                     <span className="z-note">合計 {totalScore.toFixed(1)} pt</span>
                   </div>
@@ -793,7 +806,12 @@ export default function ZzzCalculator() {
                   <div className="z-panel-head">
                     <div>
                       <span className="z-kicker">DAMAGE SIMULATOR</span>
-                      <h2 className="z-panel-title">簡易ダメージ計算機</h2>
+                      <h2 className="z-panel-title">
+                        <span className="z-title-icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
+                        </span>
+                        簡易ダメージ計算機
+                      </h2>
                     </div>
                   </div>
 

@@ -98,11 +98,17 @@ type StoreLocs = {
   en?: Record<string, string>;
 };
 
+type StoreEquipmentsRaw = {
+  Suits?: StoreSuits;
+  Items?: Record<string, { SuitId?: number; Rarity?: number }>;
+} & StoreSuits;
+
 let storeCache: {
   ts: number;
   avatars: StoreAvatars;
   weapons: StoreWeapons;
   suits: StoreSuits;
+  equipItems: Record<string, { SuitId?: number; Rarity?: number }>;
   locs: Record<string, string>;
   hakushChars: Record<string, HakushItem>;
   hakushWeapons: Record<string, HakushItem>;
@@ -129,7 +135,7 @@ async function getZzzStore() {
   const [
     avatars,
     weapons,
-    suits,
+    equipRaw,
     locsAll,
     hakushChars,
     hakushWeapons,
@@ -137,18 +143,21 @@ async function getZzzStore() {
   ] = await Promise.all([
     fetchJsonSafe<StoreAvatars>(`${base}/avatars.json`, {}),
     fetchJsonSafe<StoreWeapons>(`${base}/weapons.json`, {}),
-    fetchJsonSafe<StoreSuits>(`${base}/equipments.json`, {}),
+    fetchJsonSafe<StoreEquipmentsRaw>(`${base}/equipments.json`, {}),
     fetchJsonSafe<StoreLocs>(`${base}/locs.json`, {}),
     fetchJsonSafe<Record<string, HakushItem>>(`${hakush}/character.json`, {}),
     fetchJsonSafe<Record<string, HakushItem>>(`${hakush}/weapon.json`, {}),
     fetchJsonSafe<Record<string, HakushItem>>(`${hakush}/equipment.json`, {}),
   ]);
+  const suits: StoreSuits = equipRaw.Suits ?? equipRaw;
+  const equipItems = equipRaw.Items ?? {};
   const locs = { ...(locsAll.en ?? {}), ...(locsAll.ja ?? {}) };
   storeCache = {
     ts: Date.now(),
     avatars,
     weapons,
     suits,
+    equipItems,
     locs,
     hakushChars,
     hakushWeapons,
@@ -405,9 +414,19 @@ export async function GET(
           const slot = Number(eq.Slot ?? idx + 1);
           const d = eq.Equipment;
           const discId = Number(d?.Id ?? 0);
-          const suitId = String(Math.floor(discId / 100) * 100);
-          const suitMeta = store.suits[suitId] ?? store.suits[String(discId)];
-          const hSuit = store.hakushEquips[suitId] ?? store.hakushEquips[String(discId)];
+          const itemMeta = store.equipItems[String(discId)];
+          const suitIdCandidates = [
+            itemMeta?.SuitId ? String(itemMeta.SuitId) : "",
+            String(Math.floor(discId / 100) * 100),
+            String(Math.floor(discId / 1000) * 1000),
+            String(discId),
+          ].filter(Boolean);
+          const suitMeta = suitIdCandidates
+            .map((k) => store.suits[k])
+            .find(Boolean);
+          const hSuit = suitIdCandidates
+            .map((k) => store.hakushEquips[k])
+            .find(Boolean);
           const suitNameKey = suitMeta?.Name ?? "";
           const setName =
             store.locs[suitNameKey] ||

@@ -167,6 +167,55 @@ function drawLockSymbol(ctx: CanvasRenderingContext2D, cx: number, cy: number, c
   ctx.restore();
 }
 
+function drawHsrStatIcon(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  label: string,
+  color: string
+) {
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.6;
+  if (label === "HP") {
+    ctx.beginPath();
+    ctx.moveTo(x, y - 5);
+    ctx.quadraticCurveTo(x + 5, y + 1, x, y + 5);
+    ctx.quadraticCurveTo(x - 5, y + 1, x, y - 5);
+    ctx.fill();
+  } else if (label === "ATK") {
+    ctx.beginPath();
+    ctx.moveTo(x - 4, y + 4);
+    ctx.lineTo(x + 4, y - 4);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x - 3, y);
+    ctx.lineTo(x, y + 3);
+    ctx.stroke();
+  } else if (label === "DEF") {
+    ctx.beginPath();
+    ctx.moveTo(x, y - 5);
+    ctx.lineTo(x + 4.5, y - 2.5);
+    ctx.lineTo(x + 3.5, y + 2.5);
+    ctx.lineTo(x, y + 5);
+    ctx.lineTo(x - 3.5, y + 2.5);
+    ctx.lineTo(x - 4.5, y - 2.5);
+    ctx.closePath();
+    ctx.fill();
+  } else if (label === "SPD") {
+    ctx.beginPath();
+    ctx.moveTo(x - 4, y - 3);
+    ctx.lineTo(x + 4, y);
+    ctx.lineTo(x - 4, y + 3);
+    ctx.closePath();
+    ctx.fill();
+  } else {
+    drawStarSymbol(ctx, x, y, 5, color);
+  }
+  ctx.restore();
+}
+
 function isHighlightedSub(field: string, basis: HsrScoreBasis): boolean {
   if (field === "spd") return true;
   if (basis === "crit_atk") {
@@ -377,7 +426,7 @@ export default function HsrShareCardModal({
           ["HP", character.stats.hp.toLocaleString()],
           ["ATK", character.stats.atk.toLocaleString()],
           ["SPD", character.stats.spd.toFixed(1)],
-          ["CRIT RATE / DMG", `${character.stats.critRate.toFixed(1)}% / ${character.stats.critDmg.toFixed(1)}%`],
+          ["CRIT", `${character.stats.critRate.toFixed(1)}% / ${character.stats.critDmg.toFixed(1)}%`],
           ["BREAK", `${character.stats.breakEffect.toFixed(1)}%`],
           ["DEF", character.stats.def.toLocaleString()],
         ];
@@ -385,13 +434,15 @@ export default function HsrShareCardModal({
           const col = i % 3;
           const row = Math.floor(i / 3);
           const sx = 46 + col * 224;
-          const sy = 516 + row * 46;
-          ctx.fillStyle = "#9aa7c4";
-          ctx.font = `700 11px ${NUM_FONT}`;
-          ctx.fillText(k, sx, sy);
-          ctx.fillStyle = k === "SPD" || k.startsWith("CRIT") ? "#f3dc9b" : "#fffdf7";
-          ctx.font = `700 17px ${NUM_FONT}`;
-          ctx.fillText(v, sx, sy + 21);
+          const sy = 516 + row * 48;
+          const isHi = k === "SPD" || k === "CRIT";
+          drawHsrStatIcon(ctx, sx + 5, sy - 4, k, isHi ? "#fde047" : "#cbd5e1");
+          ctx.fillStyle = "#cbd5e1";
+          ctx.font = `700 12px ${NUM_FONT}`;
+          ctx.fillText(k, sx + 16, sy);
+          ctx.fillStyle = isHi ? "#fde047" : "#ffffff";
+          ctx.font = `800 18.5px ${NUM_FONT}`;
+          ctx.fillText(v, sx, sy + 23);
         });
 
         // 光円錐行（背景埋め込みアート＋Sランクバッジ）
@@ -786,14 +837,16 @@ export default function HsrShareCardModal({
         statPairs.forEach(([label, val], idx) => {
           const col = idx % 2;
           const row = Math.floor(idx / 2);
-          const sx = 886 + col * 140;
-          const sy = 48 + row * 34;
-          ctx.fillStyle = "#8a99b8";
-          ctx.font = `700 10.5px ${NUM_FONT}`;
-          ctx.fillText(label, sx, sy);
-          ctx.fillStyle = label === "SPD" || label === "CRIT" ? "#f3dc9b" : "#fffdf7";
-          ctx.font = `700 14.5px ${NUM_FONT}`;
-          ctx.fillText(val, sx, sy + 17);
+          const sx = 882 + col * 144;
+          const sy = 46 + row * 36;
+          const isHi = label === "SPD" || label === "CRIT";
+          drawHsrStatIcon(ctx, sx + 5, sy - 4, label, isHi ? "#fde047" : "#cbd5e1");
+          ctx.fillStyle = "#cbd5e1";
+          ctx.font = `700 11.5px ${NUM_FONT}`;
+          ctx.fillText(label, sx + 15, sy);
+          ctx.fillStyle = isHi ? "#fde047" : "#ffffff";
+          ctx.font = `800 16.5px ${NUM_FONT}`;
+          ctx.fillText(val, sx, sy + 19);
         });
 
         character.relics.slice(0, 6).forEach((relic, idx) => {
@@ -875,13 +928,13 @@ export default function HsrShareCardModal({
           ctx.textAlign = "left";
 
           relic.substats.slice(0, 4).forEach((sub, si) => {
-            const sy = ry + 78 + si * 17.5;
+            const sy = ry + 78 + si * 18;
             const hi = isHighlightedSub(sub.field, scoreBasis);
-            ctx.fillStyle = hi ? "#ffffff" : "#8e9db8";
-            ctx.font = `${hi ? 700 : 500} 12px ${JP_FONT}`;
+            ctx.fillStyle = hi ? "#ffffff" : "#9aa7c4";
+            ctx.font = `${hi ? 700 : 500} 13px ${JP_FONT}`;
             ctx.fillText(sub.label, rx + 16, sy);
-            ctx.fillStyle = hi ? "#fde047" : "#dce4f2";
-            ctx.font = `800 13.5px ${NUM_FONT}`;
+            ctx.fillStyle = hi ? "#fde047" : "#e2e8f0";
+            ctx.font = `800 14.5px ${NUM_FONT}`;
             ctx.textAlign = "right";
             ctx.fillText(sub.display, rx + rw - 16, sy);
             ctx.textAlign = "left";

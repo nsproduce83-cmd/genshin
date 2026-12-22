@@ -1259,3 +1259,83 @@ body:has(.z-theme) .lab-footer a {
     padding: 0;
   }
 }
+
+/* =========================================================
+   ZZZ Readability Upgrade & Heading Line Icons
+   ========================================================= */
+
+.z-panel-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: clamp(18px, 2.2vw, 21px);
+  line-height: 1.3;
+}
+
+.z-title-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: rgba(212, 255, 0, 0.14);
+  border: 1px solid rgba(212, 255, 0, 0.42);
+  color: #d4ff00;
+  flex-shrink: 0;
+}
+
+.z-title-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.z-note {
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.z-stat-tile span {
+  font-size: 12.5px;
+}
+
+.z-stat-tile strong {
+  font-size: 18px;
+}
+
+.z-disc-card__main {
+  font-size: 14px;
+}
+
+.z-disc-card__main strong {
+  font-size: 16px;
+}
+
+.z-disc-card__subs li {
+  font-size: 13px;
+}
+
+.z-disc-card__subs strong {
+  font-size: 14px;
+}
+
+.z-disc-card__foot {
+  font-size: 13.5px;
+}
+
+.z-disc-card__foot strong {
+  font-size: 16px;
+}
+
+.z-dmg-box span {
+  font-size: 12.5px;
+}
+
+.z-dmg-box strong {
+  font-size: 22px;
+}
+
+.z-basis-pill {
+  font-size: 13px;
+  padding: 7px 14px;
+}

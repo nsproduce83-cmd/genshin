@@ -161,6 +161,55 @@ function drawZzzLock(ctx: CanvasRenderingContext2D, cx: number, cy: number, colo
   ctx.restore();
 }
 
+function drawZzzStatIcon(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  label: string,
+  color: string
+) {
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.6;
+  if (label === "HP") {
+    ctx.beginPath();
+    ctx.moveTo(x, y - 5);
+    ctx.quadraticCurveTo(x + 5, y + 1, x, y + 5);
+    ctx.quadraticCurveTo(x - 5, y + 1, x, y - 5);
+    ctx.fill();
+  } else if (label === "ATK") {
+    ctx.beginPath();
+    ctx.moveTo(x - 4, y + 4);
+    ctx.lineTo(x + 4, y - 4);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x - 3, y);
+    ctx.lineTo(x, y + 3);
+    ctx.stroke();
+  } else if (label === "DEF") {
+    ctx.beginPath();
+    ctx.moveTo(x, y - 5);
+    ctx.lineTo(x + 4.5, y - 2.5);
+    ctx.lineTo(x + 3.5, y + 2.5);
+    ctx.lineTo(x, y + 5);
+    ctx.lineTo(x - 3.5, y + 2.5);
+    ctx.lineTo(x - 4.5, y - 2.5);
+    ctx.closePath();
+    ctx.fill();
+  } else if (label === "IMPACT") {
+    ctx.beginPath();
+    ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x, y, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    drawZzzStar(ctx, x, y, 5, color);
+  }
+  ctx.restore();
+}
+
 export default function ZzzShareCardModal({
   open,
   onClose,
@@ -367,13 +416,15 @@ export default function ZzzShareCardModal({
           const col = i % 3;
           const row = Math.floor(i / 3);
           const sx = 46 + col * 224;
-          const sy = 516 + row * 46;
-          ctx.fillStyle = "#9ca3af";
-          ctx.font = `700 11px ${NUM_FONT}`;
-          ctx.fillText(k, sx, sy);
-          ctx.fillStyle = k === "CRIT" || k === "AP" ? "#d4ff00" : "#ffffff";
-          ctx.font = `700 17px ${NUM_FONT}`;
-          ctx.fillText(v, sx, sy + 21);
+          const sy = 516 + row * 48;
+          const isHi = k === "CRIT" || k === "AP";
+          drawZzzStatIcon(ctx, sx + 5, sy - 4, k, isHi ? "#d4ff00" : "#cbd5e1");
+          ctx.fillStyle = "#cbd5e1";
+          ctx.font = `700 12px ${NUM_FONT}`;
+          ctx.fillText(k, sx + 16, sy);
+          ctx.fillStyle = isHi ? "#d4ff00" : "#ffffff";
+          ctx.font = `800 18.5px ${NUM_FONT}`;
+          ctx.fillText(v, sx, sy + 23);
         });
 
         if (agent.weapon) {
@@ -721,14 +772,16 @@ export default function ZzzShareCardModal({
         quickStats.forEach(([k, v], idx) => {
           const col = idx % 2;
           const row = Math.floor(idx / 2);
-          const sx = 876 + col * 146;
-          const sy = 48 + row * 34;
-          ctx.fillStyle = "#9ca3af";
-          ctx.font = `700 10.5px ${NUM_FONT}`;
-          ctx.fillText(k, sx, sy);
-          ctx.fillStyle = k === "CRIT" || k === "AP" ? "#d4ff00" : "#ffffff";
-          ctx.font = `700 14.5px ${NUM_FONT}`;
-          ctx.fillText(v, sx, sy + 17);
+          const sx = 874 + col * 148;
+          const sy = 46 + row * 36;
+          const isHi = k === "CRIT" || k === "AP";
+          drawZzzStatIcon(ctx, sx + 5, sy - 4, k, isHi ? "#d4ff00" : "#cbd5e1");
+          ctx.fillStyle = "#cbd5e1";
+          ctx.font = `700 11.5px ${NUM_FONT}`;
+          ctx.fillText(k, sx + 15, sy);
+          ctx.fillStyle = isHi ? "#d4ff00" : "#ffffff";
+          ctx.font = `800 16.5px ${NUM_FONT}`;
+          ctx.fillText(v, sx, sy + 19);
         });
 
         agent.discs.slice(0, 6).forEach((disc, idx) => {
@@ -812,13 +865,13 @@ export default function ZzzShareCardModal({
           ctx.textAlign = "left";
 
           disc.substats.slice(0, 4).forEach((sub, si) => {
-            const sy = ry + 78 + si * 17.5;
+            const sy = ry + 78 + si * 18;
             ctx.fillStyle = "#cbd5e1";
-            ctx.font = `600 12px ${JP_FONT}`;
+            ctx.font = `600 13px ${JP_FONT}`;
             ctx.fillText(sub.label, rx + 14, sy);
             ctx.textAlign = "right";
             ctx.fillStyle = "#ffffff";
-            ctx.font = `800 13.5px ${NUM_FONT}`;
+            ctx.font = `800 14.5px ${NUM_FONT}`;
             ctx.fillText(sub.display, rx + rw - 14, sy);
             ctx.textAlign = "left";
           });

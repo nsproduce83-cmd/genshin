@@ -633,6 +633,9 @@ export default function HsrCalculator() {
                     <div>
                       <span className="h-kicker">RELIC SCORE</span>
                       <h2 className="h-panel-title">
+                        <span className="h-title-icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+                        </span>
                         {selectedChar.name} 遺物スコア
                       </h2>
                     </div>
@@ -680,7 +683,12 @@ export default function HsrCalculator() {
                   <div className="h-panel-head">
                     <div>
                       <span className="h-kicker">STATUS &amp; LIGHT CONE</span>
-                      <h2 className="h-panel-title">ステータス＆光円錐</h2>
+                      <h2 className="h-panel-title">
+                        <span className="h-title-icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 20V10" /><path d="M12 20V4" /><path d="M6 20v-6" /></svg>
+                        </span>
+                        ステータス＆光円錐
+                      </h2>
                     </div>
                     <span className="h-note">
                       {selectedChar.elementLabel} ／ {selectedChar.pathLabel}
@@ -793,7 +801,12 @@ export default function HsrCalculator() {
                   <div className="h-panel-head">
                     <div>
                       <span className="h-kicker">RELICS</span>
-                      <h2 className="h-panel-title">遺物（6部位）</h2>
+                      <h2 className="h-panel-title">
+                        <span className="h-title-icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2" /><polyline points="2 17 12 22 22 17" /><polyline points="2 12 12 17 22 12" /></svg>
+                        </span>
+                        遺物（6部位）
+                      </h2>
                     </div>
                     <span className="h-note">合計 {totalScore.toFixed(1)} pt</span>
                   </div>
@@ -852,7 +865,12 @@ export default function HsrCalculator() {
                   <div className="h-panel-head">
                     <div>
                       <span className="h-kicker">SPEED &amp; AV</span>
-                      <h2 className="h-panel-title">速度・行動回数</h2>
+                      <h2 className="h-panel-title">
+                        <span className="h-title-icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15.5 14" /></svg>
+                        </span>
+                        速度・行動回数
+                      </h2>
                     </div>
                   </div>
 
@@ -912,7 +930,12 @@ export default function HsrCalculator() {
                   <div className="h-panel-head">
                     <div>
                       <span className="h-kicker">DAMAGE SIMULATOR</span>
-                      <h2 className="h-panel-title">簡易ダメージ計算機</h2>
+                      <h2 className="h-panel-title">
+                        <span className="h-title-icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
+                        </span>
+                        簡易ダメージ計算機
+                      </h2>
                     </div>
                   </div>
 
