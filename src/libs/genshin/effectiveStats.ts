@@ -8,7 +8,10 @@ export type EffectiveStatKey =
   | "hp_pct"
   | "def_pct"
   | "em"
-  | "er";
+  | "er"
+  | "atk_flat"
+  | "hp_flat"
+  | "def_flat";
 
 export const EFFECTIVE_STAT_META: {
   key: EffectiveStatKey;
@@ -22,6 +25,9 @@ export const EFFECTIVE_STAT_META: {
   { key: "def_pct", label: "防御力%", propId: "FIGHT_PROP_DEFENSE_PERCENT" },
   { key: "em", label: "元素熟知", propId: "FIGHT_PROP_ELEMENT_MASTERY" },
   { key: "er", label: "元チャ%", propId: "FIGHT_PROP_CHARGE_EFFICIENCY" },
+  { key: "atk_flat", label: "攻撃実数", propId: "FIGHT_PROP_ATTACK" },
+  { key: "hp_flat", label: "HP実数", propId: "FIGHT_PROP_HP" },
+  { key: "def_flat", label: "防御実数", propId: "FIGHT_PROP_DEFENSE" },
 ];
 
 export type CharacterEffectiveGuide = {
@@ -95,7 +101,7 @@ const CHAR_GUIDE_MAP: Array<{
     guide: {
       roleLabel: "防御・元チャ サポート",
       mainStatHint: "時計: 防御% or 元チャ ／ 杯: 防御% ／ 冠: 防御% or 治療",
-      effectiveStats: ["def_pct", "er"],
+      effectiveStats: ["def_pct", "def_flat", "er"],
     },
   },
   {
@@ -103,7 +109,7 @@ const CHAR_GUIDE_MAP: Array<{
     guide: {
       roleLabel: "HP・元チャ サポート",
       mainStatHint: "時計: HP% or 元チャ ／ 杯: HP% ／ 冠: HP% or 治療",
-      effectiveStats: ["hp_pct", "er"],
+      effectiveStats: ["hp_pct", "hp_flat", "er"],
     },
   },
   {
@@ -111,7 +117,7 @@ const CHAR_GUIDE_MAP: Array<{
     guide: {
       roleLabel: "攻撃・元チャ サポート",
       mainStatHint: "時計: 攻撃% or 元チャ ／ 杯: 攻撃% ／ 冠: 攻撃%",
-      effectiveStats: ["atk_pct", "er"],
+      effectiveStats: ["atk_pct", "atk_flat", "er"],
     },
   },
 ];
@@ -244,6 +250,27 @@ export function calcCustomArtifactScore(
           score += isPureSupport
             ? sub.value * 1.25 + getUpgrades(sub, 5.5) * 2.0
             : sub.value;
+        }
+        break;
+      case "FIGHT_PROP_ATTACK":
+        if (set.has("atk_flat")) {
+          score += isPureSupport
+            ? sub.value / 12 + getUpgrades(sub, 16.5) * 1.0
+            : sub.value / 15;
+        }
+        break;
+      case "FIGHT_PROP_HP":
+        if (set.has("hp_flat")) {
+          score += isPureSupport
+            ? sub.value / 120 + getUpgrades(sub, 254) * 1.0
+            : sub.value / 220;
+        }
+        break;
+      case "FIGHT_PROP_DEFENSE":
+        if (set.has("def_flat")) {
+          score += isPureSupport
+            ? sub.value / 15 + getUpgrades(sub, 19.8) * 1.0
+            : sub.value / 18;
         }
         break;
     }
