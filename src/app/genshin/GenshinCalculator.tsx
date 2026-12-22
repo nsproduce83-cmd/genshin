@@ -615,10 +615,15 @@ export default function GenshinCalculator() {
   }, [selectedChar, player?.uid, savedBuilds]);
 
   const handleToggleEffectiveStat = (key: EffectiveStatKey) => {
-    setUseCustomEffective(true);
-    setCustomEffectiveStats((prev) =>
-      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
-    );
+    setCustomEffectiveStats((prev) => {
+      if (prev.includes(key)) {
+        setUseCustomEffective(true);
+        return prev.filter((k) => k !== key);
+      }
+      if (prev.length >= 4) return prev;
+      setUseCustomEffective(true);
+      return [...prev, key];
+    });
   };
 
   // 聖遺物スコア集計
@@ -2006,7 +2011,7 @@ export default function GenshinCalculator() {
                       <div className="g-effective-guide__head">
                         <div className="g-effective-guide__meta">
                           <span className="g-effective-role-badge">
-                            ✦ {effectiveGuide.roleLabel}
+                            ✦ {effectiveGuide.roleLabel}（選択 {customEffectiveStats.length}/4）
                           </span>
                           <small>{effectiveGuide.mainStatHint}</small>
                         </div>
@@ -2034,6 +2039,8 @@ export default function GenshinCalculator() {
                           const isChecked = customEffectiveStats.includes(
                             stat.key
                           );
+                          const isLimitReached =
+                            !isChecked && customEffectiveStats.length >= 4;
                           const isRec = effectiveGuide.effectiveStats.includes(
                             stat.key
                           );
@@ -2042,6 +2049,7 @@ export default function GenshinCalculator() {
                               key={stat.key}
                               type="button"
                               aria-pressed={isChecked}
+                              disabled={isLimitReached}
                               className={`g-effective-toggle ${
                                 isChecked ? "is-on" : ""
                               }`}

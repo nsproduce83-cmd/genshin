@@ -248,8 +248,9 @@ export default function HsrCalculator() {
 
   const handleToggleEffectiveStat = (key: HsrEffectiveStatKey) => {
     if (!selectedChar) return;
-    setUseCustomEffective(true);
     setCustomEffectiveStats((prev) => {
+      if (!prev.includes(key) && prev.length >= 4) return prev;
+      setUseCustomEffective(true);
       const next = prev.includes(key)
         ? prev.filter((k) => k !== key)
         : [...prev, key];
@@ -799,7 +800,7 @@ export default function HsrCalculator() {
                       <div className="h-effective-guide__head">
                         <div className="h-effective-guide__meta">
                           <span className="h-effective-role-badge">
-                            ✦ {effectiveGuide.roleLabel}
+                            ✦ {effectiveGuide.roleLabel}（選択 {customEffectiveStats.length}/4）
                           </span>
                           <small>{effectiveGuide.mainStatHint}</small>
                         </div>
@@ -820,12 +821,15 @@ export default function HsrCalculator() {
                       >
                         {HSR_EFFECTIVE_STAT_META.map((stat) => {
                           const isChecked = customEffectiveStats.includes(stat.key);
+                          const isLimitReached =
+                            !isChecked && customEffectiveStats.length >= 4;
                           const isRec = effectiveGuide.effectiveStats.includes(stat.key);
                           return (
                             <button
                               key={stat.key}
                               type="button"
                               aria-pressed={isChecked}
+                              disabled={isLimitReached}
                               className={`h-effective-toggle ${isChecked ? "is-on" : ""}`}
                               onClick={() => handleToggleEffectiveStat(stat.key)}
                             >

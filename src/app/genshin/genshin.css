@@ -8476,3 +8476,8 @@ body:has(.g-char-dock) .lab-footer {
   color: #9e6308;
   flex-shrink: 0;
 }
+
+.g-effective-toggle:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}

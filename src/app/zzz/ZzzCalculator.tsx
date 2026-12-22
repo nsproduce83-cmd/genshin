@@ -256,8 +256,9 @@ export default function ZzzCalculator() {
 
   const handleToggleEffectiveStat = (key: ZzzEffectiveStatKey) => {
     if (!selectedAgent) return;
-    setUseCustomEffective(true);
     setCustomEffectiveStats((prev) => {
+      if (!prev.includes(key) && prev.length >= 4) return prev;
+      setUseCustomEffective(true);
       const next = prev.includes(key)
         ? prev.filter((k) => k !== key)
         : [...prev, key];
@@ -761,7 +762,7 @@ export default function ZzzCalculator() {
                       <div className="z-effective-guide__head">
                         <div className="z-effective-guide__meta">
                           <span className="z-effective-role-badge">
-                            ✦ {effectiveGuide.roleLabel}
+                            ✦ {effectiveGuide.roleLabel}（選択 {customEffectiveStats.length}/4）
                           </span>
                           <small>{effectiveGuide.mainStatHint}</small>
                         </div>
@@ -782,12 +783,15 @@ export default function ZzzCalculator() {
                       >
                         {ZZZ_EFFECTIVE_STAT_META.map((stat) => {
                           const isChecked = customEffectiveStats.includes(stat.key);
+                          const isLimitReached =
+                            !isChecked && customEffectiveStats.length >= 4;
                           const isRec = effectiveGuide.effectiveStats.includes(stat.key);
                           return (
                             <button
                               key={stat.key}
                               type="button"
                               aria-pressed={isChecked}
+                              disabled={isLimitReached}
                               className={`z-effective-toggle ${isChecked ? "is-on" : ""}`}
                               onClick={() => handleToggleEffectiveStat(stat.key)}
                             >

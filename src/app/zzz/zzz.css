@@ -1773,3 +1773,8 @@ body:has(.z-theme) .lab-footer a {
   background: rgba(212, 255, 0, 0.2);
   color: #d4ff00;
 }
+
+.z-effective-toggle:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
