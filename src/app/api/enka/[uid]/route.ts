@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { guardSameOrigin } from "@/libs/security/originGuard";
 import type {
   ArtifactSlot,
   ElementType,
@@ -332,9 +333,12 @@ type EnkaRawResponse = {
 };
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   context: { params: Promise<{ uid: string }> }
 ) {
+  const blocked = guardSameOrigin(req);
+  if (blocked) return blocked;
+
   const { uid } = await context.params;
   const cleanUid = uid.trim();
 

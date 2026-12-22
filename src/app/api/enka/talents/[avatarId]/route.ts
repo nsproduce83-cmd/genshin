@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { ScalingStat } from "@/libs/genshin/types";
+import { guardSameOrigin } from "@/libs/security/originGuard";
 
 export type TalentSkillOption = {
   id: string;
@@ -140,6 +141,9 @@ export async function GET(
   req: NextRequest,
   context: { params: Promise<{ avatarId: string }> }
 ) {
+  const blocked = guardSameOrigin(req);
+  if (blocked) return blocked;
+
   const { avatarId } = await context.params;
   const cleanId = (avatarId ?? "").trim();
   if (!/^\d{6,10}$/.test(cleanId)) {

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { guardSameOrigin } from "@/libs/security/originGuard";
 import type {
   HsrCharacter,
   HsrElementType,
@@ -267,9 +268,12 @@ function parseCharacter(raw: MihomoChar): HsrCharacter {
 }
 
 export async function GET(
-  _req: Request,
+  req: Request,
   context: { params: Promise<{ uid: string }> }
 ) {
+  const blocked = guardSameOrigin(req);
+  if (blocked) return blocked;
+
   const { uid } = await context.params;
   const cleaned = uid.trim();
   if (!/^\d{9,10}$/.test(cleaned)) {

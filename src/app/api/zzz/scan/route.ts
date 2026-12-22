@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { ZzzDisc, ZzzStatItem } from "@/libs/zzz/types";
+import { guardSameOrigin } from "@/libs/security/originGuard";
 
 export const maxDuration = 30;
 
@@ -162,6 +163,9 @@ function normalizeSubstat(raw: {
 }
 
 export async function POST(req: NextRequest) {
+  const blocked = guardSameOrigin(req, { requireHeader: true });
+  if (blocked) return blocked;
+
   const apiKey = (process.env.GEMINI_API_KEY ?? "").trim();
   if (!apiKey) {
     return NextResponse.json(
