@@ -1489,8 +1489,36 @@ export default function GenshinCalculator() {
                       </div>
                     </div>
 
+                    {/* メンバー別の装備・聖遺物・スキル反映内訳 */}
+                    <div className="g-party-member-breakdown">
+                      {partyMainComparison.buffs.memberBreakdowns.map((mb) => (
+                        <div key={`mb-${mb.slot}-${mb.name}`} className="g-party-mb-row">
+                          <div className="g-party-mb-row__head">
+                            <span className="g-party-mb-slot">#{mb.slot}</span>
+                            <strong>{mb.name}</strong>
+                            <small>
+                              {mb.weaponName} ／ {mb.set4pc}
+                            </small>
+                          </div>
+                          <div className="g-party-mb-row__effects">
+                            {mb.effects.length > 0 ? (
+                              mb.effects.map((ef, eIdx) => (
+                                <span key={eIdx} className="g-party-mb-pill">
+                                  {ef}
+                                </span>
+                              ))
+                            ) : (
+                              <span className="g-party-mb-none">
+                                編成バフ対象なし（装備・共鳴のみ）
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
                     {/* 発動バフ・デバフ内訳 */}
-                    {partyMainComparison.buffs.sources.length > 0 ? (
+                    {partyMainComparison.buffs.sources.length > 0 && (
                       <div className="g-party-buff-sources">
                         {partyMainComparison.buffs.sources.map((src, idx) => (
                           <span
@@ -1502,10 +1530,6 @@ export default function GenshinCalculator() {
                           </span>
                         ))}
                       </div>
-                    ) : (
-                      <p className="g-resonance-empty" style={{ marginTop: 8 }}>
-                        2〜4番目にサポートキャラや翠緑・旧貴族・絵巻などの4セット装備キャラを入れると、ここに理論値バフが自動集計されます。
-                      </p>
                     )}
                   </div>
                 )}
