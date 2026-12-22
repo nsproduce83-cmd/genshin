@@ -1108,27 +1108,27 @@ body:has(.g-theme) .lab-footer a {
 }
 
 @media (max-width: 860px) {
-  .g-art-card__layout {
+  .g-art-card:not(.is-size-pc) .g-art-card__layout {
     grid-template-columns: 1fr;
     min-height: auto;
   }
 
-  .g-art-card__slash {
+  .g-art-card:not(.is-size-pc) .g-art-card__slash {
     clip-path: polygon(0 0, 100% 0, 100% 340px, 0 280px);
   }
 
-  .g-art-card__slash-line {
+  .g-art-card:not(.is-size-pc) .g-art-card__slash-line {
     display: none;
   }
 
-  .g-art-card__magic-circle.is-main {
+  .g-art-card:not(.is-size-pc) .g-art-card__magic-circle.is-main {
     width: 280px;
     height: 280px;
     top: 155px;
     left: 50%;
   }
 
-  .g-art-card__splash {
+  .g-art-card:not(.is-size-pc) .g-art-card__splash {
     top: 0;
     left: 0;
     width: 100%;
@@ -1136,7 +1136,7 @@ body:has(.g-theme) .lab-footer a {
     object-position: center 14%;
   }
 
-  .g-art-card__splash.is-echo {
+  .g-art-card:not(.is-size-pc) .g-art-card__splash.is-echo {
     top: 4px;
     left: 10px;
     width: 100%;
@@ -1144,7 +1144,7 @@ body:has(.g-theme) .lab-footer a {
   }
 
   /* スマホ時は横フェードを外し、キャラの上半身・顔をくっきり見せる縦フェードへ切替 */
-  .g-art-card__fade {
+  .g-art-card:not(.is-size-pc) .g-art-card__fade {
     background: linear-gradient(
       180deg,
       transparent 0px,
@@ -1154,7 +1154,7 @@ body:has(.g-theme) .lab-footer a {
     );
   }
 
-  .g-art-card.is-prism .g-art-card__fade {
+  .g-art-card.is-prism:not(.is-size-pc) .g-art-card__fade {
     background: linear-gradient(
       180deg,
       transparent 0px,
@@ -1164,7 +1164,7 @@ body:has(.g-theme) .lab-footer a {
     );
   }
 
-  .g-art-card.is-celestia .g-art-card__fade {
+  .g-art-card.is-celestia:not(.is-size-pc) .g-art-card__fade {
     background: linear-gradient(
       180deg,
       transparent 0px,
@@ -1174,7 +1174,7 @@ body:has(.g-theme) .lab-footer a {
     );
   }
 
-  .g-art-card__hero-col {
+  .g-art-card:not(.is-size-pc) .g-art-card__hero-col {
     min-height: 340px;
     padding-top: 2px;
   }
@@ -1587,18 +1587,20 @@ body:has(.g-theme) .lab-footer a {
 }
 
 .g-party-picker {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   padding: 4px 0;
 }
 
 .g-party-pick-pill {
+  width: 100%;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 5px 12px 5px 6px;
-  border-radius: 9999px;
+  padding: 6px 10px 6px 6px;
+  border-radius: 12px;
   border: 1.5px solid rgba(154, 178, 212, 0.4);
   background: rgba(255, 255, 255, 0.78);
   color: #3a4963;
@@ -1606,6 +1608,19 @@ body:has(.g-theme) .lab-footer a {
   font-weight: 600;
   cursor: pointer;
   transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+}
+
+.g-party-pick-pill > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .g-party-picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
 }
 
 .g-party-pick-pill:hover:not(:disabled) {
@@ -5446,6 +5461,24 @@ body:has(.g-char-dock) .lab-footer {
   gap: 14px;
 }
 
+/* スマホでPC版(横)を選んだときに横長レイアウトを維持して横スクロール閲覧可能にする */
+.g-card-stage {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 860px) {
+  .g-art-card.is-size-pc,
+  .g-party-cutin.is-size-pc,
+  .g-party-card.is-size-pc {
+    min-width: 780px;
+  }
+
+  .g-party-card.is-size-pc .g-party-card__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 /* 原神シェアカード：モバイル版（縦長）プレビュー切替用レイアウト（モバイル実表示と完全統一） */
 .g-art-card.is-size-mobile {
   max-width: 440px;
@@ -6216,22 +6249,22 @@ body:has(.g-char-dock) .lab-footer {
 }
 
 @media (max-width: 720px) {
-  .g-party-cutin__top-bar {
+  .g-party-cutin:not(.is-size-pc) .g-party-cutin__top-bar {
     padding: 12px 14px 10px;
   }
 
-  .g-party-cutin__stage {
+  .g-party-cutin:not(.is-size-pc) .g-party-cutin__stage {
     height: auto;
   }
 
   /* スマホ時は2×2の迫力アートパネルへ切替（全員の顔と名前がくっきり見える） */
-  .g-party-cutin__slices {
+  .g-party-cutin:not(.is-size-pc) .g-party-cutin__slices {
     position: relative;
     inset: 0;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .g-cutin-slice {
+  .g-party-cutin:not(.is-size-pc) .g-cutin-slice {
     transform: none;
     border-left: none;
     box-shadow: none;
@@ -6239,28 +6272,28 @@ body:has(.g-char-dock) .lab-footer {
     min-height: 220px;
   }
 
-  .g-cutin-slice__art,
-  .g-cutin-slice__art.is-echo,
-  .g-cutin-slice__caption {
+  .g-party-cutin:not(.is-size-pc) .g-cutin-slice__art,
+  .g-party-cutin:not(.is-size-pc) .g-cutin-slice__art.is-echo,
+  .g-party-cutin:not(.is-size-pc) .g-cutin-slice__caption {
     transform: none;
   }
 
-  .g-cutin-slice__art {
+  .g-party-cutin:not(.is-size-pc) .g-cutin-slice__art {
     inset: 0;
     width: 100%;
     height: 100%;
     object-position: center 14%;
   }
 
-  .g-cutin-slice:first-child .g-cutin-slice__caption,
-  .g-cutin-slice:last-child .g-cutin-slice__caption,
-  .g-cutin-slice__caption {
+  .g-party-cutin:not(.is-size-pc) .g-cutin-slice:first-child .g-cutin-slice__caption,
+  .g-party-cutin:not(.is-size-pc) .g-cutin-slice:last-child .g-cutin-slice__caption,
+  .g-party-cutin:not(.is-size-pc) .g-cutin-slice__caption {
     left: 10px;
     right: 10px;
     bottom: 12px;
   }
 
-  .g-cutin-slice__caption h4 {
+  .g-party-cutin:not(.is-size-pc) .g-cutin-slice__caption h4 {
     font-size: 15.5px;
   }
 

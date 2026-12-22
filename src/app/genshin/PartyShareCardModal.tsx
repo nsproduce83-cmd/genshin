@@ -1005,21 +1005,21 @@ export default function PartyShareCardModal({
         {/* コントロールバー */}
         <div className="g-card-controls">
           <div className="g-card-controls__group">
-            <span className="g-card-controls__label">サイズ</span>
+            <span className="g-card-controls__label">表示</span>
             <div className="g-card-segmented">
               <button
                 type="button"
                 className={cardSize === "pc" ? "is-active" : ""}
                 onClick={() => setCardSize("pc")}
               >
-                PC版 (横)
+                横型
               </button>
               <button
                 type="button"
                 className={cardSize === "mobile" ? "is-active" : ""}
                 onClick={() => setCardSize("mobile")}
               >
-                モバイル版 (縦)
+                縦型
               </button>
             </div>
           </div>

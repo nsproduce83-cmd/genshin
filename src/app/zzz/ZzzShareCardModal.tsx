@@ -628,20 +628,20 @@ export default function ZzzShareCardModal({
         <div className="z-modal__head">
           <h3 className="z-panel-title">✦ {agent.name} ビルドカード</h3>
           <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-            <div className="z-rank-seg" role="tablist" aria-label="カードサイズ切替">
+            <div className="z-rank-seg" role="tablist" aria-label="表示切替">
               <button
                 type="button"
                 className={layout === "pc" ? "is-active" : ""}
                 onClick={() => setLayout("pc")}
               >
-                PC版 (横)
+                横型
               </button>
               <button
                 type="button"
                 className={layout === "mobile" ? "is-active" : ""}
                 onClick={() => setLayout("mobile")}
               >
-                モバイル版 (縦)
+                縦型
               </button>
             </div>
             <button type="button" className="z-btn z-btn--mini" onClick={onClose}>
