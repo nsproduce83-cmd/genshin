@@ -58,7 +58,7 @@ async function getAvailableFlashModels(apiKey: string): Promise<string[]> {
         )
         .map((m) => (m.name ?? "").replace(/^models\//, ""))
         .sort((a, b) => scoreFlashModel(b) - scoreFlashModel(a))
-        .slice(0, 5);
+        .slice(0, 3);
       if (models.length > 0) {
         cachedFlashModels = { ts: Date.now(), models };
         return models;
@@ -259,34 +259,39 @@ export async function POST(req: NextRequest) {
 - サブステータスは最大4件、パーセント表記がある攻撃力/HP/防御力は必ず atk_pct / hp_pct / def_pct にし、実数は atk_flat / hp_flat / def_flat にしてください。
 - 数値は記号(+や%)を除いた純粋な数値にしてください。`;
 
-    const requestBody = JSON.stringify({
-      contents: [
-        {
-          parts: [
-            { text: prompt },
-            { inline_data: { mime_type: mimeType, data: imageBase64 } },
-          ],
-        },
-      ],
-      generationConfig: {
+    const modelsToTry = await getAvailableFlashModels(apiKey);
+
+    const callModel = (model: string) => {
+      const generationConfig: Record<string, unknown> = {
         temperature: 0.0,
         maxOutputTokens: 320,
         responseMimeType: "application/json",
-      },
-    });
+      };
+      // Gemini 2.5 系はデフォルトの思考モードが重いためオフにして高速化（1〜2秒で応答）
+      if (model.includes("2.5")) {
+        generationConfig.thinkingConfig = { thinkingBudget: 0 };
+      }
 
-    const modelsToTry = await getAvailableFlashModels(apiKey);
-
-    const callModel = (model: string) =>
-      fetch(
+      return fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: requestBody,
-          signal: AbortSignal.timeout(8_000),
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [
+                  { text: prompt },
+                  { inline_data: { mime_type: mimeType, data: imageBase64 } },
+                ],
+              },
+            ],
+            generationConfig,
+          }),
+          signal: AbortSignal.timeout(12_000),
         }
       );
+    };
 
     let geminiRes: Response | null = null;
     let sawRateLimit = false;
