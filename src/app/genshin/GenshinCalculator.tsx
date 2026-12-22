@@ -2599,8 +2599,13 @@ export default function GenshinCalculator() {
                 totalScore={totalScore}
                 partyMembers={partyMembers}
                 partyName={partyNameInput}
+                savedBuilds={savedBuilds}
                 onSelectCharacterIndex={(idx) => {
                   handleSelectCharacter(idx);
+                  setMainTab("character");
+                }}
+                onLoadSavedBuild={(entry) => {
+                  handleLoadSavedBuild(entry);
                   setMainTab("character");
                 }}
                 onInspectUid={(uid) => {

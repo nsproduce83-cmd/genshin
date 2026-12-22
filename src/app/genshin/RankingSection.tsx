@@ -13,6 +13,11 @@ import {
   getTotalRank,
   inferCharacterPreset,
 } from "@/libs/genshin/calculator";
+import {
+  type EffectiveStatKey,
+  calcCustomArtifactScore,
+} from "@/libs/genshin/effectiveStats";
+import type { SavedBuildEntry } from "@/libs/genshin/storage";
 import type {
   GenshinCharacter,
   GenshinPlayerResponse,
@@ -28,7 +33,9 @@ type Props = {
   totalScore: number;
   partyMembers: GenshinCharacter[];
   partyName: string;
+  savedBuilds?: SavedBuildEntry[];
   onSelectCharacterIndex: (index: number) => void;
+  onLoadSavedBuild?: (entry: SavedBuildEntry) => void;
   onInspectUid?: (uid: string) => void;
   defaultOpen?: boolean;
 };
@@ -47,7 +54,9 @@ export default function RankingSection({
   totalScore,
   partyMembers,
   partyName,
+  savedBuilds = [],
   onSelectCharacterIndex,
+  onLoadSavedBuild,
   onInspectUid,
   defaultOpen = false,
 }: Props) {
@@ -93,27 +102,119 @@ export default function RankingSection({
     fetchRankings();
   }, []);
 
-  // 自分の手持ちキャラを最適基準スコア順に自動ランキング
+  // 自分の手持ちキャラ（＋マイキャラ帳保存キャラ）を保存済み基準・カスタム有効ステ込みで自動ランキング
   const myCharacterRanking = useMemo(() => {
-    if (!player) return [];
-    return player.characters
-      .map((char, originalIndex) => {
-        const preset = inferCharacterPreset(char);
-        const basis = preset.scoreBasis;
-        const score =
+    const entries: Array<{
+      char: GenshinCharacter;
+      originalIndex: number;
+      savedEntry?: SavedBuildEntry;
+      score: number;
+      rank: ReturnType<typeof getTotalRank>;
+      basis: ScoreBasis;
+      basisLabel: string;
+    }> = [];
+    const seenKeys = new Set<string>();
+
+    const scoreForChar = (
+      char: GenshinCharacter,
+      saved?: SavedBuildEntry
+    ): { score: number; basis: ScoreBasis; basisLabel: string } => {
+      if (
+        selectedChar &&
+        char.avatarId === selectedChar.avatarId &&
+        char.name === selectedChar.name &&
+        char.element === selectedChar.element
+      ) {
+        const isCustom = Boolean(
+          saved?.useCustomEffective && saved.customEffectiveStats?.length
+        );
+        return {
+          score: Math.round(totalScore * 10) / 10,
+          basis: scoreBasis,
+          basisLabel: isCustom
+            ? "カスタム有効ステ"
+            : SCORE_BASIS_OPTIONS.find((o) => o.id === scoreBasis)?.label ??
+              "攻撃力%",
+        };
+      }
+      if (
+        saved?.useCustomEffective &&
+        Array.isArray(saved.customEffectiveStats) &&
+        saved.customEffectiveStats.length > 0
+      ) {
+        const sc =
           Math.round(
             char.artifacts.reduce(
-              (sum, art) => sum + calcArtifactScore(art, basis),
+              (sum, art) =>
+                sum +
+                calcCustomArtifactScore(
+                  art,
+                  saved.customEffectiveStats as EffectiveStatKey[]
+                ),
               0
             ) * 10
           ) / 10;
-        const rank = getTotalRank(score);
-        const basisLabel =
-          SCORE_BASIS_OPTIONS.find((o) => o.id === basis)?.label ?? "攻撃力%";
-        return { char, originalIndex, score, rank, basis, basisLabel };
-      })
-      .sort((a, b) => b.score - a.score);
-  }, [player]);
+        return {
+          score: sc,
+          basis: saved.scoreBasis,
+          basisLabel: "カスタム有効ステ",
+        };
+      }
+      const basis = saved?.scoreBasis ?? inferCharacterPreset(char).scoreBasis;
+      const sc =
+        Math.round(
+          char.artifacts.reduce(
+            (sum, art) => sum + calcArtifactScore(art, basis),
+            0
+          ) * 10
+        ) / 10;
+      const basisLabel =
+        SCORE_BASIS_OPTIONS.find((o) => o.id === basis)?.label ?? "攻撃力%";
+      return { score: sc, basis, basisLabel };
+    };
+
+    if (player) {
+      player.characters.forEach((char, originalIndex) => {
+        const key = `${char.avatarId}:${char.name}:${char.element}`;
+        seenKeys.add(key);
+        const saved = savedBuilds.find(
+          (b) =>
+            b.character.avatarId === char.avatarId &&
+            b.character.name === char.name &&
+            b.character.element === char.element
+        );
+        const { score, basis, basisLabel } = scoreForChar(char, saved);
+        entries.push({
+          char,
+          originalIndex,
+          savedEntry: saved,
+          score,
+          rank: getTotalRank(score),
+          basis,
+          basisLabel,
+        });
+      });
+    }
+
+    for (const saved of savedBuilds) {
+      const char = saved.character;
+      const key = `${char.avatarId}:${char.name}:${char.element}`;
+      if (seenKeys.has(key)) continue;
+      seenKeys.add(key);
+      const { score, basis, basisLabel } = scoreForChar(char, saved);
+      entries.push({
+        char,
+        originalIndex: -1,
+        savedEntry: saved,
+        score,
+        rank: getTotalRank(score),
+        basis,
+        basisLabel: `${basisLabel}・★保存`,
+      });
+    }
+
+    return entries.sort((a, b) => b.score - a.score);
+  }, [player, selectedChar, scoreBasis, totalScore, savedBuilds]);
 
   const canSubmitGlobal = Boolean(player && !player.isDemo && /^\d{9,10}$/.test(player.uid));
 
@@ -368,7 +469,13 @@ export default function RankingSection({
                     key={`my-rank-${item.char.avatarId}-${idx}`}
                     type="button"
                     className="g-ranking-row is-clickable"
-                    onClick={() => onSelectCharacterIndex(item.originalIndex)}
+                    onClick={() => {
+                      if (item.originalIndex >= 0) {
+                        onSelectCharacterIndex(item.originalIndex);
+                      } else if (item.savedEntry && onLoadSavedBuild) {
+                        onLoadSavedBuild(item.savedEntry);
+                      }
+                    }}
                   >
                     <span
                       className={`g-ranking-medal is-pos-${idx < 3 ? idx + 1 : "other"}`}
@@ -391,7 +498,7 @@ export default function RankingSection({
                         </span>
                       </strong>
                       <small>
-                        {item.char.weapon?.name || "武器なし"} • 自動判定：
+                        {item.char.weapon?.name || "武器なし"} • 基準：
                         {item.basisLabel}
                       </small>
                     </div>
