@@ -998,6 +998,11 @@ body:has(.h-theme) .lab-footer a {
   background: #080c1c;
 }
 
+.h-card-preview-canvas.is-mobile {
+  max-width: 410px;
+  margin: 0 auto;
+}
+
 .h-modal__actions {
   margin-top: 14px;
   display: flex;

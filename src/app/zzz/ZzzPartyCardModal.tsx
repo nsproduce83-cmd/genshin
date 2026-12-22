@@ -16,6 +16,8 @@ type Props = {
   members: ZzzAgent[];
 };
 
+type CardLayout = "pc" | "mobile";
+
 const NUM_FONT = '"Inter", "Noto Sans JP", sans-serif';
 const JP_FONT = '"Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif';
 
@@ -40,6 +42,9 @@ export default function ZzzPartyCardModal({
   const [title, setTitle] = useState("ZZZ SQUAD");
   const [hideUid, setHideUid] = useState(false);
   const [rendering, setRendering] = useState(false);
+  const [layout, setLayout] = useState<CardLayout>(() =>
+    typeof window !== "undefined" && window.innerWidth <= 768 ? "mobile" : "pc"
+  );
 
   useEffect(() => {
     if (!open || members.length === 0) return;
@@ -61,9 +66,10 @@ export default function ZzzPartyCardModal({
       }
       if (cancelled) return;
 
-      const W = 1200;
-      const H = 675;
-      const topH = 88;
+      const isMobile = layout === "mobile";
+      const W = isMobile ? 750 : 1200;
+      const H = isMobile ? 1080 : 675;
+      const topH = isMobile ? 108 : 88;
       const botH = 52;
       const panelH = H - topH - botH;
       canvas.width = W;
@@ -78,140 +84,204 @@ export default function ZzzPartyCardModal({
       );
       if (cancelled) return;
 
-      const segW = W / count;
-      const slant = 48;
+      if (isMobile) {
+        // 縦3段ワイドバナーカットイン（スマホ特化）
+        const rowH = panelH / count;
+        members.slice(0, count).forEach((m, i) => {
+          const elemColor = ZZZ_ELEMENT_COLORS[m.element] || "#d4ff00";
+          const y0 = topH + i * rowH;
 
-      members.slice(0, count).forEach((m, i) => {
-        const elemColor = ZZZ_ELEMENT_COLORS[m.element] || "#d4ff00";
-        const x0 = i * segW;
-        const x1 = (i + 1) * segW;
-        const topLeft = i === 0 ? 0 : x0 + slant / 2;
-        const botLeft = i === 0 ? 0 : x0 - slant / 2;
-        const topRight = i === count - 1 ? W : x1 + slant / 2;
-        const botRight = i === count - 1 ? W : x1 - slant / 2;
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(topLeft, topH);
-        ctx.lineTo(topRight, topH);
-        ctx.lineTo(botRight, topH + panelH);
-        ctx.lineTo(botLeft, topH + panelH);
-        ctx.closePath();
-        ctx.clip();
-
-        const bg = ctx.createLinearGradient(x0, topH, x1, topH + panelH);
-        bg.addColorStop(0, `${elemColor}44`);
-        bg.addColorStop(1, "#0e1017");
-        ctx.fillStyle = bg;
-        ctx.fillRect(x0 - slant, topH, segW + slant * 2, panelH);
-
-        const img = portraits[i];
-        if (img) {
-          const scale = Math.max(
-            (segW + slant * 2) / img.width,
-            panelH / img.height
-          );
-          const dw = img.width * scale;
-          const dh = img.height * scale;
-          ctx.drawImage(
-            img,
-            (x0 + x1) / 2 - dw / 2,
-            topH + panelH / 2 - dh / 2,
-            dw,
-            dh
-          );
-        } else {
-          ctx.fillStyle = `${elemColor}26`;
+          ctx.save();
           ctx.beginPath();
-          ctx.arc((x0 + x1) / 2, topH + panelH / 2 - 20, 96, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.rect(0, y0, W, rowH);
+          ctx.clip();
+
+          const bg = ctx.createLinearGradient(0, y0, W, y0 + rowH);
+          bg.addColorStop(0, "#0b0c10");
+          bg.addColorStop(0.6, `${elemColor}3a`);
+          bg.addColorStop(1, "#101218");
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, y0, W, rowH);
+
+          const img = portraits[i];
+          if (img) {
+            const scale = Math.max(460 / img.width, (rowH * 1.4) / img.height);
+            const dw = img.width * scale;
+            const dh = img.height * scale;
+            ctx.drawImage(img, W - dw * 0.72, y0 + rowH * 0.54 - dh / 2, dw, dh);
+          } else {
+            ctx.fillStyle = `${elemColor}26`;
+            ctx.beginPath();
+            ctx.arc(W - 150, y0 + rowH / 2, 86, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = elemColor;
+            ctx.font = `800 68px ${JP_FONT}`;
+            ctx.textAlign = "center";
+            ctx.fillText(m.name.slice(0, 1), W - 150, y0 + rowH / 2 + 24);
+            ctx.textAlign = "left";
+          }
+
+          const fade = ctx.createLinearGradient(0, 0, W * 0.74, 0);
+          fade.addColorStop(0, "rgba(11, 12, 16, 0.96)");
+          fade.addColorStop(0.55, "rgba(11, 12, 16, 0.72)");
+          fade.addColorStop(1, "rgba(11, 12, 16, 0)");
+          ctx.fillStyle = fade;
+          ctx.fillRect(0, y0, W, rowH);
+
+          const preset = inferZzzPreset(m);
+          const score = m.discs.reduce(
+            (acc, d) => acc + calcZzzDiscScore(d, preset.scoreBasis),
+            0
+          );
+
+          ctx.fillStyle = "#d4ff00";
+          ctx.fillRect(26, y0 + 34, 5, rowH - 68);
+
           ctx.fillStyle = elemColor;
-          ctx.font = `800 76px ${JP_FONT}`;
-          ctx.textAlign = "center";
-          ctx.fillText(m.name.slice(0, 1), (x0 + x1) / 2, topH + panelH / 2 + 8);
-          ctx.textAlign = "left";
-        }
+          ctx.font = `700 14px ${JP_FONT}`;
+          ctx.fillText(
+            `${m.elementLabel} • ${m.specialtyLabel}  M${m.mindscape}  Lv.${m.level}`,
+            44,
+            y0 + 68
+          );
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `800 36px ${JP_FONT}`;
+          ctx.fillText(m.name, 44, y0 + 118);
 
-        const fade = ctx.createLinearGradient(0, topH + panelH - 180, 0, topH + panelH);
-        fade.addColorStop(0, "rgba(11, 12, 16, 0)");
-        fade.addColorStop(1, "rgba(11, 12, 16, 0.96)");
-        ctx.fillStyle = fade;
-        ctx.fillRect(x0 - slant, topH + panelH - 180, segW + slant * 2, 180);
+          ctx.fillStyle = "#d4ff00";
+          ctx.font = `800 20px ${NUM_FONT}`;
+          ctx.fillText(`SCORE  ${score.toFixed(1)} pt`, 44, y0 + 158);
+          ctx.restore();
 
-        const preset = inferZzzPreset(m);
-        const score = m.discs.reduce(
-          (acc, d) => acc + calcZzzDiscScore(d, preset.scoreBasis),
-          0
-        );
+          if (i > 0) {
+            ctx.fillStyle = "#d4ff00";
+            ctx.fillRect(0, y0, W, 2.5);
+          }
+        });
+      } else {
+        // PC版：横3分割斜めカットイン
+        const segW = W / count;
+        const slant = 48;
 
-        const textX = i === 0 ? 28 : botLeft + 28;
-        ctx.fillStyle = "#d4ff00";
-        ctx.fillRect(textX, topH + panelH - 86, 4, 68);
+        members.slice(0, count).forEach((m, i) => {
+          const elemColor = ZZZ_ELEMENT_COLORS[m.element] || "#d4ff00";
+          const x0 = i * segW;
+          const x1 = (i + 1) * segW;
+          const topLeft = i === 0 ? 0 : x0 + slant / 2;
+          const botLeft = i === 0 ? 0 : x0 - slant / 2;
+          const topRight = i === count - 1 ? W : x1 + slant / 2;
+          const botRight = i === count - 1 ? W : x1 - slant / 2;
 
-        ctx.fillStyle = elemColor;
-        ctx.font = `700 13px ${JP_FONT}`;
-        ctx.fillText(
-          `${m.elementLabel} • ${m.specialtyLabel}  M${m.mindscape}`,
-          textX + 14,
-          topH + panelH - 70
-        );
-
-        ctx.fillStyle = "#ffffff";
-        ctx.font = `800 28px ${JP_FONT}`;
-        ctx.fillText(m.name, textX + 14, topH + panelH - 38);
-
-        ctx.fillStyle = "#d4ff00";
-        ctx.font = `700 16px ${NUM_FONT}`;
-        ctx.fillText(
-          `SCORE ${score.toFixed(1)} pt`,
-          textX + 14,
-          topH + panelH - 16
-        );
-
-        ctx.restore();
-
-        if (i > 0) {
+          ctx.save();
           ctx.beginPath();
           ctx.moveTo(topLeft, topH);
+          ctx.lineTo(topRight, topH);
+          ctx.lineTo(botRight, topH + panelH);
           ctx.lineTo(botLeft, topH + panelH);
-          ctx.strokeStyle = "#d4ff00";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-        }
-      });
+          ctx.closePath();
+          ctx.clip();
+
+          const bg = ctx.createLinearGradient(x0, topH, x1, topH + panelH);
+          bg.addColorStop(0, `${elemColor}44`);
+          bg.addColorStop(1, "#0e1017");
+          ctx.fillStyle = bg;
+          ctx.fillRect(x0 - slant, topH, segW + slant * 2, panelH);
+
+          const img = portraits[i];
+          if (img) {
+            const scale = Math.max(
+              (segW + slant * 2) / img.width,
+              panelH / img.height
+            );
+            const dw = img.width * scale;
+            const dh = img.height * scale;
+            ctx.drawImage(
+              img,
+              (x0 + x1) / 2 - dw / 2,
+              topH + panelH / 2 - dh / 2,
+              dw,
+              dh
+            );
+          } else {
+            ctx.fillStyle = `${elemColor}26`;
+            ctx.beginPath();
+            ctx.arc((x0 + x1) / 2, topH + panelH / 2 - 20, 96, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = elemColor;
+            ctx.font = `800 76px ${JP_FONT}`;
+            ctx.textAlign = "center";
+            ctx.fillText(m.name.slice(0, 1), (x0 + x1) / 2, topH + panelH / 2 + 8);
+            ctx.textAlign = "left";
+          }
+
+          const fade = ctx.createLinearGradient(0, topH + panelH - 180, 0, topH + panelH);
+          fade.addColorStop(0, "rgba(11, 12, 16, 0)");
+          fade.addColorStop(1, "rgba(11, 12, 16, 0.96)");
+          ctx.fillStyle = fade;
+          ctx.fillRect(x0 - slant, topH + panelH - 180, segW + slant * 2, 180);
+
+          const preset = inferZzzPreset(m);
+          const score = m.discs.reduce(
+            (acc, d) => acc + calcZzzDiscScore(d, preset.scoreBasis),
+            0
+          );
+
+          const textX = i === 0 ? 28 : botLeft + 28;
+          ctx.fillStyle = "#d4ff00";
+          ctx.fillRect(textX, topH + panelH - 86, 4, 68);
+          ctx.fillStyle = elemColor;
+          ctx.font = `700 13px ${JP_FONT}`;
+          ctx.fillText(
+            `${m.elementLabel} • ${m.specialtyLabel}  M${m.mindscape}`,
+            textX + 14,
+            topH + panelH - 70
+          );
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `800 28px ${JP_FONT}`;
+          ctx.fillText(m.name, textX + 14, topH + panelH - 38);
+          ctx.fillStyle = "#d4ff00";
+          ctx.font = `700 16px ${NUM_FONT}`;
+          ctx.fillText(`SCORE ${score.toFixed(1)} pt`, textX + 14, topH + panelH - 16);
+          ctx.restore();
+
+          if (i > 0) {
+            ctx.beginPath();
+            ctx.moveTo(topLeft, topH);
+            ctx.lineTo(botLeft, topH + panelH);
+            ctx.strokeStyle = "#d4ff00";
+            ctx.lineWidth = 3;
+            ctx.stroke();
+          }
+        });
+      }
 
       // 上部バー
       ctx.fillStyle = "#0e1017";
       ctx.fillRect(0, 0, W, topH);
       ctx.fillStyle = "#d4ff00";
       ctx.fillRect(0, topH - 2, W, 2);
-
       ctx.fillStyle = "#d4ff00";
       ctx.font = `700 11.5px ${NUM_FONT}`;
-      ctx.fillText("ZENLESS ZONE ZERO  •  3-AGENT CUT-IN CARD", 28, 30);
-
+      ctx.fillText("ZENLESS ZONE ZERO  •  3-AGENT CUT-IN CARD", 28, 32);
       ctx.fillStyle = "#ffffff";
-      ctx.font = `800 30px ${JP_FONT}`;
-      ctx.fillText(title || "ZZZ SQUAD", 28, 68);
+      ctx.font = `800 ${isMobile ? 28 : 30}px ${JP_FONT}`;
+      ctx.fillText(title || "ZZZ SQUAD", 28, isMobile ? 74 : 68);
 
       const totalPartyScore = members.slice(0, 3).reduce((sum, m) => {
         const preset = inferZzzPreset(m);
         return (
           sum +
-          m.discs.reduce(
-            (a, d) => a + calcZzzDiscScore(d, preset.scoreBasis),
-            0
-          )
+          m.discs.reduce((a, d) => a + calcZzzDiscScore(d, preset.scoreBasis), 0)
         );
       }, 0);
 
       ctx.textAlign = "right";
       ctx.fillStyle = "#9ca3af";
       ctx.font = `700 11px ${NUM_FONT}`;
-      ctx.fillText("SQUAD TOTAL SCORE", W - 28, 28);
+      ctx.fillText("SQUAD TOTAL", W - 28, 30);
       ctx.fillStyle = "#d4ff00";
-      ctx.font = `800 36px ${NUM_FONT}`;
-      ctx.fillText(`${totalPartyScore.toFixed(1)} pt`, W - 28, 68);
+      ctx.font = `800 ${isMobile ? 32 : 36}px ${NUM_FONT}`;
+      ctx.fillText(`${totalPartyScore.toFixed(1)} pt`, W - 28, isMobile ? 74 : 68);
       ctx.textAlign = "left";
 
       // 下部バー
@@ -219,7 +289,6 @@ export default function ZzzPartyCardModal({
       ctx.fillRect(0, H - botH, W, botH);
       ctx.fillStyle = "rgba(212, 255, 0, 0.35)";
       ctx.fillRect(0, H - botH, W, 1.5);
-
       ctx.fillStyle = "#9ca3af";
       ctx.font = `600 13.5px ${JP_FONT}`;
       ctx.fillText(
@@ -230,7 +299,7 @@ export default function ZzzPartyCardModal({
       ctx.textAlign = "right";
       ctx.fillStyle = "#d4ff00";
       ctx.font = `700 13.5px ${NUM_FONT}`;
-      ctx.fillText("NSPRODUCE LAB  •  lab.nsproduce.com/zzz", W - 28, H - 20);
+      ctx.fillText("lab.nsproduce.com/zzz", W - 28, H - 20);
       ctx.textAlign = "left";
 
       setRendering(false);
@@ -240,7 +309,7 @@ export default function ZzzPartyCardModal({
     return () => {
       cancelled = true;
     };
-  }, [open, player, members, title, hideUid]);
+  }, [open, player, members, title, hideUid, layout]);
 
   if (!open || typeof document === "undefined") return null;
 
@@ -248,7 +317,7 @@ export default function ZzzPartyCardModal({
     const canvas = canvasRef.current;
     if (!canvas) return;
     const link = document.createElement("a");
-    link.download = `zzz-squad-${Date.now()}.png`;
+    link.download = `zzz-squad-${layout}-${Date.now()}.png`;
     link.href = canvas.toDataURL("image/png");
     link.click();
   };
@@ -265,13 +334,34 @@ export default function ZzzPartyCardModal({
     >
       <div className="z-modal">
         <div className="z-modal__head">
-          <h3 className="z-panel-title">✦ 3人編成カットインカード（1200×675 PNG）</h3>
-          <button type="button" className="z-btn z-btn--mini" onClick={onClose}>
-            ✕ 閉じる
-          </button>
+          <h3 className="z-panel-title">✦ 3人編成カットインカード</h3>
+          <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+            <div className="z-rank-seg" role="tablist" aria-label="カードサイズ切替">
+              <button
+                type="button"
+                className={layout === "pc" ? "is-active" : ""}
+                onClick={() => setLayout("pc")}
+              >
+                PC版 (横)
+              </button>
+              <button
+                type="button"
+                className={layout === "mobile" ? "is-active" : ""}
+                onClick={() => setLayout("mobile")}
+              >
+                モバイル版 (縦)
+              </button>
+            </div>
+            <button type="button" className="z-btn z-btn--mini" onClick={onClose}>
+              ✕
+            </button>
+          </div>
         </div>
 
-        <canvas ref={canvasRef} className="z-card-preview-canvas" />
+        <canvas
+          ref={canvasRef}
+          className={`z-card-preview-canvas ${layout === "mobile" ? "is-mobile" : ""}`}
+        />
 
         <div className="z-modal__actions">
           <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>

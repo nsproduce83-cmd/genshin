@@ -16,6 +16,8 @@ type Props = {
   members: HsrCharacter[];
 };
 
+type CardLayout = "pc" | "mobile";
+
 const NUM_FONT = '"Inter", "Noto Sans JP", sans-serif';
 const JP_FONT = '"Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif';
 
@@ -40,6 +42,9 @@ export default function HsrPartyCardModal({
   const [title, setTitle] = useState("STAR RAIL PARTY");
   const [hideUid, setHideUid] = useState(false);
   const [rendering, setRendering] = useState(false);
+  const [layout, setLayout] = useState<CardLayout>(() =>
+    typeof window !== "undefined" && window.innerWidth <= 768 ? "mobile" : "pc"
+  );
 
   useEffect(() => {
     if (!open || members.length === 0) return;
@@ -61,9 +66,10 @@ export default function HsrPartyCardModal({
       }
       if (cancelled) return;
 
-      const W = 1200;
-      const H = 675;
-      const topH = 88;
+      const isMobile = layout === "mobile";
+      const W = isMobile ? 750 : 1200;
+      const H = isMobile ? 1160 : 675;
+      const topH = isMobile ? 110 : 88;
       const botH = 52;
       const panelH = H - topH - botH;
       canvas.width = W;
@@ -72,109 +78,175 @@ export default function HsrPartyCardModal({
       ctx.fillStyle = "#080c1c";
       ctx.fillRect(0, 0, W, H);
 
+      const count = Math.min(4, members.length);
       const portraits = await Promise.all(
-        members.slice(0, 4).map((m) => loadImg(m.portraitUrl || m.iconUrl))
+        members.slice(0, count).map((m) => loadImg(m.portraitUrl || m.iconUrl))
       );
       if (cancelled) return;
 
-      const count = Math.min(4, members.length);
-      const segW = W / count;
-      const slant = 42;
+      if (isMobile) {
+        // 縦4段スタイリッシュバナーカットイン（スマホで見やすい！）
+        const rowH = panelH / count;
+        members.slice(0, count).forEach((m, i) => {
+          const elemColor = HSR_ELEMENT_COLORS[m.element] || "#e4c378";
+          const y0 = topH + i * rowH;
 
-      members.slice(0, count).forEach((m, i) => {
-        const elemColor = HSR_ELEMENT_COLORS[m.element] || "#e4c378";
-        const x0 = i * segW;
-        const x1 = (i + 1) * segW;
-        const topLeft = i === 0 ? 0 : x0 + slant / 2;
-        const botLeft = i === 0 ? 0 : x0 - slant / 2;
-        const topRight = i === count - 1 ? W : x1 + slant / 2;
-        const botRight = i === count - 1 ? W : x1 - slant / 2;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, y0, W, rowH);
+          ctx.clip();
 
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(topLeft, topH);
-        ctx.lineTo(topRight, topH);
-        ctx.lineTo(botRight, topH + panelH);
-        ctx.lineTo(botLeft, topH + panelH);
-        ctx.closePath();
-        ctx.clip();
+          const bg = ctx.createLinearGradient(0, y0, W, y0 + rowH);
+          bg.addColorStop(0, "#0b1024");
+          bg.addColorStop(0.55, `${elemColor}38`);
+          bg.addColorStop(1, "#090e20");
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, y0, W, rowH);
 
-        const bg = ctx.createLinearGradient(x0, topH, x1, topH + panelH);
-        bg.addColorStop(0, `${elemColor}4c`);
-        bg.addColorStop(0.55, "#101733");
-        bg.addColorStop(1, "#070b18");
-        ctx.fillStyle = bg;
-        ctx.fillRect(x0 - slant, topH, segW + slant * 2, panelH);
+          const img = portraits[i];
+          if (img) {
+            const scale = Math.max(460 / img.width, (rowH * 1.45) / img.height);
+            const dw = img.width * scale;
+            const dh = img.height * scale;
+            ctx.drawImage(img, W - dw * 0.72, y0 + rowH * 0.55 - dh / 2, dw, dh);
+          }
 
-        const img = portraits[i];
-        if (img) {
-          const scale = Math.max(
-            (segW + slant * 2) / img.width,
-            panelH / img.height
+          // 左から右へ文字が読みやすいグラデーション
+          const fade = ctx.createLinearGradient(0, 0, W * 0.72, 0);
+          fade.addColorStop(0, "rgba(8, 12, 26, 0.94)");
+          fade.addColorStop(0.55, "rgba(8, 12, 26, 0.72)");
+          fade.addColorStop(1, "rgba(8, 12, 26, 0)");
+          ctx.fillStyle = fade;
+          ctx.fillRect(0, y0, W, rowH);
+
+          const preset = inferHsrPreset(m);
+          const charScore = m.relics.reduce(
+            (acc, r) => acc + calcHsrRelicScore(r, preset.scoreBasis),
+            0
           );
-          const dw = img.width * scale;
-          const dh = img.height * scale;
-          ctx.drawImage(
-            img,
-            (x0 + x1) / 2 - dw / 2,
-            topH + panelH / 2 - dh / 2,
-            dw,
-            dh
+
+          ctx.fillStyle = elemColor;
+          ctx.fillRect(24, y0 + 28, 5, rowH - 56);
+
+          ctx.fillStyle = elemColor;
+          ctx.font = `700 13px ${JP_FONT}`;
+          ctx.fillText(
+            `${m.elementLabel} • ${m.pathLabel}  E${m.rank}  Lv.${m.level}`,
+            42,
+            y0 + 52
           );
-        }
+          ctx.fillStyle = "#fffdf7";
+          ctx.font = `800 32px ${JP_FONT}`;
+          ctx.fillText(m.name, 42, y0 + 96);
 
-        // 下部暗幕グラデーション
-        const fade = ctx.createLinearGradient(0, topH + panelH - 180, 0, topH + panelH);
-        fade.addColorStop(0, "rgba(7, 10, 22, 0)");
-        fade.addColorStop(0.55, "rgba(7, 10, 22, 0.72)");
-        fade.addColorStop(1, "rgba(7, 10, 22, 0.96)");
-        ctx.fillStyle = fade;
-        ctx.fillRect(x0 - slant, topH + panelH - 180, segW + slant * 2, 180);
+          ctx.fillStyle = "#f3dc9b";
+          ctx.font = `700 18px ${NUM_FONT}`;
+          ctx.fillText(
+            `SCORE ${charScore.toFixed(1)} pt   /   SPD ${m.stats.spd.toFixed(1)}`,
+            42,
+            y0 + 132
+          );
 
-        const preset = inferHsrPreset(m);
-        const charScore = m.relics.reduce(
-          (acc, r) => acc + calcHsrRelicScore(r, preset.scoreBasis),
-          0
-        );
+          ctx.restore();
 
-        const textX = i === 0 ? 24 : botLeft + 26;
+          if (i > 0) {
+            ctx.fillStyle = "rgba(243, 220, 155, 0.55)";
+            ctx.fillRect(0, y0, W, 2);
+          }
+        });
+      } else {
+        // PC版：横4分割斜めカットイン
+        const segW = W / count;
+        const slant = 42;
 
-        // 左端属性ライン
-        ctx.fillStyle = elemColor;
-        ctx.fillRect(textX, topH + panelH - 86, 3.5, 68);
+        members.slice(0, count).forEach((m, i) => {
+          const elemColor = HSR_ELEMENT_COLORS[m.element] || "#e4c378";
+          const x0 = i * segW;
+          const x1 = (i + 1) * segW;
+          const topLeft = i === 0 ? 0 : x0 + slant / 2;
+          const botLeft = i === 0 ? 0 : x0 - slant / 2;
+          const topRight = i === count - 1 ? W : x1 + slant / 2;
+          const botRight = i === count - 1 ? W : x1 - slant / 2;
 
-        ctx.fillStyle = elemColor;
-        ctx.font = `700 12px ${JP_FONT}`;
-        ctx.fillText(
-          `${m.elementLabel} • ${m.pathLabel}  E${m.rank}`,
-          textX + 12,
-          topH + panelH - 72
-        );
-
-        ctx.fillStyle = "#fffdf7";
-        ctx.font = `800 26px ${JP_FONT}`;
-        ctx.fillText(m.name, textX + 12, topH + panelH - 42);
-
-        ctx.fillStyle = "#f3dc9b";
-        ctx.font = `700 15px ${NUM_FONT}`;
-        ctx.fillText(
-          `SPD ${m.stats.spd.toFixed(1)}   |   ${charScore.toFixed(1)} pt`,
-          textX + 12,
-          topH + panelH - 18
-        );
-
-        ctx.restore();
-
-        // 斜めゴールド区切り線
-        if (i > 0) {
+          ctx.save();
           ctx.beginPath();
           ctx.moveTo(topLeft, topH);
+          ctx.lineTo(topRight, topH);
+          ctx.lineTo(botRight, topH + panelH);
           ctx.lineTo(botLeft, topH + panelH);
-          ctx.strokeStyle = "rgba(243, 220, 155, 0.78)";
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
-        }
-      });
+          ctx.closePath();
+          ctx.clip();
+
+          const bg = ctx.createLinearGradient(x0, topH, x1, topH + panelH);
+          bg.addColorStop(0, `${elemColor}4c`);
+          bg.addColorStop(0.55, "#101733");
+          bg.addColorStop(1, "#070b18");
+          ctx.fillStyle = bg;
+          ctx.fillRect(x0 - slant, topH, segW + slant * 2, panelH);
+
+          const img = portraits[i];
+          if (img) {
+            const scale = Math.max(
+              (segW + slant * 2) / img.width,
+              panelH / img.height
+            );
+            const dw = img.width * scale;
+            const dh = img.height * scale;
+            ctx.drawImage(
+              img,
+              (x0 + x1) / 2 - dw / 2,
+              topH + panelH / 2 - dh / 2,
+              dw,
+              dh
+            );
+          }
+
+          const fade = ctx.createLinearGradient(0, topH + panelH - 180, 0, topH + panelH);
+          fade.addColorStop(0, "rgba(7, 10, 22, 0)");
+          fade.addColorStop(0.55, "rgba(7, 10, 22, 0.72)");
+          fade.addColorStop(1, "rgba(7, 10, 22, 0.96)");
+          ctx.fillStyle = fade;
+          ctx.fillRect(x0 - slant, topH + panelH - 180, segW + slant * 2, 180);
+
+          const preset = inferHsrPreset(m);
+          const charScore = m.relics.reduce(
+            (acc, r) => acc + calcHsrRelicScore(r, preset.scoreBasis),
+            0
+          );
+
+          const textX = i === 0 ? 24 : botLeft + 26;
+          ctx.fillStyle = elemColor;
+          ctx.fillRect(textX, topH + panelH - 86, 3.5, 68);
+
+          ctx.fillStyle = elemColor;
+          ctx.font = `700 12px ${JP_FONT}`;
+          ctx.fillText(
+            `${m.elementLabel} • ${m.pathLabel}  E${m.rank}`,
+            textX + 12,
+            topH + panelH - 72
+          );
+          ctx.fillStyle = "#fffdf7";
+          ctx.font = `800 26px ${JP_FONT}`;
+          ctx.fillText(m.name, textX + 12, topH + panelH - 42);
+          ctx.fillStyle = "#f3dc9b";
+          ctx.font = `700 15px ${NUM_FONT}`;
+          ctx.fillText(
+            `SPD ${m.stats.spd.toFixed(1)}   |   ${charScore.toFixed(1)} pt`,
+            textX + 12,
+            topH + panelH - 18
+          );
+          ctx.restore();
+
+          if (i > 0) {
+            ctx.beginPath();
+            ctx.moveTo(topLeft, topH);
+            ctx.lineTo(botLeft, topH + panelH);
+            ctx.strokeStyle = "rgba(243, 220, 155, 0.78)";
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          }
+        });
+      }
 
       // 上部タイトルバー
       const topBarGrad = ctx.createLinearGradient(0, 0, W, 0);
@@ -182,17 +254,15 @@ export default function HsrPartyCardModal({
       topBarGrad.addColorStop(1, "#121a38");
       ctx.fillStyle = topBarGrad;
       ctx.fillRect(0, 0, W, topH);
-
       ctx.fillStyle = "#e4c378";
       ctx.fillRect(0, topH - 2, W, 2);
 
       ctx.fillStyle = "#e4c378";
       ctx.font = `700 11.5px ${NUM_FONT}`;
-      ctx.fillText("HONKAI: STAR RAIL  •  4-PARTY CUT-IN CARD", 28, 30);
-
+      ctx.fillText("HONKAI: STAR RAIL  •  4-PARTY CUT-IN CARD", 28, 32);
       ctx.fillStyle = "#fffdf7";
-      ctx.font = `800 30px ${JP_FONT}`;
-      ctx.fillText(title || "STAR RAIL PARTY", 28, 68);
+      ctx.font = `800 ${isMobile ? 28 : 30}px ${JP_FONT}`;
+      ctx.fillText(title || "STAR RAIL PARTY", 28, isMobile ? 74 : 68);
 
       const totalPartyScore = members.slice(0, 4).reduce((sum, m) => {
         const preset = inferHsrPreset(m);
@@ -208,22 +278,20 @@ export default function HsrPartyCardModal({
       ctx.textAlign = "right";
       ctx.fillStyle = "#9aa7c4";
       ctx.font = `700 11px ${NUM_FONT}`;
-      ctx.fillText("PARTY TOTAL SCORE", W - 28, 28);
-
-      const scoreGrad = ctx.createLinearGradient(0, 32, 0, 74);
+      ctx.fillText("PARTY TOTAL", W - 28, 30);
+      const scoreGrad = ctx.createLinearGradient(0, 34, 0, 78);
       scoreGrad.addColorStop(0, "#ffffff");
       scoreGrad.addColorStop(1, "#f3dc9b");
       ctx.fillStyle = scoreGrad;
-      ctx.font = `700 36px ${NUM_FONT}`;
-      ctx.fillText(`${totalPartyScore.toFixed(1)} pt`, W - 28, 68);
+      ctx.font = `800 ${isMobile ? 32 : 36}px ${NUM_FONT}`;
+      ctx.fillText(`${totalPartyScore.toFixed(1)} pt`, W - 28, isMobile ? 74 : 68);
       ctx.textAlign = "left";
 
-      // 下部フッターバー
+      // 下部バー
       ctx.fillStyle = "#090e21";
       ctx.fillRect(0, H - botH, W, botH);
       ctx.fillStyle = "rgba(216, 180, 103, 0.45)";
       ctx.fillRect(0, H - botH, W, 1.5);
-
       ctx.fillStyle = "#9aa7c4";
       ctx.font = `600 13.5px ${JP_FONT}`;
       ctx.fillText(
@@ -234,7 +302,7 @@ export default function HsrPartyCardModal({
       ctx.textAlign = "right";
       ctx.fillStyle = "#e4c378";
       ctx.font = `700 13.5px ${NUM_FONT}`;
-      ctx.fillText("NSPRODUCE LAB  •  lab.nsproduce.com/hsr", W - 28, H - 20);
+      ctx.fillText("lab.nsproduce.com/hsr", W - 28, H - 20);
       ctx.textAlign = "left";
 
       setRendering(false);
@@ -244,7 +312,7 @@ export default function HsrPartyCardModal({
     return () => {
       cancelled = true;
     };
-  }, [open, player, members, title, hideUid]);
+  }, [open, player, members, title, hideUid, layout]);
 
   if (!open || typeof document === "undefined") return null;
 
@@ -252,7 +320,7 @@ export default function HsrPartyCardModal({
     const canvas = canvasRef.current;
     if (!canvas) return;
     const link = document.createElement("a");
-    link.download = `hsr-party-${Date.now()}.png`;
+    link.download = `hsr-party-${layout}-${Date.now()}.png`;
     link.href = canvas.toDataURL("image/png");
     link.click();
   };
@@ -269,13 +337,34 @@ export default function HsrPartyCardModal({
     >
       <div className="h-modal">
         <div className="h-modal__head">
-          <h3 className="h-panel-title">✦ 4人編成カットインカード（1200×675 PNG）</h3>
-          <button type="button" className="h-btn h-btn--mini" onClick={onClose}>
-            ✕ 閉じる
-          </button>
+          <h3 className="h-panel-title">✦ 4人編成カットインカード</h3>
+          <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+            <div className="h-rank-seg" role="tablist" aria-label="カードサイズ切替">
+              <button
+                type="button"
+                className={layout === "pc" ? "is-active" : ""}
+                onClick={() => setLayout("pc")}
+              >
+                PC版 (横)
+              </button>
+              <button
+                type="button"
+                className={layout === "mobile" ? "is-active" : ""}
+                onClick={() => setLayout("mobile")}
+              >
+                モバイル版 (縦)
+              </button>
+            </div>
+            <button type="button" className="h-btn h-btn--mini" onClick={onClose}>
+              ✕
+            </button>
+          </div>
         </div>
 
-        <canvas ref={canvasRef} className="h-card-preview-canvas" />
+        <canvas
+          ref={canvasRef}
+          className={`h-card-preview-canvas ${layout === "mobile" ? "is-mobile" : ""}`}
+        />
 
         <div className="h-modal__actions">
           <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
