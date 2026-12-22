@@ -24,6 +24,11 @@ export default function manifest(): MetadataRoute.Manifest {
         short_name: "スタレビルド",
         url: "/hsr",
       },
+      {
+        name: "ゼンレスゾーンゼロ ディスクスコア計算機",
+        short_name: "ZZZビルド",
+        url: "/zzz",
+      },
     ],
     icons: [
       {

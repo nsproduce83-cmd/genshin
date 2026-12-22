@@ -8,6 +8,7 @@ export default function LabHeader() {
   const pathname = usePathname();
   const isGenshin = pathname?.startsWith("/genshin");
   const isHsr = pathname?.startsWith("/hsr");
+  const isZzz = pathname?.startsWith("/zzz");
   const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const lastScrollY = useRef(0);
@@ -63,7 +64,8 @@ export default function LabHeader() {
         <nav className="lab-header__nav" aria-label="ラボナビゲーション">
           {isGenshin ? (
             <>
-              <Link href="/hsr">スタレ計算機</Link>
+              <Link href="/hsr">スタレ</Link>
+              <Link href="/zzz">ZZZ</Link>
               <a
                 href="https://genshin.hoyoverse.com/ja/"
                 target="_blank"
@@ -83,7 +85,8 @@ export default function LabHeader() {
             </>
           ) : isHsr ? (
             <>
-              <Link href="/genshin">原神計算機</Link>
+              <Link href="/genshin">原神</Link>
+              <Link href="/zzz">ZZZ</Link>
               <a
                 href="https://hsr.hoyoverse.com/ja-jp/home"
                 target="_blank"
@@ -101,10 +104,32 @@ export default function LabHeader() {
                 チャージ ↗
               </a>
             </>
+          ) : isZzz ? (
+            <>
+              <Link href="/genshin">原神</Link>
+              <Link href="/hsr">スタレ</Link>
+              <a
+                href="https://zenless.hoyoverse.com/ja-jp/main"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="lab-header__main-site"
+              >
+                ZZZ公式 ↗
+              </a>
+              <a
+                href="https://sdk.hoyoverse.com/payment/zzz/index.html#/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="lab-header__main-site"
+              >
+                チャージ ↗
+              </a>
+            </>
           ) : (
             <>
               <Link href="/genshin">原神</Link>
               <Link href="/hsr">スタレ</Link>
+              <Link href="/zzz">ZZZ</Link>
               <a
                 href="https://www.nsproduce.com/"
                 target="_blank"
@@ -147,6 +172,9 @@ export default function LabHeader() {
             </Link>
             <Link href="/hsr" onClick={() => setMenuOpen(false)}>
               崩壊：スターレイル 遺物スコア計算機
+            </Link>
+            <Link href="/zzz" onClick={() => setMenuOpen(false)}>
+              ゼンレスゾーンゼロ ディスクスコア計算機
             </Link>
           </div>
 
@@ -206,7 +234,35 @@ export default function LabHeader() {
             </div>
           )}
 
-          {!isGenshin && !isHsr && (
+          {isZzz && (
+            <div className="lab-mobile-menu__group">
+              <span className="lab-mobile-menu__label">ZZZ LINKS</span>
+              <Link href="/zzz/comments" onClick={() => setMenuOpen(false)}>
+                みんなのコメント・掲示板
+              </Link>
+              <Link href="/zzz/faq" onClick={() => setMenuOpen(false)}>
+                よくある質問・計算式ガイド
+              </Link>
+              <a
+                href="https://zenless.hoyoverse.com/ja-jp/main"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMenuOpen(false)}
+              >
+                ゼンレスゾーンゼロ 公式サイト ↗
+              </a>
+              <a
+                href="https://sdk.hoyoverse.com/payment/zzz/index.html#/"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMenuOpen(false)}
+              >
+                公式チャージセンター ↗
+              </a>
+            </div>
+          )}
+
+          {!isGenshin && !isHsr && !isZzz && (
             <div className="lab-mobile-menu__group">
               <span className="lab-mobile-menu__label">SITE</span>
               <a

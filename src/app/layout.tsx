@@ -102,7 +102,7 @@ gtag('config', '${GA_ID}');`}
         <footer className="lab-footer">
           <div className="lab-footer__inner">
             <p className="lab-footer__disclaimer">
-              ※原神・崩壊：スターレイル関連ツールは HoYoverse（COGNOSPHERE）非公式のファンメイドツールです。
+              ※原神・崩壊：スターレイル・ゼンレスゾーンゼロ関連ツールは HoYoverse（COGNOSPHERE）非公式のファンメイドツールです。
               <br />
               キャラクター・装備データの取得には{" "}
               <a

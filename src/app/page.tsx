@@ -51,7 +51,7 @@ export default function LabHomePage() {
           </Link>
 
           <Link href="/hsr" className="lab-card is-active">
-            <span className="lab-card__tag">NEW / 公開中</span>
+            <span className="lab-card__tag">公開中</span>
             <h2 className="lab-card__title">
               崩壊：スターレイル 遺物スコア＆速度計算機
             </h2>
@@ -61,15 +61,16 @@ export default function LabHomePage() {
             <span className="lab-card__cta">ツールを開く →</span>
           </Link>
 
-          <div className="lab-card is-coming">
-            <span className="lab-card__tag">COMING SOON</span>
+          <Link href="/zzz" className="lab-card is-active">
+            <span className="lab-card__tag">NEW / 公開中</span>
             <h2 className="lab-card__title">
               ゼンレスゾーンゼロ ディスクスコア計算機
             </h2>
             <p className="lab-card__desc">
-              エージェント・音動機・ドライバディスク6枚のスコア判定＆3人編成カットインカード作成ツールを準備中です。
+              UID 入力でエージェント・音動機・ドライバディスク6枚を取得。強攻・異常・撃破・支援自動判定、状態異常ダメ計算、3人編成カットインカード作成に対応。
             </p>
-          </div>
+            <span className="lab-card__cta">ツールを開く →</span>
+          </Link>
         </section>
       </div>
     </main>

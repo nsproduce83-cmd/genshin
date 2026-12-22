@@ -28,6 +28,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
     {
+      url: "https://lab.nsproduce.com/zzz",
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 1.0,
+    },
+    {
+      url: "https://lab.nsproduce.com/zzz/comments",
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.7,
+    },
+    {
+      url: "https://lab.nsproduce.com/zzz/faq",
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
       url: "https://lab.nsproduce.com/genshin/comments",
       lastModified: now,
       changeFrequency: "daily",
