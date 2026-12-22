@@ -8,6 +8,28 @@ const ipLastScanMap = new Map<string, number>();
 
 let cachedFlashModels: { ts: number; models: string[] } | null = null;
 
+function scoreFlashModel(name: string): number {
+  let score = 0;
+  // 安定版（preview / exp / latest 以外）を優先
+  if (!name.includes("preview") && !name.includes("exp") && !name.includes("latest")) {
+    score += 100;
+  } else if (name.includes("latest")) {
+    score += 60;
+  } else if (name.includes("preview")) {
+    score += 40;
+  }
+  // lite より標準 flash をやや優先（どちらも候補に残す）
+  if (!name.includes("lite")) score += 10;
+  // バージョン番号が大きいほど優先
+  const verMatch = name.match(/gemini-(\d+)(?:\.(\d+))?/);
+  if (verMatch) {
+    const major = Number(verMatch[1] ?? 0);
+    const minor = Number(verMatch[2] ?? 0);
+    score += major * 10 + minor;
+  }
+  return score;
+}
+
 async function getAvailableFlashModels(apiKey: string): Promise<string[]> {
   if (cachedFlashModels && Date.now() - cachedFlashModels.ts < 3600_000) {
     return cachedFlashModels.models;
@@ -28,11 +50,15 @@ async function getAvailableFlashModels(apiKey: string): Promise<string[]> {
             !m.name.includes("audio") &&
             !m.name.includes("tts") &&
             !m.name.includes("image") &&
+            !m.name.includes("live") &&
+            !m.name.includes("robotics") &&
+            !m.name.includes("computer-use") &&
+            !m.name.includes("exp") &&
             m.supportedGenerationMethods?.includes("generateContent")
         )
         .map((m) => (m.name ?? "").replace(/^models\//, ""))
-        .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))
-        .slice(0, 3);
+        .sort((a, b) => scoreFlashModel(b) - scoreFlashModel(a))
+        .slice(0, 5);
       if (models.length > 0) {
         cachedFlashModels = { ts: Date.now(), models };
         return models;
@@ -41,7 +67,7 @@ async function getAvailableFlashModels(apiKey: string): Promise<string[]> {
   } catch (e) {
     console.error("[genshin/scan] listModels timeout/error", e);
   }
-  return ["gemini-flash-latest", "gemini-2.5-flash"];
+  return ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest"];
 }
 
 type ParsedScanJson = {
@@ -258,11 +284,12 @@ export async function POST(req: NextRequest) {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: requestBody,
-          signal: AbortSignal.timeout(10_000),
+          signal: AbortSignal.timeout(8_000),
         }
       );
 
     let geminiRes: Response | null = null;
+    let sawRateLimit = false;
     for (const model of modelsToTry) {
       try {
         const res = await callModel(model);
@@ -270,26 +297,35 @@ export async function POST(req: NextRequest) {
           geminiRes = res;
           break;
         }
-        console.error(`[genshin/scan] model=${model} status=${res.status}`);
+        const errSnippet = await res.text().catch(() => "");
+        console.error(
+          `[genshin/scan] model=${model} status=${res.status} body=${errSnippet.slice(0, 200)}`
+        );
         if (res.status === 429) {
-          return NextResponse.json(
-            {
-              error:
-                "現在アクセスが集中しています。少し時間をおいて再度お試しください。",
-            },
-            { status: 429 }
-          );
+          // モデルごとのクォータ上限（limit: 0含む）の可能性があるため、次の候補モデルへフォールバック
+          sawRateLimit = true;
+          continue;
         }
-        if (res.status !== 404 && res.status !== 503 && res.status !== 500) {
-          geminiRes = res;
-          break;
+        if (res.status === 404 || res.status === 503 || res.status === 500) {
+          continue;
         }
+        geminiRes = res;
+        break;
       } catch (e) {
         console.error(`[genshin/scan] model=${model} timeout/error`, e);
       }
     }
 
     if (!geminiRes || !geminiRes.ok) {
+      if (sawRateLimit) {
+        return NextResponse.json(
+          {
+            error:
+              "現在アクセスが集中しています。少し時間をおいて再度お試しください。",
+          },
+          { status: 429 }
+        );
+      }
       return NextResponse.json(
         {
           error:
