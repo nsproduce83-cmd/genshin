@@ -178,29 +178,97 @@ export async function POST(req: NextRequest) {
 - サブステータスは最大4件、パーセント表記がある攻撃力/HP/防御力は必ず atk_pct / hp_pct / def_pct にし、実数は atk_flat / hp_flat / def_flat にしてください。
 - 数値は記号(+や%)を除いた純粋な数値にしてください。`;
 
-    const geminiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                { text: prompt },
-                { inline_data: { mime_type: mimeType, data: imageBase64 } },
-              ],
-            },
+    const requestBody = JSON.stringify({
+      contents: [
+        {
+          parts: [
+            { text: prompt },
+            { inline_data: { mime_type: mimeType, data: imageBase64 } },
           ],
-          generationConfig: {
-            temperature: 0.1,
-            responseMimeType: "application/json",
-          },
-        }),
-      }
-    );
+        },
+      ],
+      generationConfig: {
+        temperature: 0.1,
+        responseMimeType: "application/json",
+      },
+    });
 
-    if (!geminiRes.ok) {
+    const candidateModels = [
+      "gemini-3.8-flash",
+      "gemini-flash-latest",
+      "gemini-3.5-flash",
+      "gemini-3.0-flash",
+      "gemini-2.5-flash",
+    ];
+
+    const callModel = (model: string) =>
+      fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: requestBody,
+        }
+      );
+
+    let geminiRes: Response | null = null;
+    for (const model of candidateModels) {
+      const res = await callModel(model);
+      if (res.ok) {
+        geminiRes = res;
+        break;
+      }
+      console.error(`[genshin/scan] model=${model} status=${res.status}`);
+      if (res.status === 429) {
+        return NextResponse.json(
+          { error: "現在アクセスが集中しています。少し時間をおいて再度お試しください。" },
+          { status: 429 }
+        );
+      }
+      if (res.status !== 404) {
+        geminiRes = res;
+        break;
+      }
+    }
+
+    // 候補モデルがすべて404だった場合、このAPIキーで有効なモデル一覧から自動解決
+    if (!geminiRes) {
+      try {
+        const listRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
+        );
+        if (listRes.ok) {
+          const listData = (await listRes.json()) as {
+            models?: { name?: string; supportedGenerationMethods?: string[] }[];
+          };
+          const flashModels = (listData.models ?? [])
+            .filter(
+              (m) =>
+                m.name?.includes("flash") &&
+                !m.name.includes("audio") &&
+                !m.name.includes("tts") &&
+                m.supportedGenerationMethods?.includes("generateContent")
+            )
+            .map((m) => (m.name ?? "").replace(/^models\//, ""))
+            .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+          const available = flashModels[0];
+          if (available) {
+            const dynRes = await callModel(available);
+            if (dynRes.ok) {
+              geminiRes = dynRes;
+            } else {
+              console.error(
+                `[genshin/scan] dynamic model=${available} status=${dynRes.status}`
+              );
+            }
+          }
+        }
+      } catch (e) {
+        console.error("[genshin/scan] listModels failed", e);
+      }
+    }
+
+    if (!geminiRes || !geminiRes.ok) {
       return NextResponse.json(
         { error: "画像の解析中にエラーが発生しました。時間をおいて再度お試しください。" },
         { status: 502 }
