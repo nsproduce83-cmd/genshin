@@ -514,7 +514,23 @@ export default function ScoreShareCardModal({
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
   const [splashFallback, setSplashFallback] = useState(false);
+  const [previewRankMode, setPreviewRankMode] = useState<
+    "auto" | "normal" | "s" | "ss"
+  >("auto");
+  const [showRankDebug, setShowRankDebug] = useState(false);
   const cardRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const pr = params.get("preview_rank")?.toLowerCase();
+    if (pr === "ss" || pr === "s" || pr === "normal" || pr === "1") {
+      setShowRankDebug(true);
+      if (pr === "ss" || pr === "s" || pr === "normal") {
+        setPreviewRankMode(pr);
+      }
+    }
+  }, []);
 
   const handleCardPointerMove = (e: React.PointerEvent<HTMLElement>) => {
     const el = cardRef.current;
@@ -575,13 +591,23 @@ export default function ScoreShareCardModal({
   const splashUrl = splashFallback
     ? character.iconUrl
     : deriveSplashUrl(character.iconUrl);
-  const totalRank = getTotalRank(totalScore);
+  const realTotalRank = getTotalRank(totalScore);
   const activeRankTier: "normal" | "s" | "ss" =
-    totalRank.tone === "ss"
-      ? "ss"
-      : totalRank.tone === "s"
-        ? "s"
-        : "normal";
+    previewRankMode !== "auto"
+      ? previewRankMode
+      : realTotalRank.tone === "ss"
+        ? "ss"
+        : realTotalRank.tone === "s"
+          ? "s"
+          : "normal";
+  const totalRank =
+    previewRankMode === "ss"
+      ? { rank: "SS", tone: "ss" as const }
+      : previewRankMode === "s"
+        ? { rank: "S", tone: "s" as const }
+        : previewRankMode === "normal"
+          ? { rank: "A", tone: "a" as const }
+          : realTotalRank;
   const basisInfo = SCORE_BASIS_OPTIONS.find((o) => o.id === scoreBasis);
   const basisLabel = basisInfo?.label ?? "攻撃力基準";
 
@@ -1830,6 +1856,24 @@ export default function ScoreShareCardModal({
               </button>
             </div>
           </div>
+
+          {showRankDebug && (
+            <div className="g-card-controls__group">
+              <span className="g-card-controls__label">確認用ランク</span>
+              <div className="g-card-segmented">
+                {(["auto", "normal", "s", "ss"] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    className={previewRankMode === m ? "is-active" : ""}
+                    onClick={() => setPreviewRankMode(m)}
+                  >
+                    {m === "auto" ? "自動" : m === "normal" ? "通常" : m.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <label className="g-card-toggle">
             <input
