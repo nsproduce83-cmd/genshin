@@ -1096,8 +1096,36 @@ body:has(.g-theme) .lab-footer a {
   }
 
   .g-art-card:not(.is-size-pc) .g-art-card__hero-col {
-    min-height: 330px;
+    min-height: 245px;
     padding-top: 2px;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .g-art-card:not(.is-size-pc) .g-art-card__hero-icons {
+    flex: 0 0 auto;
+    align-items: flex-start;
+    padding: 0;
+  }
+
+  .g-art-card:not(.is-size-pc) .g-art-card__talents {
+    gap: 6px;
+  }
+
+  .g-art-card:not(.is-size-pc) .g-art-card__constellations {
+    margin-top: -18px;
+    align-self: flex-start;
+    gap: 4px;
+  }
+
+  .g-art-card:not(.is-size-pc) .g-art-card__const-node {
+    width: 32px;
+    height: 32px;
+  }
+
+  .g-art-card:not(.is-size-pc) .g-art-card__talent-circle {
+    width: 38px;
+    height: 38px;
   }
 }
 
@@ -6038,8 +6066,36 @@ body:has(.g-char-dock) .lab-footer {
 }
 
 .g-art-card.is-size-mobile .g-art-card__hero-col {
-  min-height: 330px;
+  min-height: 245px;
   padding-top: 2px;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.g-art-card.is-size-mobile .g-art-card__hero-icons {
+  flex: 0 0 auto;
+  align-items: flex-start;
+  padding: 0;
+}
+
+.g-art-card.is-size-mobile .g-art-card__talents {
+  gap: 6px;
+}
+
+.g-art-card.is-size-mobile .g-art-card__constellations {
+  margin-top: -18px;
+  align-self: flex-start;
+  gap: 4px;
+}
+
+.g-art-card.is-size-mobile .g-art-card__const-node {
+  width: 32px;
+  height: 32px;
+}
+
+.g-art-card.is-size-mobile .g-art-card__talent-circle {
+  width: 38px;
+  height: 38px;
 }
 
 .g-art-card.is-size-mobile .g-art-card__sub-grid {
