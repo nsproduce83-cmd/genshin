@@ -1,10 +1,51 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { GenshinArtifact, StatItem } from "@/libs/genshin/types";
 
+export const maxDuration = 30;
+
 const RATE_LIMIT_MS = 8_000;
 const ipLastScanMap = new Map<string, number>();
 
+let cachedFlashModels: { ts: number; models: string[] } | null = null;
+
+async function getAvailableFlashModels(apiKey: string): Promise<string[]> {
+  if (cachedFlashModels && Date.now() - cachedFlashModels.ts < 3600_000) {
+    return cachedFlashModels.models;
+  }
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
+      { signal: AbortSignal.timeout(5000) }
+    );
+    if (res.ok) {
+      const data = (await res.json()) as {
+        models?: { name?: string; supportedGenerationMethods?: string[] }[];
+      };
+      const models = (data.models ?? [])
+        .filter(
+          (m) =>
+            m.name?.includes("flash") &&
+            !m.name.includes("audio") &&
+            !m.name.includes("tts") &&
+            !m.name.includes("image") &&
+            m.supportedGenerationMethods?.includes("generateContent")
+        )
+        .map((m) => (m.name ?? "").replace(/^models\//, ""))
+        .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))
+        .slice(0, 3);
+      if (models.length > 0) {
+        cachedFlashModels = { ts: Date.now(), models };
+        return models;
+      }
+    }
+  } catch (e) {
+    console.error("[genshin/scan] listModels timeout/error", e);
+  }
+  return ["gemini-flash-latest", "gemini-2.5-flash"];
+}
+
 type ParsedScanJson = {
+  isGenshinArtifact?: boolean;
   slot?: string;
   setName?: string;
   level?: number;
@@ -161,10 +202,24 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const prompt = `あなたは原神の聖遺物詳細画面を読み取る専用パーサーです。
-画像に写っている聖遺物1部位の情報を正確に読み取り、必ず次のJSON形式のみで返答してください（説明文やマークダウン記法は不要）。
+    const allowedMimes = new Set(["image/jpeg", "image/png", "image/webp"]);
+    if (!allowedMimes.has(mimeType)) {
+      return NextResponse.json(
+        { error: "JPG / PNG / WebP 形式の画像のみ読み取りできます。" },
+        { status: 400 }
+      );
+    }
 
+    const prompt = `あなたは原神（Genshin Impact）の聖遺物詳細画面のみを読み取る専用パーサーです。
+まず最初に、画像が「原神の聖遺物ステータス詳細画面（生の花・死の羽・時の砂・空の杯・理の冠のいずれかの強化・詳細画面）」であるかを厳密に判定してください。
+
+【重要ルール】
+- 人物・風景・動物・書類・チャット・別ゲーム・イラストなど、原神の聖遺物詳細画面ではない場合は、数値を一切推測せず即座に次のJSONのみを返してください：
+{"isGenshinArtifact": false}
+
+- 原神の聖遺物詳細画面である場合のみ、次のJSON形式で返答してください（説明文やマークダウン記法は不要）：
 {
+  "isGenshinArtifact": true,
   "slot": "flower" | "plume" | "sands" | "goblet" | "circlet",
   "setName": "聖遺物セット名（日本語）",
   "level": 20,
@@ -188,18 +243,13 @@ export async function POST(req: NextRequest) {
         },
       ],
       generationConfig: {
-        temperature: 0.1,
+        temperature: 0.0,
+        maxOutputTokens: 320,
         responseMimeType: "application/json",
       },
     });
 
-    const candidateModels = [
-      "gemini-3.8-flash",
-      "gemini-flash-latest",
-      "gemini-3.5-flash",
-      "gemini-3.0-flash",
-      "gemini-2.5-flash",
-    ];
+    const modelsToTry = await getAvailableFlashModels(apiKey);
 
     const callModel = (model: string) =>
       fetch(
@@ -208,80 +258,43 @@ export async function POST(req: NextRequest) {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: requestBody,
+          signal: AbortSignal.timeout(10_000),
         }
       );
 
     let geminiRes: Response | null = null;
-    const triedModels = new Set<string>();
-    for (const model of candidateModels) {
-      triedModels.add(model);
-      const res = await callModel(model);
-      if (res.ok) {
-        geminiRes = res;
-        break;
-      }
-      console.error(`[genshin/scan] model=${model} status=${res.status}`);
-      if (res.status === 429) {
-        return NextResponse.json(
-          { error: "現在アクセスが集中しています。少し時間をおいて再度お試しください。" },
-          { status: 429 }
-        );
-      }
-      // 404（モデル非存在）や 503/500（一時混雑）は別モデルへ自動フォールバック
-      if (res.status !== 404 && res.status !== 503 && res.status !== 500) {
-        geminiRes = res;
-        break;
-      }
-    }
-
-    // 候補モデルが失敗した場合、このAPIキーで有効な別flashモデル一覧から上位3件まで順に試行
-    if (!geminiRes) {
+    for (const model of modelsToTry) {
       try {
-        const listRes = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
-        );
-        if (listRes.ok) {
-          const listData = (await listRes.json()) as {
-            models?: { name?: string; supportedGenerationMethods?: string[] }[];
-          };
-          const flashModels = (listData.models ?? [])
-            .filter(
-              (m) =>
-                m.name?.includes("flash") &&
-                !m.name.includes("audio") &&
-                !m.name.includes("tts") &&
-                m.supportedGenerationMethods?.includes("generateContent")
-            )
-            .map((m) => (m.name ?? "").replace(/^models\//, ""))
-            .filter((name) => !triedModels.has(name))
-            .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))
-            .slice(0, 3);
-
-          for (const dynamicModel of flashModels) {
-            const dynRes = await callModel(dynamicModel);
-            if (dynRes.ok) {
-              geminiRes = dynRes;
-              break;
-            }
-            console.error(
-              `[genshin/scan] dynamic model=${dynamicModel} status=${dynRes.status}`
-            );
-            if (dynRes.status === 429) {
-              return NextResponse.json(
-                { error: "現在アクセスが集中しています。少し時間をおいて再度お試しください。" },
-                { status: 429 }
-              );
-            }
-          }
+        const res = await callModel(model);
+        if (res.ok) {
+          geminiRes = res;
+          break;
+        }
+        console.error(`[genshin/scan] model=${model} status=${res.status}`);
+        if (res.status === 429) {
+          return NextResponse.json(
+            {
+              error:
+                "現在アクセスが集中しています。少し時間をおいて再度お試しください。",
+            },
+            { status: 429 }
+          );
+        }
+        if (res.status !== 404 && res.status !== 503 && res.status !== 500) {
+          geminiRes = res;
+          break;
         }
       } catch (e) {
-        console.error("[genshin/scan] listModels failed", e);
+        console.error(`[genshin/scan] model=${model} timeout/error`, e);
       }
     }
 
     if (!geminiRes || !geminiRes.ok) {
       return NextResponse.json(
-        { error: "画像の解析中にエラーが発生しました。時間をおいて再度お試しください。" },
+        {
+          error:
+            "画像の解析中にエラーが発生しました。時間をおいて再度お試しください。",
+        },
         { status: 502 }
       );
     }
@@ -301,6 +314,18 @@ export async function POST(req: NextRequest) {
       .trim();
 
     const parsed = JSON.parse(jsonStr) as ParsedScanJson;
+
+    if (parsed.isGenshinArtifact === false) {
+      return NextResponse.json(
+        {
+          notArtifact: true,
+          error:
+            "原神の聖遺物画面と判定できなかったため解析を中止しました。聖遺物の詳細画面を撮影・選択してください。",
+        },
+        { status: 422 }
+      );
+    }
+
     const slotInfo =
       SLOT_MAP[(parsed.slot ?? "").toLowerCase()] ?? SLOT_MAP.flower;
 
@@ -308,6 +333,17 @@ export async function POST(req: NextRequest) {
       .map(normalizeSubstat)
       .filter((s): s is StatItem => Boolean(s))
       .slice(0, 4);
+
+    if (substats.length === 0) {
+      return NextResponse.json(
+        {
+          notArtifact: true,
+          error:
+            "聖遺物のサブステータスが検出できなかったため解析を中止しました。ステータス部分がはっきり写る画像を選択してください。",
+        },
+        { status: 422 }
+      );
+    }
 
     const artifact: GenshinArtifact = {
       slot: slotInfo.slot,

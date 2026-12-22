@@ -36,17 +36,31 @@ const DEFAULT_SUBSTATS: StatItem[] = [
   { propId: "FIGHT_PROP_CHARGE_EFFICIENCY", label: "元チャ効率%", value: 0, isPercent: true },
 ];
 
-/** 送信前にクライアント側で長辺1280px・JPEGへ軽量圧縮 */
+/** 送信前に形式・解像度・比率をチェックしつつ長辺1280px・JPEGへ軽量圧縮 */
 function compressImageToBase64(
   file: File
 ): Promise<{ base64: string; dataUrl: string; mimeType: string }> {
   return new Promise((resolve, reject) => {
+    const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+    if (file.type && !allowedTypes.has(file.type)) {
+      return reject(new Error("INVALID_TYPE"));
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      return reject(new Error("TOO_LARGE"));
+    }
     const reader = new FileReader();
     reader.onerror = () => reject(new Error("read failed"));
     reader.onload = () => {
       const img = new Image();
       img.onerror = () => reject(new Error("decode failed"));
       img.onload = () => {
+        if (img.width < 180 || img.height < 180) {
+          return reject(new Error("TOO_SMALL"));
+        }
+        const ratio = Math.max(img.width / img.height, img.height / img.width);
+        if (ratio > 4.2) {
+          return reject(new Error("BAD_ASPECT"));
+        }
         const maxSide = 1280;
         const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
         const w = Math.max(1, Math.round(img.width * scale));
@@ -87,18 +101,29 @@ export default function ArtifactScannerSection() {
       const { base64, dataUrl, mimeType } = await compressImageToBase64(file);
       setPreviewUrl(dataUrl);
 
-      const res = await fetch("/api/genshin/scan", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ imageBase64: base64, mimeType }),
-      });
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 25_000);
+      let res: Response;
+      try {
+        res = await fetch("/api/genshin/scan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ imageBase64: base64, mimeType }),
+          signal: controller.signal,
+        });
+      } finally {
+        window.clearTimeout(timeoutId);
+      }
       const data = (await res.json()) as {
         artifact?: GenshinArtifact;
         error?: string;
-        needsApiKey?: boolean;
+        notArtifact?: boolean;
       };
 
       if (!res.ok) {
+        if (data.notArtifact) {
+          setPreviewUrl(null);
+        }
         setError(data.error || "画像の読み取りに失敗しました。");
         return;
       }
@@ -117,8 +142,20 @@ export default function ArtifactScannerSection() {
         }
         setSubstats(padded.slice(0, 4));
       }
-    } catch {
-      setError("画像の処理に失敗しました。別の画像でお試しください。");
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setError("解析がタイムアウトしました。時間をおいて再度お試しください。");
+      } else if (err instanceof Error && err.message === "INVALID_TYPE") {
+        setError("JPG / PNG / WebP 形式の画像のみ対応しています。");
+      } else if (err instanceof Error && err.message === "TOO_LARGE") {
+        setError("画像サイズが大きすぎます（15MB以下にしてください）。");
+      } else if (err instanceof Error && err.message === "TOO_SMALL") {
+        setError("画像が小さすぎるため解析を中止しました。");
+      } else if (err instanceof Error && err.message === "BAD_ASPECT") {
+        setError("細長すぎる画像のため解析を中止しました。聖遺物画面を選択してください。");
+      } else {
+        setError("画像の処理に失敗しました。別の画像でお試しください。");
+      }
     } finally {
       setScanning(false);
     }
