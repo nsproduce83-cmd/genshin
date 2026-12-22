@@ -102,7 +102,7 @@ gtag('config', '${GA_ID}');`}
         <footer className="lab-footer">
           <div className="lab-footer__inner">
             <p className="lab-footer__disclaimer">
-              ※原神関連ツールは HoYoverse（COGNOSPHERE）非公式のファンメイドツールです。キャラクター・装備データの取得には{" "}
+              ※原神・崩壊：スターレイル関連ツールは HoYoverse（COGNOSPHERE）非公式のファンメイドツールです。キャラクター・装備データの取得には{" "}
               <a
                 href="https://enka.network/"
                 target="_blank"
@@ -110,7 +110,7 @@ gtag('config', '${GA_ID}');`}
               >
                 Enka.Network
               </a>{" "}
-              API を利用しています。
+              および Mihomo API（StarRailRes）を利用しています。
             </p>
             <p className="lab-footer__copy">
               &copy; {new Date().getFullYear()}{" "}

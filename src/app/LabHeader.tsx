@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 export default function LabHeader() {
   const pathname = usePathname();
   const isGenshin = pathname?.startsWith("/genshin");
+  const isHsr = pathname?.startsWith("/hsr");
   const [hidden, setHidden] = useState(false);
   const lastScrollY = useRef(0);
 
@@ -67,9 +68,29 @@ export default function LabHeader() {
                 チャージ ↗
               </a>
             </>
+          ) : isHsr ? (
+            <>
+              <a
+                href="https://hsr.hoyoverse.com/ja-jp/home"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="lab-header__main-site"
+              >
+                スタレ公式 ↗
+              </a>
+              <a
+                href="https://sdk.hoyoverse.com/payment/hsr/index.html#/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="lab-header__main-site"
+              >
+                チャージ ↗
+              </a>
+            </>
           ) : (
             <>
-              <Link href="/genshin">原神計算機</Link>
+              <Link href="/genshin">原神</Link>
+              <Link href="/hsr">スタレ</Link>
               <a
                 href="https://www.nsproduce.com/"
                 target="_blank"

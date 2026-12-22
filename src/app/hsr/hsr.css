@@ -2,6 +2,23 @@
    崩壊：スターレイル（/hsr）専用 星穹コスモス＆シャンパンゴールドテーマ
    ========================================================= */
 
+body:has(.h-theme) .lab-header {
+  background: rgba(11, 15, 31, 0.84);
+  border-bottom: 1px solid rgba(216, 180, 103, 0.28);
+}
+
+body:has(.h-theme) .lab-footer {
+  position: relative;
+  z-index: 1;
+  background: rgba(10, 14, 28, 0.9);
+  border-top: 1px solid rgba(216, 180, 103, 0.26);
+  color: #9aa7c4;
+}
+
+body:has(.h-theme) .lab-footer a {
+  color: #e4c378;
+}
+
 .h-theme {
   --h-bg: #0c1021;
   --h-surface: rgba(18, 24, 46, 0.86);
