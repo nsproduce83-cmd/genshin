@@ -212,7 +212,9 @@ export async function POST(req: NextRequest) {
       );
 
     let geminiRes: Response | null = null;
+    const triedModels = new Set<string>();
     for (const model of candidateModels) {
+      triedModels.add(model);
       const res = await callModel(model);
       if (res.ok) {
         geminiRes = res;
@@ -225,13 +227,14 @@ export async function POST(req: NextRequest) {
           { status: 429 }
         );
       }
-      if (res.status !== 404) {
+      // 404（モデル非存在）や 503/500（一時混雑）は別モデルへ自動フォールバック
+      if (res.status !== 404 && res.status !== 503 && res.status !== 500) {
         geminiRes = res;
         break;
       }
     }
 
-    // 候補モデルがすべて404だった場合、このAPIキーで有効なモデル一覧から自動解決
+    // 候補モデルが失敗した場合、このAPIキーで有効な別flashモデル一覧から上位3件まで順に試行
     if (!geminiRes) {
       try {
         const listRes = await fetch(
@@ -250,15 +253,23 @@ export async function POST(req: NextRequest) {
                 m.supportedGenerationMethods?.includes("generateContent")
             )
             .map((m) => (m.name ?? "").replace(/^models\//, ""))
-            .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
-          const available = flashModels[0];
-          if (available) {
-            const dynRes = await callModel(available);
+            .filter((name) => !triedModels.has(name))
+            .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))
+            .slice(0, 3);
+
+          for (const dynamicModel of flashModels) {
+            const dynRes = await callModel(dynamicModel);
             if (dynRes.ok) {
               geminiRes = dynRes;
-            } else {
-              console.error(
-                `[genshin/scan] dynamic model=${available} status=${dynRes.status}`
+              break;
+            }
+            console.error(
+              `[genshin/scan] dynamic model=${dynamicModel} status=${dynRes.status}`
+            );
+            if (dynRes.status === 429) {
+              return NextResponse.json(
+                { error: "現在アクセスが集中しています。少し時間をおいて再度お試しください。" },
+                { status: 429 }
               );
             }
           }
