@@ -345,7 +345,7 @@ export default function HsrShareCardModal({
           ctx.rect(12, 12, W - 24, heroH);
           ctx.clip();
           // HSR立ち絵の上部余白を軽く逃がしつつ全身〜上半身をたっぷり見せる
-          ctx.drawImage(portrait, W / 2 - dw / 2, -20, dw, dh);
+          ctx.drawImage(portrait, W * 0.46 - dw / 2, -20, dw, dh);
           ctx.restore();
 
           // 下のフェードをかなり下げて（y=470〜660）見える領域を大幅に拡大

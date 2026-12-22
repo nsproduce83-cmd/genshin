@@ -356,7 +356,7 @@ export default function ZzzShareCardModal({
           ctx.beginPath();
           ctx.rect(0, 0, W, heroH);
           ctx.clip();
-          ctx.drawImage(portrait, W * 0.56 - dw / 2, 22, dw, dh);
+          ctx.drawImage(portrait, W * 0.48 - dw / 2, 22, dw, dh);
           ctx.restore();
 
           const botFade = ctx.createLinearGradient(0, 240, 0, heroH);

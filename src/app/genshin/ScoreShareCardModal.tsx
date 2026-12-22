@@ -722,7 +722,7 @@ export default function ScoreShareCardModal({
           ctx.beginPath();
           ctx.rect(0, 0, W, heroH);
           ctx.clip();
-          ctx.drawImage(bgArtImg, W * 0.54 - dw / 2, 42, dw, dh);
+          ctx.drawImage(bgArtImg, W * 0.48 - dw / 2, 42, dw, dh);
           ctx.restore();
 
           const botFade = ctx.createLinearGradient(0, 240, 0, heroH);
