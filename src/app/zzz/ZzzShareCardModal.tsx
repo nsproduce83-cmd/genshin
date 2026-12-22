@@ -301,8 +301,8 @@ export default function ZzzShareCardModal({
       if (cancelled) return;
 
       const isMobile = layout === "mobile";
-      const W = isMobile ? 750 : 1200;
-      const H = isMobile ? 1280 : 675;
+      const W = isMobile ? 820 : 1440;
+      const H = isMobile ? 1460 : 860;
       canvas.width = W;
       canvas.height = H;
 
@@ -322,7 +322,7 @@ export default function ZzzShareCardModal({
 
       const bg = ctx.createLinearGradient(0, 0, W, H);
       bg.addColorStop(0, "#0b0c10");
-      bg.addColorStop(0.55, "#14161e");
+      bg.addColorStop(0.55, "#151721");
       bg.addColorStop(1, "#090a0e");
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
@@ -336,20 +336,19 @@ export default function ZzzShareCardModal({
 
       if (isMobile) {
         // =====================================================
-        // モバイル版（縦長 750×1280）
+        // モバイル版（縦長 820×1460）：大文字＆高視認性レイアウト
         // =====================================================
-        const heroH = 420;
-        const glow = ctx.createRadialGradient(W / 2, 200, 30, W / 2, 200, 340);
+        const heroH = 440;
+        const glow = ctx.createRadialGradient(W / 2, 210, 30, W / 2, 210, 360);
         glow.addColorStop(0, `${elemColor}48`);
         glow.addColorStop(1, "rgba(11, 12, 16, 0)");
         ctx.fillStyle = glow;
         ctx.fillRect(0, 0, W, heroH + 60);
 
         if (portrait) {
-          // ZZZの立ち絵は全身縦長のため、顔（上部）が切れないよう上寄せ＆横幅基準で配置
           const scale = Math.max(
             (W * 0.95) / portrait.width,
-            (heroH * 1.12) / portrait.height
+            (heroH * 1.1) / portrait.height
           );
           const dw = portrait.width * scale;
           const dh = portrait.height * scale;
@@ -357,8 +356,7 @@ export default function ZzzShareCardModal({
           ctx.beginPath();
           ctx.rect(0, 0, W, heroH);
           ctx.clip();
-          // 頭頂〜顔が上部タイトルのすぐ下（中央〜やや右寄り）に収まるよう上寄せ配置
-          ctx.drawImage(portrait, W * 0.56 - dw / 2, 16, dw, dh);
+          ctx.drawImage(portrait, W * 0.56 - dw / 2, 22, dw, dh);
           ctx.restore();
 
           const botFade = ctx.createLinearGradient(0, 240, 0, heroH);
@@ -367,85 +365,73 @@ export default function ZzzShareCardModal({
           botFade.addColorStop(1, "rgba(11, 12, 16, 1)");
           ctx.fillStyle = botFade;
           ctx.fillRect(0, 240, W, heroH - 240);
-        } else {
-          ctx.save();
-          ctx.strokeStyle = `${elemColor}66`;
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(W / 2, 210, 110, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.fillStyle = `${elemColor}22`;
-          ctx.fill();
-          ctx.fillStyle = elemColor;
-          ctx.font = `800 84px ${JP_FONT}`;
-          ctx.textAlign = "center";
-          ctx.fillText(agent.name.slice(0, 1), W / 2, 240);
-          ctx.textAlign = "left";
-          ctx.restore();
         }
 
-        const topFade = ctx.createLinearGradient(0, 0, 0, 96);
-        topFade.addColorStop(0, "rgba(11, 12, 16, 0.78)");
+        const topFade = ctx.createLinearGradient(0, 0, 0, 110);
+        topFade.addColorStop(0, "rgba(11, 12, 16, 0.82)");
         topFade.addColorStop(1, "rgba(11, 12, 16, 0)");
         ctx.fillStyle = topFade;
-        ctx.fillRect(0, 0, W, 96);
+        ctx.fillRect(0, 0, W, 110);
 
         ctx.fillStyle = "#d4ff00";
-        ctx.fillRect(28, 28, 5, 64);
+        ctx.fillRect(30, 30, 6, 72);
         ctx.fillStyle = "#d4ff00";
-        ctx.font = `700 13px ${NUM_FONT}`;
-        ctx.fillText(
-          `ZENLESS ZONE ZERO  /  ${agent.elementLabel} • ${agent.specialtyLabel}`,
-          44,
-          44
-        );
-        ctx.fillStyle = "#ffffff";
-        ctx.font = `800 38px ${JP_FONT}`;
-        ctx.fillText(agent.name, 44, 88);
-        ctx.fillStyle = "#d1d5db";
         ctx.font = `700 15px ${NUM_FONT}`;
         ctx.fillText(
+          `${agent.elementLabel} • ${agent.specialtyLabel}`,
+          48,
+          48
+        );
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `900 44px ${JP_FONT}`;
+        ctx.fillText(agent.name, 48, 96);
+        ctx.fillStyle = "#d1d5db";
+        ctx.font = `700 17px ${NUM_FONT}`;
+        ctx.fillText(
           `Lv.${agent.level}   M${agent.mindscape}   CORE ${["-", "A", "B", "C", "D", "E", "F"][agent.coreLevel] ?? "F"}`,
-          44,
-          118
+          48,
+          128
         );
 
         // スコアカード
-        drawRoundedRect(ctx, 26, 340, W - 52, 134, 14);
+        drawRoundedRect(ctx, 28, 354, W - 56, 146, 16);
         ctx.fillStyle = "rgba(18, 20, 27, 0.95)";
         ctx.fill();
-        ctx.strokeStyle = isSS ? "rgba(212, 255, 0, 0.85)" : "rgba(212, 255, 0, 0.42)";
-        ctx.lineWidth = isSS ? 2 : 1.2;
+        ctx.strokeStyle = isSS ? "rgba(212, 255, 0, 0.88)" : "rgba(212, 255, 0, 0.45)";
+        ctx.lineWidth = isSS ? 2.2 : 1.4;
         ctx.stroke();
 
         ctx.fillStyle = "#d4ff00";
-        ctx.font = `700 12px ${NUM_FONT}`;
-        ctx.fillText(`DRIVE DISC SCORE (${basisLabel})`, 46, 368);
+        ctx.font = `800 15px ${JP_FONT}`;
+        ctx.fillText(`総合スコア（${basisLabel}）`, 48, 386);
 
         ctx.fillStyle = "#d4ff00";
-        ctx.font = `800 62px ${NUM_FONT}`;
+        ctx.font = `900 70px ${NUM_FONT}`;
         const sTxt = totalScore.toFixed(1);
-        ctx.fillText(sTxt, 46, 444);
+        ctx.fillText(sTxt, 48, 468);
         const sW = ctx.measureText(sTxt).width;
         ctx.fillStyle = "#ffffff";
-        ctx.font = `700 22px ${NUM_FONT}`;
-        ctx.fillText("pt", 54 + sW, 442);
+        ctx.font = `700 24px ${NUM_FONT}`;
+        ctx.fillText("pt", 58 + sW, 466);
 
-        drawRoundedRect(ctx, W - 134, 378, 88, 66, 12);
-        ctx.fillStyle = isSS ? "#d4ff00" : elemColor;
+        drawRoundedRect(ctx, W - 146, 392, 96, 74, 14);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.78)";
         ctx.fill();
-        ctx.fillStyle = "#0b0c10";
-        ctx.font = `800 32px ${NUM_FONT}`;
+        ctx.strokeStyle = isSS ? "#d4ff00" : elemColor;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.fillStyle = isSS ? "#d4ff00" : "#ffffff";
+        ctx.font = `900 38px ${NUM_FONT}`;
         ctx.textAlign = "center";
-        ctx.fillText(totalRank.rank, W - 90, 422);
+        ctx.fillText(totalRank.rank, W - 98, 442);
         ctx.textAlign = "left";
 
         // ステータス＆音動機
-        drawRoundedRect(ctx, 26, 488, W - 52, 178, 14);
-        ctx.fillStyle = "rgba(16, 18, 25, 0.94)";
+        drawRoundedRect(ctx, 28, 514, W - 56, 214, 16);
+        ctx.fillStyle = "rgba(16, 18, 25, 0.95)";
         ctx.fill();
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+        ctx.lineWidth = 1.2;
         ctx.stroke();
 
         const mStats: [string, string][] = [
@@ -459,59 +445,59 @@ export default function ZzzShareCardModal({
         mStats.forEach(([k, v], i) => {
           const col = i % 3;
           const row = Math.floor(i / 3);
-          const sx = 46 + col * 224;
-          const sy = 516 + row * 48;
+          const sx = 48 + col * 246;
+          const sy = 548 + row * 56;
           const isHi = k === "CRIT" || k === "AP";
-          drawZzzStatIcon(ctx, sx + 5, sy - 4, k, isHi ? "#d4ff00" : "#cbd5e1");
+          drawZzzStatIcon(ctx, sx + 6, sy - 5, k, isHi ? "#d4ff00" : "#cbd5e1");
           ctx.fillStyle = "#cbd5e1";
-          ctx.font = `700 12px ${NUM_FONT}`;
-          ctx.fillText(k, sx + 16, sy);
+          ctx.font = `700 14px ${NUM_FONT}`;
+          ctx.fillText(k, sx + 18, sy);
           ctx.fillStyle = isHi ? "#d4ff00" : "#ffffff";
-          ctx.font = `800 18.5px ${NUM_FONT}`;
-          ctx.fillText(v, sx, sy + 23);
+          ctx.font = `800 21px ${NUM_FONT}`;
+          ctx.fillText(v, sx, sy + 27);
         });
 
         if (agent.weapon) {
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
           ctx.beginPath();
-          ctx.moveTo(44, 602);
-          ctx.lineTo(W - 44, 602);
+          ctx.moveTo(46, 650);
+          ctx.lineTo(W - 46, 650);
           ctx.stroke();
 
           if (wImg) {
             ctx.save();
-            drawRoundedRect(ctx, 26, 602, W - 52, 64, 14);
+            drawRoundedRect(ctx, 28, 650, W - 56, 78, 16);
             ctx.clip();
             ctx.globalAlpha = 0.88;
-            ctx.drawImage(wImg, 30, 594, 86, 86);
-            const wFade = ctx.createLinearGradient(74, 602, 134, 602);
+            ctx.drawImage(wImg, 32, 642, 96, 96);
+            const wFade = ctx.createLinearGradient(82, 650, 148, 650);
             wFade.addColorStop(0, "rgba(16, 18, 25, 0)");
             wFade.addColorStop(1, "rgba(16, 18, 25, 0.96)");
             ctx.fillStyle = wFade;
-            ctx.fillRect(74, 602, 62, 64);
+            ctx.fillRect(82, 650, 68, 78);
             ctx.restore();
           }
-          const wx = wImg ? 116 : 44;
+          const wx = wImg ? 126 : 48;
           ctx.fillStyle = "#d4ff00";
-          ctx.font = `700 12px ${NUM_FONT}`;
+          ctx.font = `700 14px ${NUM_FONT}`;
           ctx.fillText(
             `音動機  •  Lv.${agent.weapon.level}  •  ★${agent.weapon.star}`,
             wx,
-            628
+            680
           );
           ctx.fillStyle = "#ffffff";
-          ctx.font = `800 16.5px ${JP_FONT}`;
-          ctx.fillText(agent.weapon.name.slice(0, 24), wx, 652);
+          ctx.font = `800 19px ${JP_FONT}`;
+          ctx.fillText(agent.weapon.name.slice(0, 24), wx, 708);
         }
 
-        // ドライバディスク6枚（背景埋め込みアート＋進捗ゲージバー付き・2列×3行）
+        // ドライバディスク6枚（2列×3行・大判＆大文字）
         agent.discs.slice(0, 6).forEach((disc, idx) => {
           const col = idx % 2;
           const row = Math.floor(idx / 2);
-          const rw = 342;
-          const rh = 172;
-          const rx = 26 + col * (rw + 14);
-          const ry = 682 + row * (rh + 12);
+          const rw = 374;
+          const rh = 204;
+          const rx = 28 + col * (rw + 16);
+          const ry = 744 + row * (rh + 14);
           const pScore = calcZzzDiscScore(disc, scoreBasis);
           const pRank = getZzzDiscRank(pScore);
           const pAccent =
@@ -523,301 +509,272 @@ export default function ZzzShareCardModal({
                   ? "#38bdf8"
                   : "#9ca3af";
           const dImg = discImgs[idx];
-          const headX = rx + 70;
+          const headX = rx + 80;
 
-          drawRoundedRect(ctx, rx, ry, rw, rh, 14);
+          drawRoundedRect(ctx, rx, ry, rw, rh, 16);
           ctx.fillStyle = "rgba(18, 20, 27, 0.94)";
           ctx.fill();
 
           ctx.save();
-          drawRoundedRect(ctx, rx, ry, rw, rh, 14);
+          drawRoundedRect(ctx, rx, ry, rw, rh, 16);
           ctx.clip();
           ctx.globalAlpha = 0.82;
           if (dImg) {
-            ctx.drawImage(dImg, rx - 8, ry - 10, 94, 94);
+            ctx.drawImage(dImg, rx - 8, ry - 10, 108, 108);
           } else {
-            drawFallbackDisc(ctx, rx + 36, ry + 34, 40, pAccent);
+            drawFallbackDisc(ctx, rx + 40, ry + 38, 44, pAccent);
           }
-          const dFade = ctx.createRadialGradient(rx + 32, ry + 32, 16, rx + 32, ry + 32, 90);
+          const dFade = ctx.createRadialGradient(rx + 36, ry + 36, 18, rx + 36, ry + 36, 102);
           dFade.addColorStop(0, "rgba(18, 20, 27, 0)");
           dFade.addColorStop(1, "rgba(18, 20, 27, 0.96)");
           ctx.fillStyle = dFade;
-          ctx.fillRect(rx, ry, 108, 98);
+          ctx.fillRect(rx, ry, 120, 110);
           ctx.restore();
 
-          drawRoundedRect(ctx, rx, ry, rw, rh, 14);
+          drawRoundedRect(ctx, rx, ry, rw, rh, 16);
           ctx.strokeStyle =
             pRank.tone === "ss"
               ? "rgba(212, 255, 0, 0.65)"
-              : "rgba(255, 255, 255, 0.14)";
-          ctx.lineWidth = 1;
+              : "rgba(255, 255, 255, 0.16)";
+          ctx.lineWidth = 1.2;
           ctx.stroke();
 
           ctx.fillStyle = "#d4ff00";
-          ctx.font = `800 12.5px ${NUM_FONT}`;
-          ctx.fillText(disc.slotLabel, headX, ry + 26);
+          ctx.font = `800 13.5px ${NUM_FONT}`;
+          ctx.fillText(disc.slotLabel, headX, ry + 29);
 
-          drawRoundedRect(ctx, headX + 44, ry + 13, 32, 16, 4);
+          drawRoundedRect(ctx, headX + 60, ry + 15, 36, 18, 5);
           ctx.fillStyle = "rgba(0,0,0,0.82)";
           ctx.fill();
           ctx.fillStyle = "#ffffff";
-          ctx.font = `800 10.5px ${NUM_FONT}`;
+          ctx.font = `800 11.5px ${NUM_FONT}`;
           ctx.textAlign = "center";
-          ctx.fillText(`+${disc.level}`, headX + 60, ry + 25);
+          ctx.fillText(`+${disc.level}`, headX + 78, ry + 28);
           ctx.textAlign = "left";
 
           ctx.textAlign = "right";
           ctx.fillStyle = pAccent;
-          ctx.font = `900 16px ${NUM_FONT}`;
-          ctx.fillText(`${pScore.toFixed(1)} ${pRank.rank}`, rx + rw - 14, ry + 28);
+          ctx.font = `900 18px ${NUM_FONT}`;
+          ctx.fillText(`${pScore.toFixed(1)} ${pRank.rank}`, rx + rw - 16, ry + 32);
           ctx.textAlign = "left";
 
           ctx.fillStyle = "#ffffff";
-          ctx.font = `800 15px ${JP_FONT}`;
-          ctx.fillText(disc.mainStat.label.slice(0, 7), headX, ry + 51);
+          ctx.font = `800 17px ${JP_FONT}`;
+          ctx.fillText(disc.mainStat.label.slice(0, 7), headX, ry + 57);
           ctx.textAlign = "right";
           ctx.fillStyle = "#d4ff00";
-          ctx.font = `800 16px ${NUM_FONT}`;
-          ctx.fillText(disc.mainStat.display, rx + rw - 14, ry + 51);
+          ctx.font = `800 18.5px ${NUM_FONT}`;
+          ctx.fillText(disc.mainStat.display, rx + rw - 16, ry + 57);
           ctx.textAlign = "left";
 
           disc.substats.slice(0, 4).forEach((sub, si) => {
-            const sy = ry + 84 + si * 20;
+            const sy = ry + 95 + si * 24;
             const ups = sub.rolls && sub.rolls > 1 ? sub.rolls - 1 : 0;
             ctx.fillStyle = ups > 0 ? "#ffffff" : "#cbd5e1";
-            ctx.font = `${ups > 0 ? 700 : 600} 13px ${JP_FONT}`;
-            ctx.fillText(sub.label, rx + 16, sy);
+            ctx.font = `${ups > 0 ? 700 : 600} 15px ${JP_FONT}`;
+            ctx.fillText(sub.label, rx + 18, sy);
             if (ups > 0) {
               const lw = ctx.measureText(sub.label).width;
-              drawRoundedRect(ctx, rx + 21 + lw, sy - 11, 24, 14, 4);
+              drawRoundedRect(ctx, rx + 24 + lw, sy - 13, 28, 16, 4);
               ctx.fillStyle = ups >= 3 ? "#d4ff00" : "rgba(212, 255, 0, 0.2)";
               ctx.fill();
               ctx.fillStyle = ups >= 3 ? "#0b0c10" : "#d4ff00";
-              ctx.font = `800 10px ${NUM_FONT}`;
+              ctx.font = `800 11.5px ${NUM_FONT}`;
               ctx.textAlign = "center";
-              ctx.fillText(`+${ups}`, rx + 33 + lw, sy - 0.5);
+              ctx.fillText(`+${ups}`, rx + 38 + lw, sy - 1);
               ctx.textAlign = "left";
             }
             ctx.textAlign = "right";
             ctx.fillStyle = ups >= 2 ? "#d4ff00" : "#ffffff";
-            ctx.font = `800 14.5px ${NUM_FONT}`;
-            ctx.fillText(sub.display, rx + rw - 16, sy);
+            ctx.font = `800 17px ${NUM_FONT}`;
+            ctx.fillText(sub.display, rx + rw - 18, sy);
             ctx.textAlign = "left";
           });
 
-          // 部位スコア進捗ゲージ
-          drawRoundedRect(ctx, rx + 14, ry + rh - 12, rw - 28, 4, 2);
+          drawRoundedRect(ctx, rx + 16, ry + rh - 14, rw - 32, 4.5, 2);
           ctx.fillStyle = "rgba(255,255,255,0.12)";
           ctx.fill();
-          drawRoundedRect(ctx, rx + 14, ry + rh - 12, (rw - 28) * Math.min(1, Math.max(0.06, pScore / 45)), 4, 2);
+          drawRoundedRect(ctx, rx + 16, ry + rh - 14, (rw - 32) * Math.min(1, Math.max(0.06, pScore / 45)), 4.5, 2);
           ctx.fillStyle = pAccent;
           ctx.fill();
         });
 
         ctx.fillStyle = "#9ca3af";
-        ctx.font = `600 13.5px ${JP_FONT}`;
+        ctx.font = `600 15px ${JP_FONT}`;
         ctx.fillText(
           `${player.nickname}${hideUid ? "" : `  |  UID ${player.uid}`}`,
-          28,
-          H - 26
+          30,
+          H - 28
         );
         ctx.textAlign = "right";
         ctx.fillStyle = "#d4ff00";
-        ctx.font = `700 13.5px ${NUM_FONT}`;
-        ctx.fillText("lab.nsproduce.com/zzz", W - 28, H - 26);
+        ctx.font = `700 15px ${NUM_FONT}`;
+        ctx.fillText("lab.nsproduce.com/zzz", W - 30, H - 28);
         ctx.textAlign = "left";
       } else {
         // =====================================================
-        // PC版（横長 1200×675）
+        // PC版（大判 1440×860）：上段(左キャラ/右スコア帯+ステ+音動機)＋下段フル幅6ディスク(3×2)
         // =====================================================
-        ctx.save();
-        ctx.strokeStyle = "rgba(212, 255, 0, 0.06)";
-        ctx.lineWidth = 1;
-        for (let x = 520; x < W; x += 36) {
-          ctx.beginPath();
-          ctx.moveTo(x, 0);
-          ctx.lineTo(x - 120, H);
-          ctx.stroke();
-        }
-        ctx.restore();
-
-        const glow = ctx.createRadialGradient(255, 320, 30, 255, 320, 400);
-        glow.addColorStop(0, `${elemColor}45`);
+        const glow = ctx.createRadialGradient(260, 260, 30, 260, 260, 420);
+        glow.addColorStop(0, `${elemColor}46`);
         glow.addColorStop(1, "rgba(11, 12, 16, 0)");
         ctx.fillStyle = glow;
-        ctx.fillRect(0, 0, 620, H);
+        ctx.fillRect(0, 0, 680, 520);
 
         if (portrait) {
-          const scale = Math.max(500 / portrait.width, 610 / portrait.height);
+          const scale = Math.max(500 / portrait.width, 460 / portrait.height);
           const dw = portrait.width * scale;
           const dh = portrait.height * scale;
           ctx.save();
           ctx.beginPath();
-          ctx.rect(0, 0, 550, H);
+          ctx.rect(16, 16, 510, 444);
           ctx.clip();
-          ctx.drawImage(portrait, 250 - dw / 2, 340 - dh / 2, dw, dh);
+          ctx.drawImage(portrait, 250 - dw / 2, 22, dw, dh);
           ctx.restore();
 
-          const rightFade = ctx.createLinearGradient(290, 0, 550, 0);
+          const rightFade = ctx.createLinearGradient(320, 0, 530, 0);
           rightFade.addColorStop(0, "rgba(11, 12, 16, 0)");
-          rightFade.addColorStop(0.65, "rgba(11, 12, 16, 0.72)");
+          rightFade.addColorStop(0.7, "rgba(11, 12, 16, 0.78)");
           rightFade.addColorStop(1, "rgba(11, 12, 16, 1)");
           ctx.fillStyle = rightFade;
-          ctx.fillRect(290, 0, 265, H);
-        } else {
-          ctx.save();
-          ctx.strokeStyle = `${elemColor}66`;
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(245, 320, 125, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.fillStyle = `${elemColor}22`;
-          ctx.fill();
-          ctx.fillStyle = elemColor;
-          ctx.font = `800 88px ${JP_FONT}`;
-          ctx.textAlign = "center";
-          ctx.fillText(agent.name.slice(0, 1), 245, 352);
-          ctx.textAlign = "left";
-          ctx.restore();
+          ctx.fillRect(320, 16, 215, 444);
+
+          const botFade = ctx.createLinearGradient(0, 340, 0, 460);
+          botFade.addColorStop(0, "rgba(11, 12, 16, 0)");
+          botFade.addColorStop(1, "rgba(11, 12, 16, 1)");
+          ctx.fillStyle = botFade;
+          ctx.fillRect(16, 340, 510, 120);
         }
 
-        const topMask = ctx.createLinearGradient(0, 0, 0, 165);
-        topMask.addColorStop(0, "rgba(11, 12, 16, 0.92)");
+        const topMask = ctx.createLinearGradient(0, 0, 0, 145);
+        topMask.addColorStop(0, "rgba(11, 12, 16, 0.85)");
         topMask.addColorStop(1, "rgba(11, 12, 16, 0)");
         ctx.fillStyle = topMask;
-        ctx.fillRect(0, 0, 550, 165);
+        ctx.fillRect(16, 16, 510, 145);
 
-        const botMask = ctx.createLinearGradient(0, 440, 0, H);
-        botMask.addColorStop(0, "rgba(11, 12, 16, 0)");
-        botMask.addColorStop(1, "rgba(11, 12, 16, 0.98)");
-        ctx.fillStyle = botMask;
-        ctx.fillRect(0, 440, 550, H - 440);
-
-        ctx.fillStyle = "#d4ff00";
-        ctx.fillRect(30, 30, 5, 82);
-        ctx.fillStyle = "#d4ff00";
-        ctx.font = `700 12.5px ${NUM_FONT}`;
+        // トップ右：プレイヤー情報
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = `700 15px ${JP_FONT}`;
         ctx.fillText(
-          `ZENLESS ZONE ZERO  /  ${agent.elementLabel} • ${agent.specialtyLabel}`,
-          46,
+          `${player.nickname}${hideUid ? "" : `  |  UID ${player.uid}`}`,
+          W - 34,
           44
         );
+        ctx.textAlign = "left";
+
+        // 左上：エージェント名・属性・Lv
+        ctx.fillStyle = "#d4ff00";
+        ctx.fillRect(34, 38, 6, 76);
+        ctx.fillStyle = "#d4ff00";
+        ctx.font = `700 14.5px ${NUM_FONT}`;
+        ctx.fillText(`${agent.elementLabel} • ${agent.specialtyLabel}`, 50, 54);
         ctx.fillStyle = "#ffffff";
-        ctx.font = `800 40px ${JP_FONT}`;
-        ctx.fillText(agent.name, 44, 92);
+        ctx.font = `900 46px ${JP_FONT}`;
+        ctx.fillText(agent.name, 50, 104);
         ctx.fillStyle = "#d1d5db";
-        ctx.font = `700 14px ${NUM_FONT}`;
+        ctx.font = `700 16px ${NUM_FONT}`;
         ctx.fillText(
           `Lv.${agent.level}   M${agent.mindscape}   CORE ${["-", "A", "B", "C", "D", "E", "F"][agent.coreLevel] ?? "F"}`,
-          46,
-          124
+          50,
+          136
         );
 
         // 心象映画（M0〜M6）丸メダリオン6連（キャラ右側にゆるやかな弧配置）
-        const mindArcX = [456, 464, 466, 464, 458, 448];
+        const mindArcX = [476, 484, 486, 484, 478, 468];
         for (let i = 0; i < 6; i++) {
           const unlocked = i < agent.mindscape;
           const cx = mindArcX[i];
-          const cy = 148 + i * 50;
+          const cy = 128 + i * 54;
           drawZzzMedallion(
             ctx,
             cx,
             cy,
-            18,
-            unlocked ? "rgba(18, 22, 28, 0.92)" : "rgba(10, 12, 16, 0.72)",
-            unlocked ? "#d4ff00" : "rgba(255,255,255,0.22)",
+            20,
+            unlocked ? "rgba(18, 22, 28, 0.94)" : "rgba(10, 12, 16, 0.78)",
+            unlocked ? "#d4ff00" : "rgba(255,255,255,0.24)",
             unlocked
           );
           if (unlocked) {
-            drawZzzStar(ctx, cx, cy, 8.5, "#d4ff00");
+            drawZzzStar(ctx, cx, cy, 9.5, "#d4ff00");
           } else {
-            drawZzzLock(ctx, cx, cy, "rgba(255,255,255,0.62)");
+            drawZzzLock(ctx, cx, cy, "rgba(255,255,255,0.68)");
           }
         }
 
-        // 音動機パネル（枠に背景埋め込み＋★バッジ）
-        if (agent.weapon) {
-          drawRoundedRect(ctx, 28, 496, 444, 84, 14);
-          ctx.fillStyle = "rgba(18, 20, 27, 0.92)";
-          ctx.fill();
-          if (wImg) {
-            ctx.save();
-            drawRoundedRect(ctx, 28, 496, 444, 84, 14);
-            ctx.clip();
-            ctx.globalAlpha = 0.92;
-            ctx.drawImage(wImg, 24, 486, 104, 104);
-            const wFade = ctx.createLinearGradient(84, 496, 146, 496);
-            wFade.addColorStop(0, "rgba(18, 20, 27, 0)");
-            wFade.addColorStop(1, "rgba(18, 20, 27, 0.95)");
-            ctx.fillStyle = wFade;
-            ctx.fillRect(84, 496, 66, 84);
-            ctx.restore();
-          }
-          drawRoundedRect(ctx, 28, 496, 444, 84, 14);
-          ctx.strokeStyle = "rgba(212, 255, 0, 0.45)";
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
-
-          drawRoundedRect(ctx, 38, 505, 32, 20, 5);
-          ctx.fillStyle = "rgba(0,0,0,0.82)";
-          ctx.fill();
-          ctx.fillStyle = "#d4ff00";
-          ctx.font = `800 11px ${NUM_FONT}`;
-          ctx.textAlign = "center";
-          ctx.fillText(`★${agent.weapon.star}`, 54, 519);
-          ctx.textAlign = "left";
-
-          const wTextX = wImg ? 128 : 46;
-          ctx.fillStyle = "#d4ff00";
-          ctx.font = `700 12px ${NUM_FONT}`;
-          ctx.fillText(`音動機  •  Lv.${agent.weapon.level}`, wTextX, 526);
-          ctx.fillStyle = "#ffffff";
-          ctx.font = `800 18px ${JP_FONT}`;
-          ctx.fillText(agent.weapon.name.slice(0, 18), wTextX, 556);
-        }
-
-        ctx.fillStyle = "#9ca3af";
-        ctx.font = `600 13px ${JP_FONT}`;
-        ctx.fillText(
-          `${player.nickname}${hideUid ? "" : `  |  UID ${player.uid}`}`,
-          32,
-          608
-        );
-        ctx.fillStyle = "#d4ff00";
-        ctx.font = `700 12.5px ${NUM_FONT}`;
-        ctx.fillText("NSPRODUCE LAB  •  lab.nsproduce.com/zzz", 32, 636);
-
-        drawRoundedRect(ctx, 512, 24, 660, 126, 14);
+        // ===== 右上：総合スコア帯（大判・アクセントバー＆進捗ゲージ付き）=====
+        const dataX = 524;
+        const dataW = W - dataX - 32;
+        const scoreY = 60;
+        const scoreH = 104;
+        drawRoundedRect(ctx, dataX, scoreY, dataW, scoreH, 16);
         ctx.fillStyle = "rgba(20, 22, 29, 0.95)";
         ctx.fill();
-        ctx.strokeStyle = isSS ? "rgba(212, 255, 0, 0.85)" : "rgba(212, 255, 0, 0.36)";
-        ctx.lineWidth = isSS ? 2 : 1.2;
+        ctx.strokeStyle = isSS ? "rgba(212, 255, 0, 0.88)" : "rgba(212, 255, 0, 0.38)";
+        ctx.lineWidth = isSS ? 2.2 : 1.4;
         ctx.stroke();
 
+        ctx.save();
+        drawRoundedRect(ctx, dataX, scoreY, dataW, scoreH, 16);
+        ctx.clip();
         ctx.fillStyle = "#d4ff00";
-        ctx.font = `700 11.5px ${NUM_FONT}`;
-        ctx.fillText("DRIVE DISC SCORE", 534, 48);
-        ctx.fillStyle = "#9ca3af";
-        ctx.font = `600 11px ${JP_FONT}`;
-        ctx.fillText(`(${basisLabel})`, 656, 48);
+        ctx.fillRect(dataX, scoreY, 6, scoreH);
+        ctx.restore();
 
-        ctx.fillStyle = "#d4ff00";
-        ctx.font = `800 60px ${NUM_FONT}`;
-        const scoreText = totalScore.toFixed(1);
-        ctx.fillText(scoreText, 532, 116);
-        const scoreW = ctx.measureText(scoreText).width;
-        ctx.fillStyle = "#ffffff";
-        ctx.font = `700 20px ${NUM_FONT}`;
-        ctx.fillText("pt", 538 + scoreW, 114);
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = `800 18px ${JP_FONT}`;
+        ctx.fillText("総合スコア", dataX + 24, scoreY + 38);
 
-        drawRoundedRect(ctx, 764, 58, 82, 58, 10);
-        ctx.fillStyle = isSS ? "#d4ff00" : elemColor;
+        drawRoundedRect(ctx, dataX + 130, scoreY + 18, 160, 28, 7);
+        ctx.fillStyle = "rgba(0,0,0,0.52)";
         ctx.fill();
-        ctx.fillStyle = "#0b0c10";
-        ctx.font = `800 28px ${NUM_FONT}`;
+        ctx.fillStyle = "#d4ff00";
+        ctx.font = `700 14px ${JP_FONT}`;
         ctx.textAlign = "center";
-        ctx.fillText(totalRank.rank, 805, 98);
+        ctx.fillText(basisLabel.slice(0, 11), dataX + 210, scoreY + 37);
         ctx.textAlign = "left";
+
+        const tBarW = 300;
+        drawRoundedRect(ctx, dataX + 24, scoreY + 66, tBarW, 10, 5);
+        ctx.fillStyle = "rgba(255,255,255,0.12)";
+        ctx.fill();
+        drawRoundedRect(ctx, dataX + 24, scoreY + 66, tBarW * Math.min(1, Math.max(0.06, totalScore / 260)), 10, 5);
+        ctx.fillStyle = "#d4ff00";
+        ctx.fill();
+
+        ctx.fillStyle = "#d4ff00";
+        ctx.textAlign = "right";
+        ctx.font = `900 68px ${NUM_FONT}`;
+        ctx.fillText(totalScore.toFixed(1), dataX + dataW - 144, scoreY + 76);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `700 22px ${NUM_FONT}`;
+        ctx.fillText("pt", dataX + dataW - 114, scoreY + 74);
+
+        drawRoundedRect(ctx, dataX + dataW - 100, scoreY + 16, 84, 72, 12);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.78)";
+        ctx.fill();
+        ctx.strokeStyle = isSS ? "#d4ff00" : elemColor;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.textAlign = "center";
+        ctx.fillStyle = isSS ? "#d4ff00" : "#ffffff";
+        ctx.font = `900 40px ${NUM_FONT}`;
+        ctx.fillText(totalRank.rank, dataX + dataW - 58, scoreY + 66);
+        ctx.textAlign = "left";
+
+        // ===== 右中段2カラム：ステータス6タイル（左）＋音動機＆セット効果（右）=====
+        const midY = 178;
+        const midH = 266;
+        const statW = 508;
+        const wX = dataX + statW + 16;
+        const wW = dataW - statW - 16;
+
+        drawRoundedRect(ctx, dataX, midY, statW, midH, 16);
+        ctx.fillStyle = "rgba(18, 20, 27, 0.94)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
 
         const quickStats: [string, string][] = [
           ["ATK", agent.stats.atk.toLocaleString()],
@@ -827,28 +784,109 @@ export default function ZzzShareCardModal({
           ["IMPACT", String(agent.stats.impact)],
           ["DEF", agent.stats.def.toLocaleString()],
         ];
+        const sTileW = (statW - 34) / 2;
+        const sTileH = (midH - 36) / 3;
         quickStats.forEach(([k, v], idx) => {
           const col = idx % 2;
           const row = Math.floor(idx / 2);
-          const sx = 874 + col * 148;
-          const sy = 46 + row * 36;
+          const sx = dataX + 12 + col * (sTileW + 10);
+          const sy = midY + 12 + row * (sTileH + 6);
           const isHi = k === "CRIT" || k === "AP";
-          drawZzzStatIcon(ctx, sx + 5, sy - 4, k, isHi ? "#d4ff00" : "#cbd5e1");
+
+          drawRoundedRect(ctx, sx, sy, sTileW, sTileH, 10);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.055)";
+          ctx.fill();
+
+          drawZzzStatIcon(ctx, sx + 18, sy + 24, k, isHi ? "#d4ff00" : "#cbd5e1");
           ctx.fillStyle = "#cbd5e1";
-          ctx.font = `700 11.5px ${NUM_FONT}`;
-          ctx.fillText(k, sx + 15, sy);
+          ctx.font = `700 14.5px ${NUM_FONT}`;
+          ctx.fillText(k, sx + 30, sy + 29);
+
           ctx.fillStyle = isHi ? "#d4ff00" : "#ffffff";
-          ctx.font = `800 16.5px ${NUM_FONT}`;
-          ctx.fillText(v, sx, sy + 19);
+          ctx.font = `800 22px ${NUM_FONT}`;
+          ctx.fillText(v, sx + 14, sy + 60);
         });
 
+        // 音動機パネル（上）
+        drawRoundedRect(ctx, wX, midY, wW, 170, 16);
+        ctx.fillStyle = "rgba(18, 20, 27, 0.94)";
+        ctx.fill();
+        if (agent.weapon) {
+          if (wImg) {
+            ctx.save();
+            drawRoundedRect(ctx, wX, midY, wW, 170, 16);
+            ctx.clip();
+            ctx.globalAlpha = 0.92;
+            ctx.drawImage(wImg, wX - 4, midY + 10, 146, 146);
+            const wFade = ctx.createLinearGradient(wX + 74, midY, wX + 148, midY);
+            wFade.addColorStop(0, "rgba(18, 20, 27, 0)");
+            wFade.addColorStop(1, "rgba(18, 20, 27, 0.96)");
+            ctx.fillStyle = wFade;
+            ctx.fillRect(wX + 74, midY, 80, 170);
+            ctx.restore();
+          }
+          drawRoundedRect(ctx, wX, midY, wW, 170, 16);
+          ctx.strokeStyle = "rgba(212, 255, 0, 0.42)";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          drawRoundedRect(ctx, wX + 12, midY + 12, 38, 24, 6);
+          ctx.fillStyle = "rgba(0,0,0,0.82)";
+          ctx.fill();
+          ctx.fillStyle = "#d4ff00";
+          ctx.font = `800 13px ${NUM_FONT}`;
+          ctx.textAlign = "center";
+          ctx.fillText(`★${agent.weapon.star}`, wX + 31, midY + 29);
+          ctx.textAlign = "left";
+
+          const wTextX = wImg ? wX + 132 : wX + 20;
+          ctx.fillStyle = "#d4ff00";
+          ctx.font = `700 13.5px ${NUM_FONT}`;
+          ctx.fillText(`音動機  •  Lv.${agent.weapon.level}`, wTextX, midY + 54);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `800 20px ${JP_FONT}`;
+          ctx.fillText(agent.weapon.name.slice(0, 13), wTextX, midY + 90);
+        } else {
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+
+        // セット効果パネル（音動機の下）
+        const setY = midY + 182;
+        const setH = midH - 182;
+        drawRoundedRect(ctx, wX, setY, wW, setH, 14);
+        ctx.fillStyle = "rgba(18, 20, 27, 0.94)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#d4ff00";
+        ctx.font = `800 11.5px ${NUM_FONT}`;
+        ctx.fillText("DISC SET BONUS", wX + 16, setY + 24);
+        if (agent.setBonuses.length > 0) {
+          ctx.fillStyle = "#4ade80";
+          ctx.font = `800 17px ${JP_FONT}`;
+          const sLine = agent.setBonuses.map((s) => `${s.name}(${s.count})`).join(" / ");
+          ctx.fillText(sLine.slice(0, 20), wX + 16, setY + 58);
+        } else {
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = `600 14px ${JP_FONT}`;
+          ctx.fillText("セット効果なし", wX + 16, setY + 58);
+        }
+
+        // ===== 下段フル幅：ドライバディスク6枚（3列×2行・450×168の大判カード！）=====
+        const botY = 460;
+        const gap = 14;
+        const rw = (W - 64 - gap * 2) / 3;
+        const rh = 168;
+
         agent.discs.slice(0, 6).forEach((disc, idx) => {
-          const col = idx % 2;
-          const row = Math.floor(idx / 2);
-          const rx = 512 + col * 336;
-          const ry = 166 + row * 162;
-          const rw = 324;
-          const rh = 150;
+          const col = idx % 3;
+          const row = Math.floor(idx / 3);
+          const rx = 32 + col * (rw + gap);
+          const ry = botY + row * (rh + 14);
           const pScore = calcZzzDiscScore(disc, scoreBasis);
           const pRank = getZzzDiscRank(pScore);
           const pAccent =
@@ -860,102 +898,111 @@ export default function ZzzShareCardModal({
                   ? "#38bdf8"
                   : "#9ca3af";
           const dImg = discImgs[idx];
-          const headX = rx + 68;
+          const headX = rx + 76;
 
-          drawRoundedRect(ctx, rx, ry, rw, rh, 12);
+          drawRoundedRect(ctx, rx, ry, rw, rh, 15);
           ctx.fillStyle = "rgba(18, 20, 27, 0.94)";
           ctx.fill();
 
           ctx.save();
-          drawRoundedRect(ctx, rx, ry, rw, rh, 12);
+          drawRoundedRect(ctx, rx, ry, rw, rh, 15);
           ctx.clip();
           ctx.globalAlpha = 0.84;
           if (dImg) {
-            ctx.drawImage(dImg, rx - 8, ry - 10, 90, 90);
+            ctx.drawImage(dImg, rx - 8, ry - 10, 100, 100);
           } else {
-            drawFallbackDisc(ctx, rx + 34, ry + 32, 38, pAccent);
+            drawFallbackDisc(ctx, rx + 36, ry + 34, 42, pAccent);
           }
-          const dFade = ctx.createRadialGradient(rx + 30, ry + 30, 14, rx + 30, ry + 30, 86);
+          const dFade = ctx.createRadialGradient(rx + 34, ry + 34, 16, rx + 34, ry + 34, 96);
           dFade.addColorStop(0, "rgba(18, 20, 27, 0)");
           dFade.addColorStop(1, "rgba(18, 20, 27, 0.96)");
           ctx.fillStyle = dFade;
-          ctx.fillRect(rx, ry, 106, 94);
+          ctx.fillRect(rx, ry, 116, 104);
           ctx.restore();
 
-          drawRoundedRect(ctx, rx, ry, rw, rh, 12);
+          drawRoundedRect(ctx, rx, ry, rw, rh, 15);
           ctx.strokeStyle =
             pRank.tone === "ss"
               ? "rgba(212, 255, 0, 0.65)"
-              : "rgba(255, 255, 255, 0.14)";
-          ctx.lineWidth = 1;
+              : "rgba(255, 255, 255, 0.16)";
+          ctx.lineWidth = 1.2;
           ctx.stroke();
 
           ctx.fillStyle = "#d4ff00";
-          ctx.font = `800 12px ${NUM_FONT}`;
-          ctx.fillText(disc.slotLabel, headX, ry + 25);
+          ctx.font = `800 13.5px ${NUM_FONT}`;
+          ctx.fillText(disc.slotLabel, headX, ry + 27);
 
-          drawRoundedRect(ctx, headX + 42, ry + 13, 30, 15, 4);
+          drawRoundedRect(ctx, headX + 60, ry + 13, 36, 18, 5);
           ctx.fillStyle = "rgba(0,0,0,0.82)";
           ctx.fill();
           ctx.fillStyle = "#ffffff";
-          ctx.font = `800 10px ${NUM_FONT}`;
+          ctx.font = `800 11.5px ${NUM_FONT}`;
           ctx.textAlign = "center";
-          ctx.fillText(`+${disc.level}`, headX + 57, ry + 24);
+          ctx.fillText(`+${disc.level}`, headX + 78, ry + 26);
           ctx.textAlign = "left";
 
-          drawRoundedRect(ctx, rx + rw - 88, ry + 12, 76, 24, 7);
-          ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+          drawRoundedRect(ctx, rx + rw - 102, ry + 12, 88, 30, 8);
+          ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
           ctx.fill();
           ctx.strokeStyle = pAccent;
-          ctx.lineWidth = 1.2;
+          ctx.lineWidth = 1.4;
           ctx.stroke();
           ctx.textAlign = "center";
           ctx.fillStyle = pAccent;
-          ctx.font = `800 13.5px ${NUM_FONT}`;
-          ctx.fillText(`${pScore.toFixed(1)} ${pRank.rank}`, rx + rw - 50, ry + 29);
+          ctx.font = `900 16px ${NUM_FONT}`;
+          ctx.fillText(`${pScore.toFixed(1)} ${pRank.rank}`, rx + rw - 58, ry + 33);
           ctx.textAlign = "left";
 
           ctx.fillStyle = "#ffffff";
-          ctx.font = `800 14.5px ${JP_FONT}`;
-          ctx.fillText(disc.mainStat.label.slice(0, 7), headX, ry + 49);
+          ctx.font = `800 17.5px ${JP_FONT}`;
+          ctx.fillText(disc.mainStat.label.slice(0, 8), headX, ry + 54);
           ctx.textAlign = "right";
           ctx.fillStyle = "#d4ff00";
-          ctx.font = `800 15px ${NUM_FONT}`;
-          ctx.fillText(disc.mainStat.display, rx + rw - 14, ry + 49);
+          ctx.font = `800 18.5px ${NUM_FONT}`;
+          ctx.fillText(disc.mainStat.display, rx + rw - 16, ry + 54);
           ctx.textAlign = "left";
 
           disc.substats.slice(0, 4).forEach((sub, si) => {
-            const sy = ry + 78 + si * 18;
+            const sy = ry + 84 + si * 20;
             const ups = sub.rolls && sub.rolls > 1 ? sub.rolls - 1 : 0;
             ctx.fillStyle = ups > 0 ? "#ffffff" : "#cbd5e1";
-            ctx.font = `${ups > 0 ? 700 : 600} 13px ${JP_FONT}`;
-            ctx.fillText(sub.label, rx + 14, sy);
+            ctx.font = `${ups > 0 ? 700 : 600} 15px ${JP_FONT}`;
+            ctx.fillText(sub.label, rx + 18, sy);
             if (ups > 0) {
               const lw = ctx.measureText(sub.label).width;
-              drawRoundedRect(ctx, rx + 19 + lw, sy - 11, 24, 14, 4);
+              drawRoundedRect(ctx, rx + 24 + lw, sy - 13, 28, 16, 4);
               ctx.fillStyle = ups >= 3 ? "#d4ff00" : "rgba(212, 255, 0, 0.2)";
               ctx.fill();
               ctx.fillStyle = ups >= 3 ? "#0b0c10" : "#d4ff00";
-              ctx.font = `800 10px ${NUM_FONT}`;
+              ctx.font = `800 11.5px ${NUM_FONT}`;
               ctx.textAlign = "center";
-              ctx.fillText(`+${ups}`, rx + 31 + lw, sy - 0.5);
+              ctx.fillText(`+${ups}`, rx + 38 + lw, sy - 1);
               ctx.textAlign = "left";
             }
             ctx.textAlign = "right";
             ctx.fillStyle = ups >= 2 ? "#d4ff00" : "#ffffff";
-            ctx.font = `800 14.5px ${NUM_FONT}`;
-            ctx.fillText(sub.display, rx + rw - 14, sy);
+            ctx.font = `800 17px ${NUM_FONT}`;
+            ctx.fillText(sub.display, rx + rw - 18, sy);
             ctx.textAlign = "left";
           });
 
-          // 部位スコア進捗ゲージ
-          drawRoundedRect(ctx, rx + 14, ry + rh - 10, rw - 28, 3.5, 2);
+          drawRoundedRect(ctx, rx + 16, ry + rh - 11, rw - 32, 4, 2);
           ctx.fillStyle = "rgba(255,255,255,0.12)";
           ctx.fill();
-          drawRoundedRect(ctx, rx + 14, ry + rh - 10, (rw - 28) * Math.min(1, Math.max(0.06, pScore / 45)), 3.5, 2);
+          drawRoundedRect(ctx, rx + 16, ry + rh - 11, (rw - 32) * Math.min(1, Math.max(0.06, pScore / 45)), 4, 2);
           ctx.fillStyle = pAccent;
           ctx.fill();
         });
+
+        // フッター
+        ctx.fillStyle = "#9ca3af";
+        ctx.font = `600 14px ${NUM_FONT}`;
+        ctx.fillText("NSproduce Lab  •  lab.nsproduce.com/zzz", 34, H - 22);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#d4ff00";
+        ctx.font = `700 14px ${NUM_FONT}`;
+        ctx.fillText("✦ ZENLESS ZONE ZERO BUILD CARD ✦", W - 34, H - 22);
+        ctx.textAlign = "left";
       }
 
       // 外枠装飾フレーム（二重線＋四隅フィグリー）

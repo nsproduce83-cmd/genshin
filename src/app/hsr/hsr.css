@@ -2094,3 +2094,7 @@ body:has(.h-theme) .lab-footer a {
   color: #fde047;
   box-shadow: 0 0 8px rgba(250, 204, 21, 0.25);
 }
+
+.h-modal {
+  max-width: 1120px;
+}

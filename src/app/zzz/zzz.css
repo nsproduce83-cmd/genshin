@@ -1362,3 +1362,7 @@ body:has(.z-theme) .lab-footer a {
   background: #d4ff00;
   color: #0b0c10;
 }
+
+.z-modal {
+  max-width: 1120px;
+}

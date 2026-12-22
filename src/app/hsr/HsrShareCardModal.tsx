@@ -282,8 +282,8 @@ export default function HsrShareCardModal({
       if (cancelled) return;
 
       const isMobile = layout === "mobile";
-      const W = isMobile ? 750 : 1200;
-      const H = isMobile ? 1280 : 675;
+      const W = isMobile ? 820 : 1440;
+      const H = isMobile ? 1460 : 860;
       canvas.width = W;
       canvas.height = H;
 
@@ -304,12 +304,12 @@ export default function HsrShareCardModal({
       // 背景ベース
       const bg = ctx.createLinearGradient(0, 0, W, H);
       if (isSS) {
-        bg.addColorStop(0, "#12100b");
+        bg.addColorStop(0, "#14110b");
         bg.addColorStop(0.45, "#0e152c");
         bg.addColorStop(1, "#090e20");
       } else {
         bg.addColorStop(0, "#0b1024");
-        bg.addColorStop(0.55, "#101834");
+        bg.addColorStop(0.55, "#111a38");
         bg.addColorStop(1, "#090d1e");
       }
       ctx.fillStyle = bg;
@@ -324,10 +324,10 @@ export default function HsrShareCardModal({
 
       if (isMobile) {
         // =====================================================
-        // モバイル版（縦長 750×1280）：文字が大きくスマホで見やすい設計
+        // モバイル版（縦長 820×1460）：大文字＆高視認性レイアウト
         // =====================================================
-        const heroH = 420;
-        const glow = ctx.createRadialGradient(W / 2, 200, 30, W / 2, 200, 340);
+        const heroH = 440;
+        const glow = ctx.createRadialGradient(W / 2, 210, 30, W / 2, 210, 360);
         glow.addColorStop(0, `${elemColor}48`);
         glow.addColorStop(1, "rgba(11, 16, 36, 0)");
         ctx.fillStyle = glow;
@@ -341,85 +341,86 @@ export default function HsrShareCardModal({
           ctx.beginPath();
           ctx.rect(0, 0, W, heroH);
           ctx.clip();
-          ctx.drawImage(portrait, W / 2 - dw / 2, heroH / 2 - dh / 2 + 12, dw, dh);
+          ctx.drawImage(portrait, W / 2 - dw / 2, heroH / 2 - dh / 2 + 24, dw, dh);
           ctx.restore();
 
-          const botFade = ctx.createLinearGradient(0, 210, 0, heroH);
+          const botFade = ctx.createLinearGradient(0, 230, 0, heroH);
           botFade.addColorStop(0, "rgba(11, 16, 36, 0)");
           botFade.addColorStop(0.6, "rgba(11, 16, 36, 0.72)");
           botFade.addColorStop(1, "rgba(11, 16, 36, 1)");
           ctx.fillStyle = botFade;
-          ctx.fillRect(0, 210, W, heroH - 210);
+          ctx.fillRect(0, 230, W, heroH - 230);
         }
 
-        const topFade = ctx.createLinearGradient(0, 0, 0, 120);
+        const topFade = ctx.createLinearGradient(0, 0, 0, 128);
         topFade.addColorStop(0, "rgba(11, 16, 36, 0.88)");
         topFade.addColorStop(1, "rgba(11, 16, 36, 0)");
         ctx.fillStyle = topFade;
-        ctx.fillRect(0, 0, W, 120);
+        ctx.fillRect(0, 0, W, 128);
 
-        // 上部キャラ名＆属性
         ctx.fillStyle = elemColor;
-        ctx.fillRect(28, 28, 5, 64);
+        ctx.fillRect(30, 30, 6, 72);
         ctx.fillStyle = "#e4c378";
-        ctx.font = `700 13px ${NUM_FONT}`;
-        ctx.fillText(
-          `HONKAI: STAR RAIL  /  ${character.elementLabel} • ${character.pathLabel}`,
-          44,
-          44
-        );
-        ctx.fillStyle = "#fffdf7";
-        ctx.font = `800 38px ${JP_FONT}`;
-        ctx.fillText(character.name, 44, 88);
-
-        ctx.fillStyle = "#dbe4f5";
         ctx.font = `700 15px ${NUM_FONT}`;
         ctx.fillText(
+          `${character.elementLabel} • ${character.pathLabel}`,
+          48,
+          48
+        );
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `900 44px ${JP_FONT}`;
+        ctx.fillText(character.name, 48, 96);
+
+        ctx.fillStyle = "#dbe4f5";
+        ctx.font = `700 17px ${NUM_FONT}`;
+        ctx.fillText(
           `Lv.${character.level}   E${character.rank}   軌跡 ${character.skillLevels.join("/")}`,
-          44,
-          118
+          48,
+          128
         );
 
         // スコア＆ランクカード
-        drawRoundedRect(ctx, 26, 340, W - 52, 134, 16);
+        drawRoundedRect(ctx, 28, 354, W - 56, 146, 18);
         ctx.fillStyle = "rgba(16, 22, 46, 0.94)";
         ctx.fill();
-        ctx.strokeStyle = isSS ? "rgba(243, 220, 155, 0.85)" : "rgba(216, 180, 103, 0.45)";
-        ctx.lineWidth = isSS ? 2 : 1.2;
+        ctx.strokeStyle = isSS ? "rgba(253, 224, 71, 0.85)" : "rgba(216, 180, 103, 0.45)";
+        ctx.lineWidth = isSS ? 2.2 : 1.4;
         ctx.stroke();
 
         ctx.fillStyle = "#e4c378";
-        ctx.font = `700 12px ${NUM_FONT}`;
-        ctx.fillText(`RELIC TOTAL SCORE (${basisLabel})`, 46, 368);
+        ctx.font = `800 15px ${JP_FONT}`;
+        ctx.fillText(`総合スコア（${basisLabel}）`, 48, 386);
 
-        const sGrad = ctx.createLinearGradient(0, 380, 0, 452);
+        const sGrad = ctx.createLinearGradient(0, 396, 0, 476);
         sGrad.addColorStop(0, "#ffffff");
-        sGrad.addColorStop(1, "#f3dc9b");
+        sGrad.addColorStop(1, "#fde047");
         ctx.fillStyle = sGrad;
-        ctx.font = `800 62px ${NUM_FONT}`;
+        ctx.font = `900 70px ${NUM_FONT}`;
         const sTxt = totalScore.toFixed(1);
-        ctx.fillText(sTxt, 46, 444);
+        ctx.fillText(sTxt, 48, 468);
         const sW = ctx.measureText(sTxt).width;
         ctx.fillStyle = "#e4c378";
-        ctx.font = `700 22px ${NUM_FONT}`;
-        ctx.fillText("pt", 54 + sW, 442);
+        ctx.font = `700 24px ${NUM_FONT}`;
+        ctx.fillText("pt", 58 + sW, 466);
 
-        // ランクエンブレム
-        drawRoundedRect(ctx, W - 134, 378, 88, 66, 12);
-        ctx.fillStyle = isSS ? "#e4c378" : elemColor;
+        drawRoundedRect(ctx, W - 146, 392, 96, 74, 14);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
         ctx.fill();
-        ctx.fillStyle = isSS ? "#161004" : "#ffffff";
-        ctx.font = `800 32px ${NUM_FONT}`;
+        ctx.strokeStyle = isSS ? "#fde047" : elemColor;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.fillStyle = isSS ? "#fde047" : "#ffffff";
+        ctx.font = `900 38px ${NUM_FONT}`;
         ctx.textAlign = "center";
-        ctx.fillText(totalRank.rank, W - 90, 422);
+        ctx.fillText(totalRank.rank, W - 98, 442);
         ctx.textAlign = "left";
 
         // 主要ステータス（3列×2行）＋光円錐
-        drawRoundedRect(ctx, 26, 488, W - 52, 178, 16);
-        ctx.fillStyle = "rgba(13, 19, 40, 0.92)";
+        drawRoundedRect(ctx, 28, 514, W - 56, 214, 18);
+        ctx.fillStyle = "rgba(13, 19, 40, 0.94)";
         ctx.fill();
-        ctx.strokeStyle = "rgba(216, 180, 103, 0.28)";
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = "rgba(216, 180, 103, 0.3)";
+        ctx.lineWidth = 1.2;
         ctx.stroke();
 
         const mStats: [string, string][] = [
@@ -433,59 +434,58 @@ export default function HsrShareCardModal({
         mStats.forEach(([k, v], i) => {
           const col = i % 3;
           const row = Math.floor(i / 3);
-          const sx = 46 + col * 224;
-          const sy = 516 + row * 48;
+          const sx = 48 + col * 246;
+          const sy = 548 + row * 56;
           const isHi = k === "SPD" || k === "CRIT";
-          drawHsrStatIcon(ctx, sx + 5, sy - 4, k, isHi ? "#fde047" : "#cbd5e1");
+          drawHsrStatIcon(ctx, sx + 6, sy - 5, k, isHi ? "#fde047" : "#cbd5e1");
           ctx.fillStyle = "#cbd5e1";
-          ctx.font = `700 12px ${NUM_FONT}`;
-          ctx.fillText(k, sx + 16, sy);
+          ctx.font = `700 14px ${NUM_FONT}`;
+          ctx.fillText(k, sx + 18, sy);
           ctx.fillStyle = isHi ? "#fde047" : "#ffffff";
-          ctx.font = `800 18.5px ${NUM_FONT}`;
-          ctx.fillText(v, sx, sy + 23);
+          ctx.font = `800 21px ${NUM_FONT}`;
+          ctx.fillText(v, sx, sy + 27);
         });
 
-        // 光円錐行（背景埋め込みアート＋Sランクバッジ）
         if (character.lightCone) {
-          ctx.strokeStyle = "rgba(216, 180, 103, 0.2)";
+          ctx.strokeStyle = "rgba(216, 180, 103, 0.22)";
           ctx.beginPath();
-          ctx.moveTo(44, 602);
-          ctx.lineTo(W - 44, 602);
+          ctx.moveTo(46, 650);
+          ctx.lineTo(W - 46, 650);
           ctx.stroke();
 
           if (lcImg) {
             ctx.save();
-            drawRoundedRect(ctx, 26, 602, W - 52, 64, 16);
+            drawRoundedRect(ctx, 28, 650, W - 56, 78, 18);
             ctx.clip();
             ctx.globalAlpha = 0.88;
-            ctx.drawImage(lcImg, 30, 594, 86, 86);
-            const lcFade = ctx.createLinearGradient(74, 602, 134, 602);
+            ctx.drawImage(lcImg, 32, 642, 96, 96);
+            const lcFade = ctx.createLinearGradient(82, 650, 148, 650);
             lcFade.addColorStop(0, "rgba(13, 19, 40, 0)");
             lcFade.addColorStop(1, "rgba(13, 19, 40, 0.96)");
             ctx.fillStyle = lcFade;
-            ctx.fillRect(74, 602, 62, 64);
+            ctx.fillRect(82, 650, 68, 78);
             ctx.restore();
           }
           ctx.fillStyle = "#e4c378";
-          ctx.font = `700 12px ${NUM_FONT}`;
+          ctx.font = `700 14px ${NUM_FONT}`;
           ctx.fillText(
             `光円錐  •  Lv.${character.lightCone.level}  •  重畳S${character.lightCone.rank}`,
-            116,
-            628
+            126,
+            680
           );
-          ctx.fillStyle = "#fffdf7";
-          ctx.font = `800 16.5px ${JP_FONT}`;
-          ctx.fillText(character.lightCone.name.slice(0, 24), 116, 652);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `800 19px ${JP_FONT}`;
+          ctx.fillText(character.lightCone.name.slice(0, 24), 126, 708);
         }
 
-        // 遺物6部位（背景埋め込みアート＋進捗ゲージバー付き・2列×3行）
+        // 遺物6部位（2列×3行・大判＆大文字）
         character.relics.slice(0, 6).forEach((relic, idx) => {
           const col = idx % 2;
           const row = Math.floor(idx / 2);
-          const rw = 342;
-          const rh = 172;
-          const rx = 26 + col * (rw + 14);
-          const ry = 682 + row * (rh + 12);
+          const rw = 374;
+          const rh = 204;
+          const rx = 28 + col * (rw + 16);
+          const ry = 744 + row * (rh + 14);
           const pScore = calcHsrRelicScore(relic, scoreBasis);
           const pRank = getHsrPieceRank(pScore);
           const pAccent =
@@ -497,345 +497,296 @@ export default function HsrShareCardModal({
                   ? "#56ccf2"
                   : "#94a3b8";
 
-          drawRoundedRect(ctx, rx, ry, rw, rh, 14);
+          drawRoundedRect(ctx, rx, ry, rw, rh, 16);
           ctx.fillStyle = "rgba(13, 19, 40, 0.94)";
           ctx.fill();
 
           const rImg = relicImgs[idx];
           if (rImg) {
             ctx.save();
-            drawRoundedRect(ctx, rx, ry, rw, rh, 14);
+            drawRoundedRect(ctx, rx, ry, rw, rh, 16);
             ctx.clip();
             ctx.globalAlpha = 0.82;
-            ctx.drawImage(rImg, rx - 8, ry - 10, 96, 96);
-            const rFade = ctx.createRadialGradient(rx + 32, ry + 32, 16, rx + 32, ry + 32, 92);
+            ctx.drawImage(rImg, rx - 8, ry - 10, 108, 108);
+            const rFade = ctx.createRadialGradient(rx + 36, ry + 36, 18, rx + 36, ry + 36, 102);
             rFade.addColorStop(0, "rgba(13, 19, 40, 0)");
             rFade.addColorStop(1, "rgba(13, 19, 40, 0.96)");
             ctx.fillStyle = rFade;
-            ctx.fillRect(rx, ry, 110, 100);
+            ctx.fillRect(rx, ry, 120, 110);
             ctx.restore();
           }
 
-          drawRoundedRect(ctx, rx, ry, rw, rh, 14);
+          drawRoundedRect(ctx, rx, ry, rw, rh, 16);
           ctx.strokeStyle =
             pRank.tone === "ss"
               ? "rgba(253, 224, 71, 0.56)"
-              : "rgba(216, 180, 103, 0.26)";
-          ctx.lineWidth = 1;
+              : "rgba(216, 180, 103, 0.28)";
+          ctx.lineWidth = 1.2;
           ctx.stroke();
 
           ctx.fillStyle = "#cbd5e1";
-          ctx.font = `700 12px ${JP_FONT}`;
-          ctx.fillText(relic.slotLabel, rx + 72, ry + 26);
+          ctx.font = `700 13.5px ${JP_FONT}`;
+          ctx.fillText(relic.slotLabel, rx + 80, ry + 29);
 
-          drawRoundedRect(ctx, rx + 114, ry + 13, 32, 16, 4);
-          ctx.fillStyle = "rgba(0,0,0,0.8)";
+          drawRoundedRect(ctx, rx + 126, ry + 15, 36, 18, 5);
+          ctx.fillStyle = "rgba(0,0,0,0.82)";
           ctx.fill();
           ctx.fillStyle = "#ffffff";
-          ctx.font = `800 10.5px ${NUM_FONT}`;
+          ctx.font = `800 11.5px ${NUM_FONT}`;
           ctx.textAlign = "center";
-          ctx.fillText(`+${relic.level}`, rx + 130, ry + 25);
+          ctx.fillText(`+${relic.level}`, rx + 144, ry + 28);
           ctx.textAlign = "left";
 
           ctx.fillStyle = "#ffffff";
-          ctx.font = `800 15.5px ${JP_FONT}`;
-          ctx.fillText(relic.mainStat.label.slice(0, 7), rx + 72, ry + 51);
+          ctx.font = `800 17px ${JP_FONT}`;
+          ctx.fillText(relic.mainStat.label.slice(0, 7), rx + 80, ry + 57);
           ctx.fillStyle = "#fde047";
-          ctx.font = `800 16.5px ${NUM_FONT}`;
+          ctx.font = `800 18.5px ${NUM_FONT}`;
           const mW = ctx.measureText(relic.mainStat.label.slice(0, 7)).width;
-          ctx.fillText(relic.mainStat.display, rx + 78 + mW, ry + 51);
+          ctx.fillText(relic.mainStat.display, rx + 88 + mW, ry + 57);
 
           ctx.textAlign = "right";
           ctx.fillStyle = pAccent;
-          ctx.font = `900 16px ${NUM_FONT}`;
-          ctx.fillText(`${pScore.toFixed(1)} ${pRank.rank}`, rx + rw - 14, ry + 30);
+          ctx.font = `900 18px ${NUM_FONT}`;
+          ctx.fillText(`${pScore.toFixed(1)} ${pRank.rank}`, rx + rw - 16, ry + 32);
           ctx.textAlign = "left";
 
           relic.substats.slice(0, 4).forEach((sub, si) => {
-            const sy = ry + 84 + si * 20;
+            const sy = ry + 95 + si * 24;
             const hi = isHighlightedSub(sub.field, scoreBasis);
             const ups = sub.count && sub.count > 1 ? sub.count - 1 : 0;
-            ctx.fillStyle = hi ? "#ffffff" : "#94a3b8";
-            ctx.font = `${hi ? 700 : 500} 13px ${JP_FONT}`;
-            ctx.fillText(sub.label, rx + 16, sy);
+            ctx.fillStyle = hi ? "#ffffff" : "#9aa7c4";
+            ctx.font = `${hi ? 700 : 500} 15px ${JP_FONT}`;
+            ctx.fillText(sub.label, rx + 18, sy);
             if (ups > 0) {
               const lw = ctx.measureText(sub.label).width;
-              drawRoundedRect(ctx, rx + 21 + lw, sy - 11, 24, 14, 4);
-              ctx.fillStyle = ups >= 3 ? "rgba(253, 224, 71, 0.28)" : "rgba(255, 255, 255, 0.12)";
+              drawRoundedRect(ctx, rx + 24 + lw, sy - 13, 28, 16, 4);
+              ctx.fillStyle = ups >= 3 ? "rgba(253, 224, 71, 0.28)" : "rgba(255, 255, 255, 0.14)";
               ctx.fill();
               ctx.fillStyle = ups >= 3 ? "#fde047" : "#f3dc9b";
-              ctx.font = `800 10px ${NUM_FONT}`;
+              ctx.font = `800 11.5px ${NUM_FONT}`;
               ctx.textAlign = "center";
-              ctx.fillText(`+${ups}`, rx + 33 + lw, sy - 0.5);
+              ctx.fillText(`+${ups}`, rx + 38 + lw, sy - 1);
               ctx.textAlign = "left";
             }
             ctx.fillStyle = hi ? "#fde047" : "#e2e8f0";
-            ctx.font = `800 14.5px ${NUM_FONT}`;
+            ctx.font = `800 17px ${NUM_FONT}`;
             ctx.textAlign = "right";
-            ctx.fillText(sub.display, rx + rw - 16, sy);
+            ctx.fillText(sub.display, rx + rw - 18, sy);
             ctx.textAlign = "left";
           });
 
-          // 部位スコア進捗ゲージ
-          drawRoundedRect(ctx, rx + 14, ry + rh - 12, rw - 28, 4, 2);
+          drawRoundedRect(ctx, rx + 16, ry + rh - 14, rw - 32, 4.5, 2);
           ctx.fillStyle = "rgba(255,255,255,0.12)";
           ctx.fill();
-          drawRoundedRect(ctx, rx + 14, ry + rh - 12, (rw - 28) * Math.min(1, Math.max(0.06, pScore / 45)), 4, 2);
+          drawRoundedRect(ctx, rx + 16, ry + rh - 14, (rw - 32) * Math.min(1, Math.max(0.06, pScore / 45)), 4.5, 2);
           ctx.fillStyle = pAccent;
           ctx.fill();
         });
 
-        // フッター
         ctx.fillStyle = "#9aa7c4";
-        ctx.font = `600 13.5px ${JP_FONT}`;
+        ctx.font = `600 15px ${JP_FONT}`;
         ctx.fillText(
           `${player.nickname}${hideUid ? "" : `  |  UID ${player.uid}`}`,
-          28,
-          H - 26
+          30,
+          H - 28
         );
         ctx.textAlign = "right";
         ctx.fillStyle = "#e4c378";
-        ctx.font = `700 13.5px ${NUM_FONT}`;
-        ctx.fillText("lab.nsproduce.com/hsr", W - 28, H - 26);
+        ctx.font = `700 15px ${NUM_FONT}`;
+        ctx.fillText("lab.nsproduce.com/hsr", W - 30, H - 28);
         ctx.textAlign = "left";
       } else {
         // =====================================================
-        // PC版（横長 1200×675）
+        // PC版（大判 1440×860）：上段(左キャラ/右スコア帯+ステ+光円錐)＋下段フル幅6遺物(3×2)
         // =====================================================
-        ctx.save();
-        ctx.strokeStyle = isSS
-          ? "rgba(243, 220, 155, 0.08)"
-          : "rgba(216, 180, 103, 0.055)";
-        ctx.lineWidth = 1;
-        for (let r = 130; r <= 350; r += 55) {
-          ctx.beginPath();
-          ctx.arc(1070, 110, r, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        ctx.restore();
-
-        const glow = ctx.createRadialGradient(255, 320, 30, 255, 320, 420);
-        glow.addColorStop(0, `${elemColor}42`);
-        glow.addColorStop(0.5, `${elemColor}16`);
+        const glow = ctx.createRadialGradient(260, 260, 30, 260, 260, 420);
+        glow.addColorStop(0, `${elemColor}46`);
+        glow.addColorStop(0.55, `${elemColor}14`);
         glow.addColorStop(1, "rgba(11, 16, 36, 0)");
         ctx.fillStyle = glow;
-        ctx.fillRect(0, 0, 660, H);
+        ctx.fillRect(0, 0, 680, 520);
 
         if (isSS) {
-          const goldGlow = ctx.createRadialGradient(980, 80, 10, 980, 80, 380);
-          goldGlow.addColorStop(0, "rgba(243, 220, 155, 0.2)");
-          goldGlow.addColorStop(1, "rgba(243, 220, 155, 0)");
+          const goldGlow = ctx.createRadialGradient(1160, 90, 10, 1160, 90, 420);
+          goldGlow.addColorStop(0, "rgba(253, 224, 71, 0.22)");
+          goldGlow.addColorStop(1, "rgba(253, 224, 71, 0)");
           ctx.fillStyle = goldGlow;
           ctx.fillRect(0, 0, W, H);
         }
 
+        // 左上：キャラ立ち絵（上段エリアに鮮やかに配置）
         if (portrait) {
-          const scale = Math.max(520 / portrait.width, 620 / portrait.height);
+          const scale = Math.max(500 / portrait.width, 460 / portrait.height);
           const dw = portrait.width * scale;
           const dh = portrait.height * scale;
           ctx.save();
           ctx.beginPath();
-          ctx.rect(0, 0, 560, H);
+          ctx.rect(16, 16, 510, 444);
           ctx.clip();
-          ctx.drawImage(portrait, 255 - dw / 2, 340 - dh / 2, dw, dh);
+          ctx.drawImage(portrait, 250 - dw / 2, 235 - dh / 2, dw, dh);
           ctx.restore();
 
-          const rightFade = ctx.createLinearGradient(290, 0, 560, 0);
+          const rightFade = ctx.createLinearGradient(320, 0, 530, 0);
           rightFade.addColorStop(0, "rgba(11, 16, 36, 0)");
-          rightFade.addColorStop(0.45, "rgba(11, 16, 36, 0.45)");
-          rightFade.addColorStop(0.82, "rgba(11, 16, 36, 0.92)");
+          rightFade.addColorStop(0.7, "rgba(11, 16, 36, 0.78)");
           rightFade.addColorStop(1, "rgba(11, 16, 36, 1)");
           ctx.fillStyle = rightFade;
-          ctx.fillRect(290, 0, 275, H);
+          ctx.fillRect(320, 16, 215, 444);
 
-          const leftFade = ctx.createLinearGradient(0, 0, 75, 0);
-          leftFade.addColorStop(0, "rgba(11, 16, 36, 0.65)");
-          leftFade.addColorStop(1, "rgba(11, 16, 36, 0)");
-          ctx.fillStyle = leftFade;
-          ctx.fillRect(0, 0, 75, H);
+          const botFade = ctx.createLinearGradient(0, 340, 0, 460);
+          botFade.addColorStop(0, "rgba(11, 16, 36, 0)");
+          botFade.addColorStop(1, "rgba(11, 16, 36, 1)");
+          ctx.fillStyle = botFade;
+          ctx.fillRect(16, 340, 510, 120);
         }
 
-        const topMask = ctx.createLinearGradient(0, 0, 0, 175);
-        topMask.addColorStop(0, "rgba(11, 16, 36, 0.9)");
-        topMask.addColorStop(0.6, "rgba(11, 16, 36, 0.45)");
+        const topMask = ctx.createLinearGradient(0, 0, 0, 150);
+        topMask.addColorStop(0, "rgba(11, 16, 36, 0.85)");
         topMask.addColorStop(1, "rgba(11, 16, 36, 0)");
         ctx.fillStyle = topMask;
-        ctx.fillRect(0, 0, 560, 175);
+        ctx.fillRect(16, 16, 510, 150);
 
-        const botMask = ctx.createLinearGradient(0, 420, 0, H);
-        botMask.addColorStop(0, "rgba(11, 16, 36, 0)");
-        botMask.addColorStop(0.5, "rgba(11, 16, 36, 0.72)");
-        botMask.addColorStop(1, "rgba(11, 16, 36, 0.98)");
-        ctx.fillStyle = botMask;
-        ctx.fillRect(0, 420, 560, H - 420);
-
-        ctx.fillStyle = elemColor;
-        ctx.fillRect(30, 30, 4, 82);
-
-        ctx.fillStyle = "#e4c378";
-        ctx.font = `700 12.5px ${NUM_FONT}`;
+        // トップ右：プレイヤー情報
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = `700 15px ${JP_FONT}`;
         ctx.fillText(
-          `HONKAI: STAR RAIL  /  ${character.elementLabel} • ${character.pathLabel}`,
-          46,
+          `${player.nickname}${hideUid ? "" : `  |  UID ${player.uid}`}`,
+          W - 34,
           44
         );
-        ctx.fillStyle = "#fffdf7";
-        ctx.font = `800 40px ${JP_FONT}`;
-        ctx.fillText(character.name, 44, 92);
+        ctx.textAlign = "left";
+
+        // 左上：キャラ名＆属性・レベル・軌跡
+        ctx.fillStyle = elemColor;
+        ctx.fillRect(34, 38, 5, 76);
+        ctx.fillStyle = "#e4c378";
+        ctx.font = `700 14.5px ${NUM_FONT}`;
+        ctx.fillText(`${character.elementLabel} • ${character.pathLabel}`, 50, 54);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `900 46px ${JP_FONT}`;
+        ctx.fillText(character.name, 50, 104);
 
         const badges = [
           `Lv.${character.level}`,
           `E${character.rank}`,
           `軌跡 ${character.skillLevels.join("/")}`,
         ];
-        let bx = 46;
+        let bx = 50;
         badges.forEach((b, bi) => {
-          ctx.font = `700 13px ${bi === 2 ? JP_FONT : NUM_FONT}`;
+          ctx.font = `700 15px ${bi === 2 ? JP_FONT : NUM_FONT}`;
           const tw = ctx.measureText(b).width;
-          drawRoundedRect(ctx, bx, 106, tw + 18, 24, 6);
-          ctx.fillStyle = bi === 1 ? `${elemColor}38` : "rgba(255, 255, 255, 0.1)";
+          drawRoundedRect(ctx, bx, 118, tw + 22, 28, 7);
+          ctx.fillStyle = bi === 1 ? `${elemColor}42` : "rgba(0, 0, 0, 0.56)";
           ctx.fill();
-          ctx.strokeStyle = bi === 1 ? `${elemColor}bb` : "rgba(255, 255, 255, 0.18)";
-          ctx.lineWidth = 1;
+          ctx.strokeStyle = bi === 1 ? elemColor : "rgba(255, 255, 255, 0.22)";
+          ctx.lineWidth = 1.2;
           ctx.stroke();
-          ctx.fillStyle = bi === 1 ? "#fffdf7" : "#dbe4f5";
-          ctx.fillText(b, bx + 9, 123);
-          bx += tw + 26;
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(b, bx + 11, 138);
+          bx += tw + 30;
         });
 
         // 星魂（E0〜E6）丸メダリオン6連（キャラ右側にゆるやかな弧配置）
-        const eidolonArcX = [456, 464, 466, 464, 458, 448];
+        const eidolonArcX = [476, 484, 486, 484, 478, 468];
         for (let i = 0; i < 6; i++) {
           const unlocked = i < character.rank;
           const cx = eidolonArcX[i];
-          const cy = 148 + i * 50;
+          const cy = 128 + i * 54;
           drawMedallion(
             ctx,
             cx,
             cy,
-            18,
-            unlocked ? "rgba(18, 24, 54, 0.92)" : "rgba(10, 12, 26, 0.72)",
-            unlocked ? elemColor : "rgba(255,255,255,0.22)",
+            20,
+            unlocked ? "rgba(18, 24, 54, 0.94)" : "rgba(10, 12, 26, 0.78)",
+            unlocked ? elemColor : "rgba(255,255,255,0.24)",
             unlocked
           );
           if (unlocked) {
-            drawStarSymbol(ctx, cx, cy, 8.5, "#ffffff");
+            drawStarSymbol(ctx, cx, cy, 9.5, "#ffffff");
           } else {
-            drawLockSymbol(ctx, cx, cy, "rgba(255,255,255,0.62)");
+            drawLockSymbol(ctx, cx, cy, "rgba(255,255,255,0.68)");
           }
         }
 
-        // 光円錐パネル（枠に背景埋め込み＋Sバッジ）
-        if (character.lightCone) {
-          drawRoundedRect(ctx, 28, 496, 444, 84, 14);
-          ctx.fillStyle = "rgba(11, 16, 35, 0.88)";
-          ctx.fill();
-          if (lcImg) {
-            ctx.save();
-            drawRoundedRect(ctx, 28, 496, 444, 84, 14);
-            ctx.clip();
-            ctx.globalAlpha = 0.92;
-            ctx.drawImage(lcImg, 24, 486, 104, 104);
-            const lcFade = ctx.createLinearGradient(84, 496, 146, 496);
-            lcFade.addColorStop(0, "rgba(11, 16, 35, 0)");
-            lcFade.addColorStop(1, "rgba(11, 16, 35, 0.94)");
-            ctx.fillStyle = lcFade;
-            ctx.fillRect(84, 496, 66, 84);
-            ctx.restore();
-          }
-          drawRoundedRect(ctx, 28, 496, 444, 84, 14);
-          ctx.strokeStyle = "rgba(228, 195, 120, 0.48)";
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
-
-          drawRoundedRect(ctx, 38, 505, 30, 20, 5);
-          ctx.fillStyle = "rgba(0,0,0,0.82)";
-          ctx.fill();
-          ctx.fillStyle = "#fde047";
-          ctx.font = `800 11px ${NUM_FONT}`;
-          ctx.textAlign = "center";
-          ctx.fillText(`S${character.lightCone.rank}`, 53, 519);
-          ctx.textAlign = "left";
-
-          ctx.fillStyle = "#e4c378";
-          ctx.font = `700 12px ${NUM_FONT}`;
-          ctx.fillText(`光円錐  •  Lv.${character.lightCone.level}`, 128, 526);
-          ctx.fillStyle = "#ffffff";
-          ctx.font = `800 18px ${JP_FONT}`;
-          ctx.fillText(character.lightCone.name.slice(0, 18), 128, 556);
-        }
-
-        ctx.fillStyle = "#9aa7c4";
-        ctx.font = `600 13px ${JP_FONT}`;
-        ctx.fillText(
-          `${player.nickname}${hideUid ? "" : `  |  UID ${player.uid}`}`,
-          32,
-          608
-        );
-        ctx.fillStyle = "rgba(228, 195, 120, 0.85)";
-        ctx.font = `700 12.5px ${NUM_FONT}`;
-        ctx.fillText("NSPRODUCE LAB  •  lab.nsproduce.com/hsr", 32, 636);
-
-        drawRoundedRect(ctx, 512, 24, 660, 126, 16);
-        const heroBg = ctx.createLinearGradient(512, 24, 1172, 150);
-        heroBg.addColorStop(0, "rgba(18, 25, 52, 0.94)");
-        heroBg.addColorStop(1, "rgba(12, 17, 36, 0.92)");
-        ctx.fillStyle = heroBg;
+        // ===== 右上：総合スコア帯（大判・アクセントバー＆進捗ゲージ付き）=====
+        const dataX = 524;
+        const dataW = W - dataX - 32;
+        const scoreY = 60;
+        const scoreH = 104;
+        drawRoundedRect(ctx, dataX, scoreY, dataW, scoreH, 16);
+        ctx.fillStyle = "rgba(16, 22, 46, 0.94)";
         ctx.fill();
-        ctx.strokeStyle = isSS ? "rgba(243, 220, 155, 0.82)" : "rgba(216, 180, 103, 0.42)";
-        ctx.lineWidth = isSS ? 1.8 : 1.2;
+        ctx.strokeStyle = isSS ? "rgba(253, 224, 71, 0.84)" : "rgba(216, 180, 103, 0.44)";
+        ctx.lineWidth = isSS ? 2.2 : 1.4;
         ctx.stroke();
 
-        ctx.fillStyle = "#e4c378";
-        ctx.font = `700 11.5px ${NUM_FONT}`;
-        ctx.fillText("RELIC TOTAL SCORE", 534, 48);
-        ctx.fillStyle = "#9aa7c4";
-        ctx.font = `600 11px ${JP_FONT}`;
-        ctx.fillText(`(${basisLabel})`, 666, 48);
-
-        const scoreGrad = ctx.createLinearGradient(0, 62, 0, 128);
-        scoreGrad.addColorStop(0, "#ffffff");
-        scoreGrad.addColorStop(1, "#f3dc9b");
-        ctx.fillStyle = scoreGrad;
-        ctx.font = `700 62px ${NUM_FONT}`;
-        const scoreText = totalScore.toFixed(1);
-        ctx.fillText(scoreText, 532, 116);
-        const scoreW = ctx.measureText(scoreText).width;
-        ctx.fillStyle = "#d8b467";
-        ctx.font = `700 20px ${NUM_FONT}`;
-        ctx.fillText("pt", 538 + scoreW, 114);
-
-        const rankX = 762;
-        const rankY = 58;
         ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(rankX + 12, rankY);
-        ctx.lineTo(rankX + 86, rankY);
-        ctx.lineTo(rankX + 74, rankY + 62);
-        ctx.lineTo(rankX, rankY + 62);
-        ctx.closePath();
-        const rankGrad = ctx.createLinearGradient(rankX, rankY, rankX + 86, rankY + 62);
-        if (isSS) {
-          rankGrad.addColorStop(0, "#fae7b0");
-          rankGrad.addColorStop(1, "#c28c2c");
-        } else {
-          rankGrad.addColorStop(0, elemColor);
-          rankGrad.addColorStop(1, "#1e293b");
-        }
-        ctx.fillStyle = rankGrad;
-        ctx.fill();
-        ctx.fillStyle = isSS ? "#161004" : "#ffffff";
-        ctx.font = `700 30px ${NUM_FONT}`;
-        ctx.textAlign = "center";
-        ctx.fillText(totalRank.rank, rankX + 43, rankY + 42);
-        ctx.textAlign = "left";
+        drawRoundedRect(ctx, dataX, scoreY, dataW, scoreH, 16);
+        ctx.clip();
+        ctx.fillStyle = isSS ? "#fde047" : elemColor;
+        ctx.fillRect(dataX, scoreY, 6, scoreH);
         ctx.restore();
 
-        ctx.strokeStyle = "rgba(216, 180, 103, 0.24)";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(868, 40);
-        ctx.lineTo(868, 134);
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = `800 18px ${JP_FONT}`;
+        ctx.fillText("総合スコア", dataX + 24, scoreY + 38);
+
+        drawRoundedRect(ctx, dataX + 130, scoreY + 18, 160, 28, 7);
+        ctx.fillStyle = "rgba(0,0,0,0.48)";
+        ctx.fill();
+        ctx.fillStyle = "#e4c378";
+        ctx.font = `700 14px ${JP_FONT}`;
+        ctx.textAlign = "center";
+        ctx.fillText(basisLabel.slice(0, 11), dataX + 210, scoreY + 37);
+        ctx.textAlign = "left";
+
+        // 総合スコアゲージ
+        const tBarW = 300;
+        drawRoundedRect(ctx, dataX + 24, scoreY + 66, tBarW, 10, 5);
+        ctx.fillStyle = "rgba(255,255,255,0.12)";
+        ctx.fill();
+        drawRoundedRect(ctx, dataX + 24, scoreY + 66, tBarW * Math.min(1, Math.max(0.06, totalScore / 260)), 10, 5);
+        ctx.fillStyle = isSS ? "#fde047" : elemColor;
+        ctx.fill();
+
+        const scoreGrad = ctx.createLinearGradient(0, scoreY + 18, 0, scoreY + 86);
+        scoreGrad.addColorStop(0, "#ffffff");
+        scoreGrad.addColorStop(1, "#fde047");
+        ctx.fillStyle = scoreGrad;
+        ctx.textAlign = "right";
+        ctx.font = `900 68px ${NUM_FONT}`;
+        ctx.fillText(totalScore.toFixed(1), dataX + dataW - 144, scoreY + 76);
+        ctx.fillStyle = "#e4c378";
+        ctx.font = `700 22px ${NUM_FONT}`;
+        ctx.fillText("pt", dataX + dataW - 114, scoreY + 74);
+
+        // 右端ランクバッジ
+        drawRoundedRect(ctx, dataX + dataW - 100, scoreY + 16, 84, 72, 12);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
+        ctx.fill();
+        ctx.strokeStyle = isSS ? "#fde047" : elemColor;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.textAlign = "center";
+        ctx.fillStyle = isSS ? "#fde047" : "#ffffff";
+        ctx.font = `900 40px ${NUM_FONT}`;
+        ctx.fillText(totalRank.rank, dataX + dataW - 58, scoreY + 66);
+        ctx.textAlign = "left";
+
+        // ===== 右中段2カラム：ステータス6タイル（左）＋光円錐＆セット効果（右）=====
+        const midY = 178;
+        const midH = 266;
+        const statW = 508;
+        const lcX = dataX + statW + 16;
+        const lcW = dataW - statW - 16;
+
+        drawRoundedRect(ctx, dataX, midY, statW, midH, 16);
+        ctx.fillStyle = "rgba(13, 19, 40, 0.92)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(216, 180, 103, 0.26)";
+        ctx.lineWidth = 1.2;
         ctx.stroke();
 
         const statPairs: [string, string][] = [
@@ -846,28 +797,115 @@ export default function HsrShareCardModal({
           ["BREAK", `${character.stats.breakEffect.toFixed(1)}%`],
           ["DEF", character.stats.def.toLocaleString()],
         ];
+        const sTileW = (statW - 34) / 2;
+        const sTileH = (midH - 36) / 3;
         statPairs.forEach(([label, val], idx) => {
           const col = idx % 2;
           const row = Math.floor(idx / 2);
-          const sx = 882 + col * 144;
-          const sy = 46 + row * 36;
+          const sx = dataX + 12 + col * (sTileW + 10);
+          const sy = midY + 12 + row * (sTileH + 6);
           const isHi = label === "SPD" || label === "CRIT";
-          drawHsrStatIcon(ctx, sx + 5, sy - 4, label, isHi ? "#fde047" : "#cbd5e1");
+
+          drawRoundedRect(ctx, sx, sy, sTileW, sTileH, 10);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.055)";
+          ctx.fill();
+
+          drawHsrStatIcon(ctx, sx + 18, sy + 24, label, isHi ? "#fde047" : "#cbd5e1");
           ctx.fillStyle = "#cbd5e1";
-          ctx.font = `700 11.5px ${NUM_FONT}`;
-          ctx.fillText(label, sx + 15, sy);
+          ctx.font = `700 14.5px ${NUM_FONT}`;
+          ctx.fillText(label, sx + 30, sy + 29);
+
           ctx.fillStyle = isHi ? "#fde047" : "#ffffff";
-          ctx.font = `800 16.5px ${NUM_FONT}`;
-          ctx.fillText(val, sx, sy + 19);
+          ctx.font = `800 22px ${NUM_FONT}`;
+          ctx.fillText(val, sx + 14, sy + 60);
         });
 
+        // 光円錐パネル（上）
+        drawRoundedRect(ctx, lcX, midY, lcW, 170, 16);
+        ctx.fillStyle = "rgba(13, 19, 40, 0.92)";
+        ctx.fill();
+        if (character.lightCone) {
+          if (lcImg) {
+            ctx.save();
+            drawRoundedRect(ctx, lcX, midY, lcW, 170, 16);
+            ctx.clip();
+            ctx.globalAlpha = 0.92;
+            ctx.drawImage(lcImg, lcX - 4, midY + 10, 146, 146);
+            const lcFade = ctx.createLinearGradient(lcX + 74, midY, lcX + 148, midY);
+            lcFade.addColorStop(0, "rgba(13, 19, 40, 0)");
+            lcFade.addColorStop(1, "rgba(13, 19, 40, 0.95)");
+            ctx.fillStyle = lcFade;
+            ctx.fillRect(lcX + 74, midY, 80, 170);
+            ctx.restore();
+          }
+          drawRoundedRect(ctx, lcX, midY, lcW, 170, 16);
+          ctx.strokeStyle = "rgba(228, 195, 120, 0.45)";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          drawRoundedRect(ctx, lcX + 12, midY + 12, 36, 24, 6);
+          ctx.fillStyle = "rgba(0,0,0,0.82)";
+          ctx.fill();
+          ctx.fillStyle = "#fde047";
+          ctx.font = `800 13px ${NUM_FONT}`;
+          ctx.textAlign = "center";
+          ctx.fillText(`S${character.lightCone.rank}`, lcX + 30, midY + 29);
+          ctx.textAlign = "left";
+
+          ctx.fillStyle = "#e4c378";
+          ctx.font = `700 13.5px ${NUM_FONT}`;
+          ctx.fillText(`光円錐  •  Lv.${character.lightCone.level}`, lcX + 132, midY + 46);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `800 20px ${JP_FONT}`;
+          ctx.fillText(character.lightCone.name.slice(0, 13), lcX + 132, midY + 80);
+          ctx.fillStyle = "#cbd5e1";
+          ctx.font = `700 14.5px ${NUM_FONT}`;
+          ctx.fillText(
+            `HP ${character.lightCone.baseHp} / ATK ${character.lightCone.baseAtk}`,
+            lcX + 132,
+            midY + 114
+          );
+        } else {
+          ctx.strokeStyle = "rgba(216, 180, 103, 0.26)";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+
+        // セット効果パネル（光円錐の下）
+        const setY = midY + 182;
+        const setH = midH - 182;
+        drawRoundedRect(ctx, lcX, setY, lcW, setH, 14);
+        ctx.fillStyle = "rgba(13, 19, 40, 0.92)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(216, 180, 103, 0.26)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#e4c378";
+        ctx.font = `800 11.5px ${NUM_FONT}`;
+        ctx.fillText("RELIC SET BONUS", lcX + 16, setY + 24);
+        if (character.setBonuses.length > 0) {
+          ctx.fillStyle = "#4ade80";
+          ctx.font = `800 17px ${JP_FONT}`;
+          const sLine = character.setBonuses.map((s) => `${s.name}(${s.count})`).join(" / ");
+          ctx.fillText(sLine.slice(0, 20), lcX + 16, setY + 58);
+        } else {
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = `600 14px ${JP_FONT}`;
+          ctx.fillText("セット効果なし", lcX + 16, setY + 58);
+        }
+
+        // ===== 下段フル幅：遺物6部位（3列×2行・450×166の大判カード！）=====
+        const botY = 460;
+        const gap = 14;
+        const rw = (W - 64 - gap * 2) / 3;
+        const rh = 168;
+
         character.relics.slice(0, 6).forEach((relic, idx) => {
-          const col = idx % 2;
-          const row = Math.floor(idx / 2);
-          const rx = 512 + col * 336;
-          const ry = 166 + row * 162;
-          const rw = 324;
-          const rh = 150;
+          const col = idx % 3;
+          const row = Math.floor(idx / 3);
+          const rx = 32 + col * (rw + gap);
+          const ry = botY + row * (rh + 14);
           const pScore = calcHsrRelicScore(relic, scoreBasis);
           const pRank = getHsrPieceRank(pScore);
           const pAccent =
@@ -879,99 +917,108 @@ export default function HsrShareCardModal({
                   ? "#56ccf2"
                   : "#94a3b8";
 
-          drawRoundedRect(ctx, rx, ry, rw, rh, 14);
-          ctx.fillStyle = "rgba(13, 19, 40, 0.92)";
+          drawRoundedRect(ctx, rx, ry, rw, rh, 15);
+          ctx.fillStyle = "rgba(13, 19, 40, 0.94)";
           ctx.fill();
 
           const rImg = relicImgs[idx];
           if (rImg) {
             ctx.save();
-            drawRoundedRect(ctx, rx, ry, rw, rh, 14);
+            drawRoundedRect(ctx, rx, ry, rw, rh, 15);
             ctx.clip();
             ctx.globalAlpha = 0.84;
-            ctx.drawImage(rImg, rx - 8, ry - 10, 92, 92);
-            const rFade = ctx.createRadialGradient(rx + 30, ry + 30, 14, rx + 30, ry + 30, 88);
+            ctx.drawImage(rImg, rx - 8, ry - 10, 100, 100);
+            const rFade = ctx.createRadialGradient(rx + 34, ry + 34, 16, rx + 34, ry + 34, 96);
             rFade.addColorStop(0, "rgba(13, 19, 40, 0)");
             rFade.addColorStop(1, "rgba(13, 19, 40, 0.96)");
             ctx.fillStyle = rFade;
-            ctx.fillRect(rx, ry, 108, 96);
+            ctx.fillRect(rx, ry, 116, 104);
             ctx.restore();
           }
 
-          drawRoundedRect(ctx, rx, ry, rw, rh, 14);
+          drawRoundedRect(ctx, rx, ry, rw, rh, 15);
           ctx.strokeStyle =
             pRank.tone === "ss"
               ? "rgba(253, 224, 71, 0.56)"
-              : "rgba(216, 180, 103, 0.24)";
-          ctx.lineWidth = 1;
+              : "rgba(216, 180, 103, 0.26)";
+          ctx.lineWidth = 1.2;
           ctx.stroke();
 
           ctx.fillStyle = "#cbd5e1";
-          ctx.font = `700 11.5px ${JP_FONT}`;
-          ctx.fillText(relic.slotLabel, rx + 68, ry + 25);
+          ctx.font = `700 13.5px ${JP_FONT}`;
+          ctx.fillText(relic.slotLabel, rx + 76, ry + 27);
 
-          drawRoundedRect(ctx, rx + 108, ry + 13, 30, 15, 4);
+          drawRoundedRect(ctx, rx + 122, ry + 13, 36, 18, 5);
           ctx.fillStyle = "rgba(0,0,0,0.82)";
           ctx.fill();
           ctx.fillStyle = "#ffffff";
-          ctx.font = `800 10px ${NUM_FONT}`;
+          ctx.font = `800 11.5px ${NUM_FONT}`;
           ctx.textAlign = "center";
-          ctx.fillText(`+${relic.level}`, rx + 123, ry + 24);
+          ctx.fillText(`+${relic.level}`, rx + 140, ry + 26);
           ctx.textAlign = "left";
 
           ctx.fillStyle = "#ffffff";
-          ctx.font = `800 14.5px ${JP_FONT}`;
-          ctx.fillText(relic.mainStat.label.slice(0, 7), rx + 68, ry + 48);
+          ctx.font = `800 17.5px ${JP_FONT}`;
+          ctx.fillText(relic.mainStat.label.slice(0, 8), rx + 76, ry + 54);
           ctx.fillStyle = "#fde047";
-          ctx.font = `800 15.5px ${NUM_FONT}`;
-          const mainLblW = ctx.measureText(relic.mainStat.label.slice(0, 7)).width;
-          ctx.fillText(relic.mainStat.display, rx + 74 + mainLblW, ry + 48);
+          ctx.font = `800 18.5px ${NUM_FONT}`;
+          const mainLblW = ctx.measureText(relic.mainStat.label.slice(0, 8)).width;
+          ctx.fillText(relic.mainStat.display, rx + 84 + mainLblW, ry + 54);
 
-          drawRoundedRect(ctx, rx + rw - 88, ry + 12, 76, 26, 8);
-          ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+          drawRoundedRect(ctx, rx + rw - 102, ry + 12, 88, 30, 8);
+          ctx.fillStyle = "rgba(0, 0, 0, 0.68)";
           ctx.fill();
           ctx.strokeStyle = pAccent;
-          ctx.lineWidth = 1.2;
+          ctx.lineWidth = 1.4;
           ctx.stroke();
           ctx.fillStyle = pAccent;
-          ctx.font = `800 13.5px ${NUM_FONT}`;
+          ctx.font = `900 16px ${NUM_FONT}`;
           ctx.textAlign = "center";
-          ctx.fillText(`${pScore.toFixed(1)} ${pRank.rank}`, rx + rw - 50, ry + 30);
+          ctx.fillText(`${pScore.toFixed(1)} ${pRank.rank}`, rx + rw - 58, ry + 33);
           ctx.textAlign = "left";
 
           relic.substats.slice(0, 4).forEach((sub, si) => {
-            const sy = ry + 78 + si * 18;
+            const sy = ry + 84 + si * 20;
             const hi = isHighlightedSub(sub.field, scoreBasis);
             const ups = sub.count && sub.count > 1 ? sub.count - 1 : 0;
             ctx.fillStyle = hi ? "#ffffff" : "#9aa7c4";
-            ctx.font = `${hi ? 700 : 500} 13px ${JP_FONT}`;
-            ctx.fillText(sub.label, rx + 16, sy);
+            ctx.font = `${hi ? 700 : 500} 15px ${JP_FONT}`;
+            ctx.fillText(sub.label, rx + 18, sy);
             if (ups > 0) {
               const lw = ctx.measureText(sub.label).width;
-              drawRoundedRect(ctx, rx + 21 + lw, sy - 11, 24, 14, 4);
-              ctx.fillStyle = ups >= 3 ? "rgba(253, 224, 71, 0.28)" : "rgba(255, 255, 255, 0.12)";
+              drawRoundedRect(ctx, rx + 24 + lw, sy - 13, 28, 16, 4);
+              ctx.fillStyle = ups >= 3 ? "rgba(253, 224, 71, 0.28)" : "rgba(255, 255, 255, 0.14)";
               ctx.fill();
               ctx.fillStyle = ups >= 3 ? "#fde047" : "#f3dc9b";
-              ctx.font = `800 10px ${NUM_FONT}`;
+              ctx.font = `800 11.5px ${NUM_FONT}`;
               ctx.textAlign = "center";
-              ctx.fillText(`+${ups}`, rx + 33 + lw, sy - 0.5);
+              ctx.fillText(`+${ups}`, rx + 38 + lw, sy - 1);
               ctx.textAlign = "left";
             }
             ctx.fillStyle = hi ? "#fde047" : "#e2e8f0";
-            ctx.font = `800 14.5px ${NUM_FONT}`;
+            ctx.font = `800 17px ${NUM_FONT}`;
             ctx.textAlign = "right";
-            ctx.fillText(sub.display, rx + rw - 16, sy);
+            ctx.fillText(sub.display, rx + rw - 18, sy);
             ctx.textAlign = "left";
           });
 
-          // 部位スコア進捗ゲージ
-          drawRoundedRect(ctx, rx + 14, ry + rh - 10, rw - 28, 3.5, 2);
+          drawRoundedRect(ctx, rx + 16, ry + rh - 11, rw - 32, 4, 2);
           ctx.fillStyle = "rgba(255,255,255,0.12)";
           ctx.fill();
-          drawRoundedRect(ctx, rx + 14, ry + rh - 10, (rw - 28) * Math.min(1, Math.max(0.06, pScore / 45)), 3.5, 2);
+          drawRoundedRect(ctx, rx + 16, ry + rh - 11, (rw - 32) * Math.min(1, Math.max(0.06, pScore / 45)), 4, 2);
           ctx.fillStyle = pAccent;
           ctx.fill();
         });
+
+        // フッター
+        ctx.fillStyle = "#9aa7c4";
+        ctx.font = `600 14px ${NUM_FONT}`;
+        ctx.fillText("NSproduce Lab  •  lab.nsproduce.com/hsr", 34, H - 22);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#e4c378";
+        ctx.font = `700 14px ${NUM_FONT}`;
+        ctx.fillText("✦ HONKAI: STAR RAIL BUILD CARD ✦", W - 34, H - 22);
+        ctx.textAlign = "left";
       }
 
       // 外枠装飾フレーム（二重線＋四隅フィグリー）
