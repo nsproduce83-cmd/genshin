@@ -658,20 +658,32 @@ export default function ScoreShareCardModal({
           ctx.moveTo(44, 608);
           ctx.lineTo(W - 44, 608);
           ctx.stroke();
-          if (weaponImg) ctx.drawImage(weaponImg, 44, 616, 46, 46);
+          if (weaponImg) {
+            ctx.save();
+            drawRoundedRect(ctx, 26, 608, W - 52, 64, 16);
+            ctx.clip();
+            ctx.globalAlpha = 0.85;
+            ctx.drawImage(weaponImg, 32, 600, 84, 84);
+            const wFade = ctx.createLinearGradient(70, 608, 130, 608);
+            wFade.addColorStop(0, "rgba(11, 16, 32, 0)");
+            wFade.addColorStop(1, panelFill);
+            ctx.fillStyle = wFade;
+            ctx.fillRect(70, 608, 60, 64);
+            ctx.restore();
+          }
           ctx.fillStyle = "#d9a441";
           ctx.font = "700 12px 'Montserrat', sans-serif";
           ctx.fillText(
             `WEAPON  •  Lv.${character.weapon.level}  •  精錬R${character.weapon.refinement}`,
-            102,
+            116,
             634
           );
           ctx.fillStyle = textMain;
           ctx.font = "700 16px 'Noto Sans JP', sans-serif";
-          ctx.fillText(truncateText(ctx, character.weapon.name, W - 160), 102, 657);
+          ctx.fillText(truncateText(ctx, character.weapon.name, W - 170), 116, 657);
         }
 
-        // 聖遺物5部位リスト（大きく読みやすい縦5段）
+        // 聖遺物5部位リスト（背景埋め込みアート＋大きく読みやすい縦5段）
         artifactScores.slice(0, 5).forEach(({ artifact, score }, idx) => {
           const y = 688 + idx * 102;
           const pRank = getPieceRank(score);
@@ -681,24 +693,37 @@ export default function ScoreShareCardModal({
           drawRoundedRect(ctx, 26, y, W - 52, 92, 14);
           ctx.fillStyle = panelFill;
           ctx.fill();
+          if (artImg) {
+            ctx.save();
+            drawRoundedRect(ctx, 26, y, W - 52, 92, 14);
+            ctx.clip();
+            ctx.globalAlpha = 0.82;
+            ctx.drawImage(artImg, 18, y - 12, 118, 118);
+            const aFade = ctx.createLinearGradient(76, y, 152, y);
+            aFade.addColorStop(0, "rgba(11, 16, 32, 0)");
+            aFade.addColorStop(1, panelFill);
+            ctx.fillStyle = aFade;
+            ctx.fillRect(76, y, 80, 92);
+            ctx.restore();
+          }
           ctx.strokeStyle = borderCol;
           ctx.lineWidth = 1;
+          drawRoundedRect(ctx, 26, y, W - 52, 92, 14);
           ctx.stroke();
 
-          if (artImg) ctx.drawImage(artImg, 40, y + 18, 56, 56);
           ctx.fillStyle = textMain;
           ctx.font = "700 15px 'Noto Sans JP', sans-serif";
           ctx.fillText(
             `${slotShort} +${artifact.level}  ${artifact.mainStat.label} ${artifact.mainStat.value}${artifact.mainStat.isPercent ? "%" : ""}`,
-            110,
+            122,
             y + 34
           );
           ctx.fillStyle = textMuted;
           ctx.font = "600 12.5px 'Noto Sans JP', sans-serif";
           const subLine = artifact.substats
-            .map((s) => `${s.label.replace("会心", "率/").replace("率/ダメージ", "会ダメ").replace("率/率", "会率")}+${s.value}${s.isPercent ? "%" : ""}`)
+            .map((s) => `${shortSubLabel(s.label)} ${s.value}${s.isPercent ? "%" : ""}`)
             .join("  ");
-          ctx.fillText(truncateText(ctx, subLine, W - 260), 110, y + 66);
+          ctx.fillText(truncateText(ctx, subLine, W - 270), 122, y + 66);
 
           ctx.textAlign = "right";
           ctx.fillStyle = textMain;
@@ -952,52 +977,63 @@ export default function ScoreShareCardModal({
       });
       ctx.textAlign = "left";
 
-      // 左下：武器パネル（R1バッジ・星・Lv.90・基礎攻撃力・サブステ）
+      // 左下：武器パネル（枠に武器アートを背景埋め込み＋R1・星・Lv.90・基礎攻撃力・サブステ）
       drawRoundedRect(ctx, 34, 466, 396, 100, 14);
       ctx.fillStyle = panelFill;
       ctx.fill();
-      ctx.strokeStyle = borderSoft;
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
 
       if (character.weapon) {
         if (weaponImg) {
           ctx.save();
-          drawRoundedRect(ctx, 46, 478, 76, 76, 10);
-          ctx.fillStyle = subFill;
-          ctx.fill();
+          drawRoundedRect(ctx, 34, 466, 396, 100, 14);
           ctx.clip();
-          ctx.drawImage(weaponImg, 46, 478, 76, 76);
+          ctx.globalAlpha = 0.92;
+          ctx.drawImage(weaponImg, 30, 456, 114, 114);
+          const wFade = ctx.createLinearGradient(96, 466, 162, 466);
+          wFade.addColorStop(0, isCelestia ? "rgba(255,255,255,0)" : "rgba(12,14,28,0)");
+          wFade.addColorStop(1, panelFill);
+          ctx.fillStyle = wFade;
+          ctx.fillRect(96, 466, 70, 100);
           ctx.restore();
         }
-        // R1 バッジ
-        drawRoundedRect(ctx, 46, 478, 30, 20, 6);
+        drawRoundedRect(ctx, 34, 466, 396, 100, 14);
+        ctx.strokeStyle = borderSoft;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // R1 バッジ（左上）
+        drawRoundedRect(ctx, 44, 476, 30, 20, 6);
         ctx.fillStyle = "rgba(0, 0, 0, 0.78)";
         ctx.fill();
         ctx.fillStyle = "#ffffff";
         ctx.font = "800 11px 'Montserrat', sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(`R${character.weapon.refinement}`, 61, 492);
+        ctx.fillText(`R${character.weapon.refinement}`, 59, 490);
         ctx.textAlign = "left";
+
+        // 星（左下・武器アートの上）
+        ctx.fillStyle = "#facc15";
+        ctx.font = "700 13px sans-serif";
+        ctx.fillText(
+          "★".repeat(Math.min(5, Math.max(1, character.weapon.rarity || 5))),
+          44,
+          554
+        );
 
         // 武器名
         ctx.fillStyle = textMain;
-        ctx.font = "700 16px 'Noto Sans JP', sans-serif";
-        ctx.fillText(truncateText(ctx, character.weapon.name, 286), 134, 496);
+        ctx.font = "800 16.5px 'Noto Sans JP', sans-serif";
+        ctx.fillText(truncateText(ctx, character.weapon.name, 274), 146, 496);
 
-        // Lvバッジ + 星
-        drawRoundedRect(ctx, 134, 504, 52, 20, 6);
-        ctx.fillStyle = isCelestia ? "rgba(15,23,42,0.1)" : "rgba(0,0,0,0.55)";
+        // Lvバッジ
+        drawRoundedRect(ctx, 146, 505, 52, 20, 6);
+        ctx.fillStyle = isCelestia ? "rgba(15,23,42,0.1)" : "rgba(0,0,0,0.62)";
         ctx.fill();
         ctx.fillStyle = textMain;
         ctx.font = "700 11.5px 'Montserrat', sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(`Lv.${character.weapon.level}`, 160, 518);
+        ctx.fillText(`Lv.${character.weapon.level}`, 172, 519);
         ctx.textAlign = "left";
-
-        ctx.fillStyle = "#facc15";
-        ctx.font = "700 13px sans-serif";
-        ctx.fillText("★".repeat(Math.min(5, Math.max(1, character.weapon.rarity || 5))), 194, 519);
 
         // 基礎攻撃力 + サブステ
         ctx.fillStyle = textSub;
@@ -1006,10 +1042,14 @@ export default function ScoreShareCardModal({
           ? `  /  ${shortSubLabel(character.weapon.subStat.label)} ${character.weapon.subStat.value}${character.weapon.subStat.isPercent ? "%" : ""}`
           : "";
         ctx.fillText(
-          truncateText(ctx, `基礎攻撃力 ${character.weapon.baseAtk}${wSub}`, 286),
-          134,
-          546
+          truncateText(ctx, `基礎攻撃力 ${character.weapon.baseAtk}${wSub}`, 274),
+          146,
+          548
         );
+      } else {
+        ctx.strokeStyle = borderSoft;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
       }
 
       // 左下：セット効果バー（緑テキスト＋黒四角カウント）
@@ -1239,52 +1279,54 @@ export default function ScoreShareCardModal({
         ctx.fillStyle = subFill;
         ctx.fill();
 
-        // 聖遺物アイコン＋+20バッジ
-        drawRoundedRect(ctx, artX + 16, y + 10, 48, 48, 8);
-        ctx.fillStyle = isCelestia ? "rgba(15,23,42,0.06)" : "rgba(0,0,0,0.35)";
-        ctx.fill();
+        // 聖遺物アートを枠の左側背景に大きく埋め込み＆自然フェード
         if (artImg) {
           ctx.save();
-          drawRoundedRect(ctx, artX + 16, y + 10, 48, 48, 8);
+          drawRoundedRect(ctx, artX + 10, y, artW - 20, 72, 10);
           ctx.clip();
-          ctx.drawImage(artImg, artX + 16, y + 10, 48, 48);
+          ctx.globalAlpha = 0.82;
+          ctx.drawImage(artImg, artX + 2, y - 10, 92, 92);
+          const aFade = ctx.createLinearGradient(artX + 46, y, artX + 114, y);
+          aFade.addColorStop(0, isCelestia ? "rgba(241,246,255,0)" : "rgba(18,20,36,0)");
+          aFade.addColorStop(1, isCelestia ? "rgba(241,246,255,0.92)" : "rgba(18,20,36,0.9)");
+          ctx.fillStyle = aFade;
+          ctx.fillRect(artX + 46, y, 72, 72);
           ctx.restore();
         } else {
           ctx.textAlign = "center";
-          ctx.fillStyle = textMain;
-          ctx.font = "700 13px 'Noto Sans JP', sans-serif";
-          ctx.fillText(slotShort, artX + 40, y + 39);
+          ctx.fillStyle = textMuted;
+          ctx.font = "800 18px 'Noto Sans JP', sans-serif";
+          ctx.fillText(slotShort, artX + 38, y + 43);
         }
 
-        drawRoundedRect(ctx, artX + 36, y + 48, 30, 16, 4);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.82)";
+        // メインステ＋+20バッジ（上部くっきり白）
+        ctx.textAlign = "left";
+        const mainText = truncateText(
+          ctx,
+          `${shortSubLabel(artifact.mainStat.label)} ${artifact.mainStat.value}${artifact.mainStat.isPercent ? "%" : ""}`,
+          artW - 210
+        );
+        ctx.fillStyle = textMain;
+        ctx.font = "800 14px 'Noto Sans JP', 'Montserrat', sans-serif";
+        ctx.fillText(mainText, artX + 74, y + 23);
+
+        const mainW = ctx.measureText(mainText).width;
+        drawRoundedRect(ctx, artX + 80 + mainW, y + 10, 30, 16, 4);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.78)";
         ctx.fill();
         ctx.textAlign = "center";
         ctx.fillStyle = "#ffffff";
         ctx.font = "700 10px 'Montserrat', sans-serif";
-        ctx.fillText(`+${artifact.level}`, artX + 51, y + 60);
-
-        // メインステ（上部くっきり白）
+        ctx.fillText(`+${artifact.level}`, artX + 95 + mainW, y + 22);
         ctx.textAlign = "left";
-        ctx.fillStyle = textMain;
-        ctx.font = "800 14px 'Noto Sans JP', 'Montserrat', sans-serif";
-        ctx.fillText(
-          truncateText(
-            ctx,
-            `${shortSubLabel(artifact.mainStat.label)} ${artifact.mainStat.value}${artifact.mainStat.isPercent ? "%" : ""}`,
-            artW - 186
-          ),
-          artX + 74,
-          y + 23
-        );
 
         // サブステ最大4件を2列×2行で表示（スコア対象は明るく強調）
-        const subColW = (artW - 180) / 2;
+        const subColW = (artW - 178) / 2;
         artifact.substats.slice(0, 4).forEach((st, sIdx) => {
           const col = sIdx % 2;
           const row = Math.floor(sIdx / 2);
           const sx = artX + 74 + col * subColW;
-          const sy = y + 42 + row * 18;
+          const sy = y + 43 + row * 18;
           const isScored = isScoredSubstat(st.propId, scoreBasis);
           ctx.fillStyle = isScored ? textMain : textMuted;
           ctx.font = isScored
@@ -1561,29 +1603,28 @@ export default function ScoreShareCardModal({
                   <div className="g-art-card__hero-bottom">
                     {character.weapon && (
                       <div className="g-art-card__weapon">
-                        <div className="g-art-card__weapon-thumb">
-                          {character.weapon.iconUrl && (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={character.weapon.iconUrl}
-                              alt={character.weapon.name}
-                              className="g-art-card__weapon-img"
-                            />
+                        {character.weapon.iconUrl && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={character.weapon.iconUrl}
+                            alt=""
+                            aria-hidden="true"
+                            className="g-art-card__weapon-bg"
+                          />
+                        )}
+                        <span className="g-art-card__weapon-ref">
+                          R{character.weapon.refinement}
+                        </span>
+                        <span className="g-art-card__weapon-stars">
+                          {"★".repeat(
+                            Math.min(5, Math.max(1, character.weapon.rarity || 5))
                           )}
-                          <span className="g-art-card__weapon-ref">
-                            R{character.weapon.refinement}
-                          </span>
-                        </div>
+                        </span>
                         <div className="g-art-card__weapon-info">
                           <strong>{character.weapon.name}</strong>
                           <div className="g-art-card__weapon-subrow">
                             <span className="g-art-card__lv-pill">
                               Lv.{character.weapon.level}
-                            </span>
-                            <span className="g-art-card__stars">
-                              {"★".repeat(
-                                Math.min(5, Math.max(1, character.weapon.rarity || 5))
-                              )}
                             </span>
                           </div>
                           <span className="g-art-card__weapon-stats">
@@ -1779,23 +1820,22 @@ export default function ScoreShareCardModal({
                             artifact.slotLabel;
                           return (
                             <li key={artifact.slot}>
-                              <div className="g-art-card__piece-thumb">
-                                {artifact.iconUrl ? (
-                                  // eslint-disable-next-line @next/next/no-img-element
-                                  <img
-                                    src={artifact.iconUrl}
-                                    alt={artifact.slotLabel}
-                                    className="g-art-card__piece-icon"
-                                  />
-                                ) : (
-                                  <span className="g-art-card__slot-tag">
-                                    {slotShort}
-                                  </span>
-                                )}
-                                <span className="g-art-card__piece-lv">
-                                  +{artifact.level}
+                              {artifact.iconUrl ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={artifact.iconUrl}
+                                  alt=""
+                                  aria-hidden="true"
+                                  className="g-art-card__piece-bg"
+                                />
+                              ) : (
+                                <span
+                                  className="g-art-card__slot-bg"
+                                  aria-hidden="true"
+                                >
+                                  {slotShort}
                                 </span>
-                              </div>
+                              )}
                               <div className="g-art-card__piece-meta">
                                 <div className="g-art-card__piece-main">
                                   <span>{shortSubLabel(artifact.mainStat.label)}</span>
@@ -1803,6 +1843,9 @@ export default function ScoreShareCardModal({
                                     {artifact.mainStat.value}
                                     {artifact.mainStat.isPercent ? "%" : ""}
                                   </strong>
+                                  <span className="g-art-card__piece-lv">
+                                    +{artifact.level}
+                                  </span>
                                 </div>
                                 <div className="g-art-card__piece-subs">
                                   {artifact.substats.slice(0, 4).map((st, sIdx) => (
