@@ -100,7 +100,8 @@ export function calcZzzCustomDiscScore(
 ): number {
   if (activeKeys.length === 0) return 0;
   const set = new Set(activeKeys);
-  const isNoCrit = !set.has("crit_rate") && !set.has("crit_dmg");
+  const isFullCrit = set.has("crit_rate") && set.has("crit_dmg");
+  const isNoCrit = !isFullCrit;
   let score = 0;
 
   for (const sub of disc.substats) {
@@ -113,13 +114,13 @@ export function calcZzzCustomDiscScore(
     } else if (f === "crit_dmg" && set.has("crit_dmg")) {
       score += v;
     } else if (f === "atk_pct" && set.has("atk_pct")) {
-      score += isNoCrit ? v * 1.45 + upgrades * 1.6 : v * 1.2;
+      score += isNoCrit ? v * 1.5 + upgrades * 1.6 : v * 1.2;
     } else if (f === "hp_pct" && set.has("hp_pct")) {
       score += isNoCrit ? v * 1.05 + upgrades * 1.4 : v * 1.2;
     } else if (f === "def_pct" && set.has("def_pct")) {
       score += isNoCrit ? v * 1.0 + upgrades * 1.4 : v * 0.9;
     } else if (f === "anomaly_prof" && set.has("anomaly_prof")) {
-      score += isNoCrit ? v * 0.52 + upgrades * 1.4 : v * 0.45;
+      score += isNoCrit ? v * 0.52 + upgrades * 1.4 : v * 0.52;
     } else if (f === "pen" && set.has("pen")) {
       score += isNoCrit ? v / 3 + upgrades * 1.2 : v / 3;
     } else if (f === "atk" && set.has("atk")) {

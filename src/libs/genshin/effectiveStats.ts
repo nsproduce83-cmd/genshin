@@ -227,7 +227,9 @@ export function calcCustomArtifactScore(
 ): number {
   if (activeKeys.length === 0) return 0;
   const set = new Set(activeKeys);
-  const isPureSupport = !set.has("crit_rate") && !set.has("crit_dmg");
+  // 会心率・会心ダメの両方を選んだ場合のみ会心アタッカー式、それ以外（純サポや西風会心率のみ等）はサポート倍率＋伸び回数・メイン一致補正を維持
+  const isFullCritDps = set.has("crit_rate") && set.has("crit_dmg");
+  const isSupportWeighted = !isFullCritDps;
 
   const getUpgrades = (sub: GenshinArtifact["substats"][number], avgRoll: number) => {
     if (sub.rolls && sub.rolls.length > 0) return Math.max(0, sub.rolls.length - 1);
@@ -246,56 +248,56 @@ export function calcCustomArtifactScore(
         break;
       case "FIGHT_PROP_ATTACK_PERCENT":
         if (set.has("atk_pct")) {
-          score += isPureSupport
+          score += isSupportWeighted
             ? sub.value * 1.45 + getUpgrades(sub, 4.95) * 2.0
             : sub.value;
         }
         break;
       case "FIGHT_PROP_HP_PERCENT":
         if (set.has("hp_pct")) {
-          score += isPureSupport
+          score += isSupportWeighted
             ? sub.value * 1.45 + getUpgrades(sub, 4.95) * 2.0
             : sub.value;
         }
         break;
       case "FIGHT_PROP_DEFENSE_PERCENT":
         if (set.has("def_pct")) {
-          score += isPureSupport
+          score += isSupportWeighted
             ? sub.value * 1.18 + getUpgrades(sub, 6.2) * 2.0
             : sub.value;
         }
         break;
       case "FIGHT_PROP_ELEMENT_MASTERY":
         if (set.has("em")) {
-          score += isPureSupport
+          score += isSupportWeighted
             ? sub.value * 0.36 + getUpgrades(sub, 19.8) * 2.0
             : sub.value / 4;
         }
         break;
       case "FIGHT_PROP_CHARGE_EFFICIENCY":
         if (set.has("er")) {
-          score += isPureSupport
+          score += isSupportWeighted
             ? sub.value * 1.25 + getUpgrades(sub, 5.5) * 2.0
             : sub.value;
         }
         break;
       case "FIGHT_PROP_ATTACK":
         if (set.has("atk_flat")) {
-          score += isPureSupport
+          score += isSupportWeighted
             ? sub.value / 12 + getUpgrades(sub, 16.5) * 1.0
             : sub.value / 15;
         }
         break;
       case "FIGHT_PROP_HP":
         if (set.has("hp_flat")) {
-          score += isPureSupport
+          score += isSupportWeighted
             ? sub.value / 120 + getUpgrades(sub, 254) * 1.0
             : sub.value / 220;
         }
         break;
       case "FIGHT_PROP_DEFENSE":
         if (set.has("def_flat")) {
-          score += isPureSupport
+          score += isSupportWeighted
             ? sub.value / 15 + getUpgrades(sub, 19.8) * 1.0
             : sub.value / 18;
         }
@@ -303,7 +305,7 @@ export function calcCustomArtifactScore(
     }
   }
 
-  if (isPureSupport) {
+  if (isSupportWeighted) {
     const isVariableSlot =
       artifact.slot === "EQUIP_SHOES" ||
       artifact.slot === "EQUIP_RING" ||
