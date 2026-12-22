@@ -1733,13 +1733,143 @@
 }
 
 @media (max-width: 768px) {
+  .h-main {
+    padding: 14px 0 88px;
+  }
+
+  .h-head {
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .h-title {
+    font-size: 16px;
+    line-height: 1.35;
+  }
+
+  .h-panel {
+    padding: 14px;
+    border-radius: 15px;
+  }
+
+  .h-panel-head {
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+
+  .h-panel-title {
+    font-size: 14.5px;
+  }
+
+  .h-main-tabs {
+    gap: 5px;
+    padding: 5px;
+  }
+
+  .h-main-tab {
+    padding: 9px 4px;
+  }
+
+  .h-tab-title {
+    font-size: 11.5px;
+    gap: 4px;
+  }
+
+  .h-main-tab small {
+    display: none;
+  }
+
+  .h-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .h-stat-grid dd {
+    font-size: 16.5px;
+  }
+
+  .h-relic-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .h-dmg-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .h-bp-row {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .h-rank-seg {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .h-rank-seg button {
+    flex: 1;
+    padding: 6px 6px;
+    font-size: 11px;
+    text-align: center;
+  }
+
+  .h-rank-row {
+    padding: 10px;
+    gap: 9px;
+  }
+
+  .h-rank-avatar {
+    width: 34px;
+    height: 34px;
+  }
+
+  .h-num {
+    font-size: 15px;
+  }
+
+  .h-modal-backdrop {
+    padding: 10px;
+    align-items: flex-start;
+  }
+
+  .h-modal {
+    padding: 14px;
+    margin-top: 12px;
+    max-height: 88vh;
+  }
+
+  .h-modal__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
   .h-pr-grid,
   .h-subpage-links {
     grid-template-columns: 1fr;
   }
 
+  .h-subpage-link-card {
+    padding: 14px 16px;
+  }
+
+  .h-subpage-link-card__icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .h-subpage-link-card__icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
   .h-faq-item__a {
     padding: 0 14px 14px;
+  }
+
+  .h-comment-form__row > input {
+    max-width: 100% !important;
+    width: 100%;
   }
 
   .h-float-share-pc {

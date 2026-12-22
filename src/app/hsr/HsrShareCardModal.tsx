@@ -24,7 +24,7 @@ type Props = {
   totalScore: number;
 };
 
-const NUM_FONT = '"Space Grotesk", "Montserrat", sans-serif';
+const NUM_FONT = '"Inter", "Noto Sans JP", sans-serif';
 const JP_FONT = '"Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif';
 
 function loadImg(src: string): Promise<HTMLImageElement | null> {
@@ -124,93 +124,92 @@ export default function HsrShareCardModal({
       // 1. 背景ベース（星穹ネイビー＆深淵グラデーション）
       const bg = ctx.createLinearGradient(0, 0, W, H);
       if (isSS) {
-        bg.addColorStop(0, "#141008");
-        bg.addColorStop(0.45, "#11172f");
-        bg.addColorStop(1, "#070b18");
+        bg.addColorStop(0, "#12100b");
+        bg.addColorStop(0.45, "#0e152c");
+        bg.addColorStop(1, "#090e20");
       } else {
-        bg.addColorStop(0, "#090e21");
-        bg.addColorStop(0.55, "#111936");
-        bg.addColorStop(1, "#070a16");
+        bg.addColorStop(0, "#0b1024");
+        bg.addColorStop(0.55, "#101834");
+        bg.addColorStop(1, "#090d1e");
       }
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
-      // 繊細な斜めライン＆星図（天球儀リング）装飾
+      // 繊細な星図（天球儀リング）装飾（右側のみ控えめに）
       ctx.save();
       ctx.strokeStyle = isSS
-        ? "rgba(243, 220, 155, 0.09)"
-        : "rgba(216, 180, 103, 0.06)";
+        ? "rgba(243, 220, 155, 0.08)"
+        : "rgba(216, 180, 103, 0.055)";
       ctx.lineWidth = 1;
-      for (let r = 120; r <= 340; r += 55) {
+      for (let r = 130; r <= 350; r += 55) {
         ctx.beginPath();
         ctx.arc(1070, 110, r, 0, Math.PI * 2);
         ctx.stroke();
       }
-      // 斜めアクセントライン
-      ctx.beginPath();
-      ctx.moveTo(470, 0);
-      ctx.lineTo(390, H);
-      ctx.strokeStyle = `${elemColor}44`;
-      ctx.lineWidth = 2;
-      ctx.stroke();
       ctx.restore();
 
-      // 属性カラーグロー
-      const glow = ctx.createRadialGradient(240, 320, 20, 240, 320, 460);
-      glow.addColorStop(0, `${elemColor}58`);
-      glow.addColorStop(0.55, `${elemColor}18`);
-      glow.addColorStop(1, "rgba(0,0,0,0)");
+      // 立ち絵背後の柔らかい属性オーラ（背景と自然になじませる）
+      const glow = ctx.createRadialGradient(255, 320, 30, 255, 320, 420);
+      glow.addColorStop(0, `${elemColor}42`);
+      glow.addColorStop(0.5, `${elemColor}16`);
+      glow.addColorStop(1, "rgba(11, 16, 36, 0)");
       ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, W, H);
+      ctx.fillRect(0, 0, 660, H);
 
       // SSランク時は右上にゴールドグロー
       if (isSS) {
         const goldGlow = ctx.createRadialGradient(980, 80, 10, 980, 80, 380);
-        goldGlow.addColorStop(0, "rgba(243, 220, 155, 0.24)");
+        goldGlow.addColorStop(0, "rgba(243, 220, 155, 0.2)");
         goldGlow.addColorStop(1, "rgba(243, 220, 155, 0)");
         ctx.fillStyle = goldGlow;
         ctx.fillRect(0, 0, W, H);
       }
 
-      // 2. 立ち絵描画（斜めクリップでシャープに）
+      // 2. 立ち絵描画（境界線が出ないように全周囲を柔らかいグラデーションで溶かす）
       const portrait = await loadImg(character.portraitUrl || character.iconUrl);
       if (cancelled) return;
       if (portrait) {
-        const scale = Math.max(540 / portrait.width, 650 / portrait.height);
+        const scale = Math.max(520 / portrait.width, 620 / portrait.height);
         const dw = portrait.width * scale;
         const dh = portrait.height * scale;
         ctx.save();
         ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(540, 0);
-        ctx.lineTo(480, H);
-        ctx.lineTo(0, H);
-        ctx.closePath();
+        ctx.rect(0, 0, 560, H);
         ctx.clip();
-        ctx.drawImage(portrait, 235 - dw / 2, 345 - dh / 2, dw, dh);
+        ctx.drawImage(portrait, 255 - dw / 2, 340 - dh / 2, dw, dh);
         ctx.restore();
 
-        // 右方向へ滑らかに溶けるフェード
-        const mask = ctx.createLinearGradient(340, 0, 535, 0);
-        mask.addColorStop(0, "rgba(9,14,33,0)");
-        mask.addColorStop(1, "rgba(9,14,33,0.96)");
-        ctx.fillStyle = mask;
-        ctx.fillRect(340, 0, 205, H);
+        // 右辺を背景色へ滑らかにフェードアウト（パツッと切れないように広く溶かす）
+        const rightFade = ctx.createLinearGradient(290, 0, 560, 0);
+        rightFade.addColorStop(0, "rgba(11, 16, 36, 0)");
+        rightFade.addColorStop(0.45, "rgba(11, 16, 36, 0.45)");
+        rightFade.addColorStop(0.82, "rgba(11, 16, 36, 0.92)");
+        rightFade.addColorStop(1, "rgba(11, 16, 36, 1)");
+        ctx.fillStyle = rightFade;
+        ctx.fillRect(290, 0, 275, H);
+
+        // 左端もわずかにビネットを入れてフレームに馴染ませる
+        const leftFade = ctx.createLinearGradient(0, 0, 75, 0);
+        leftFade.addColorStop(0, "rgba(11, 16, 36, 0.65)");
+        leftFade.addColorStop(1, "rgba(11, 16, 36, 0)");
+        ctx.fillStyle = leftFade;
+        ctx.fillRect(0, 0, 75, H);
       }
 
-      // 上下グラデーションマスク（文字視認性確保）
-      const topMask = ctx.createLinearGradient(0, 0, 0, 165);
-      topMask.addColorStop(0, "rgba(7, 10, 22, 0.86)");
-      topMask.addColorStop(1, "rgba(7, 10, 22, 0)");
+      // 上下グラデーションマスク（文字視認性確保＆背景への一体感）
+      const topMask = ctx.createLinearGradient(0, 0, 0, 175);
+      topMask.addColorStop(0, "rgba(11, 16, 36, 0.9)");
+      topMask.addColorStop(0.6, "rgba(11, 16, 36, 0.45)");
+      topMask.addColorStop(1, "rgba(11, 16, 36, 0)");
       ctx.fillStyle = topMask;
-      ctx.fillRect(0, 0, 540, 165);
+      ctx.fillRect(0, 0, 560, 175);
 
-      const botMask = ctx.createLinearGradient(0, 440, 0, H);
-      botMask.addColorStop(0, "rgba(7, 10, 22, 0)");
-      botMask.addColorStop(0.55, "rgba(7, 10, 22, 0.78)");
-      botMask.addColorStop(1, "rgba(7, 10, 22, 0.96)");
+      const botMask = ctx.createLinearGradient(0, 420, 0, H);
+      botMask.addColorStop(0, "rgba(11, 16, 36, 0)");
+      botMask.addColorStop(0.5, "rgba(11, 16, 36, 0.72)");
+      botMask.addColorStop(1, "rgba(11, 16, 36, 0.98)");
       ctx.fillStyle = botMask;
-      ctx.fillRect(0, 440, 540, H - 440);
+      ctx.fillRect(0, 420, 560, H - 420);
 
       // 3. 左上：属性バー・キャラ名・Lv/星魂バッジ
       ctx.fillStyle = elemColor;

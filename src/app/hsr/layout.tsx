@@ -1,9 +1,9 @@
-import { Space_Grotesk } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./hsr.css";
 
-const hsrNumFont = Space_Grotesk({
+const hsrNumFont = Inter({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["500", "600", "700", "800"],
   variable: "--font-hsr-num",
   display: "swap",
 });

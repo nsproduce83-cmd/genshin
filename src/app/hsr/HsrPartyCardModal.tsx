@@ -16,7 +16,7 @@ type Props = {
   members: HsrCharacter[];
 };
 
-const NUM_FONT = '"Space Grotesk", "Montserrat", sans-serif';
+const NUM_FONT = '"Inter", "Noto Sans JP", sans-serif';
 const JP_FONT = '"Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif';
 
 function loadImg(src: string): Promise<HTMLImageElement | null> {
