@@ -129,6 +129,9 @@ export default function PartyShareCardModal({
 }: Props) {
   const [cardTheme, setCardTheme] = useState<CardTheme>("splash");
   const [cardLayout, setCardLayout] = useState<PartyLayout>("cutin");
+  const [cardSize, setCardSize] = useState<"pc" | "mobile">(() =>
+    typeof window !== "undefined" && window.innerWidth <= 768 ? "mobile" : "pc"
+  );
   const [showUid, setShowUid] = useState(true);
   const [partyTitle, setPartyTitle] = useState(
     initialTitle || "MY PARTY BUILD"
@@ -219,6 +222,157 @@ export default function PartyShareCardModal({
   const handleDownloadPng = async () => {
     setSaving(true);
     try {
+      const isCelestia = cardTheme === "celestia";
+
+      // ===== モバイル版（縦長 750×1160）4人縦バナーカットインPNG出力 =====
+      if (cardSize === "mobile") {
+        const W = 750;
+        const H = 1160;
+        const topH = 126;
+        const botH = 52;
+        const panelH = H - topH - botH;
+        const canvas = document.createElement("canvas");
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        ctx.fillStyle = isCelestia ? "#f3f7fc" : "#090e1c";
+        ctx.fillRect(0, 0, W, H);
+
+        const count = Math.min(4, memberSummaries.length);
+        const splashImgs = await Promise.all(
+          memberSummaries
+            .slice(0, count)
+            .map(async (m) => {
+              const sp = await loadProxyImage(deriveSplashUrl(m.char.iconUrl));
+              return sp ?? (await loadProxyImage(m.char.iconUrl));
+            })
+        );
+
+        const rowH = panelH / count;
+        memberSummaries.slice(0, count).forEach((m, i) => {
+          const y0 = topH + i * rowH;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, y0, W, rowH);
+          ctx.clip();
+
+          const bg = ctx.createLinearGradient(0, y0, W, y0 + rowH);
+          bg.addColorStop(0, isCelestia ? "#eef5ff" : "#0a1020");
+          bg.addColorStop(0.6, `${m.elem.color}44`);
+          bg.addColorStop(1, isCelestia ? "#f8fafc" : "#0c1326");
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, y0, W, rowH);
+
+          const img = splashImgs[i];
+          if (img) {
+            const scale = Math.max(460 / img.width, (rowH * 1.28) / img.height);
+            const dw = img.width * scale;
+            const dh = img.height * scale;
+            ctx.drawImage(img, W - dw * 0.72, y0 - dh * 0.04, dw, dh);
+          }
+
+          const fade = ctx.createLinearGradient(0, 0, W * 0.72, 0);
+          fade.addColorStop(0, isCelestia ? "rgba(255,255,255,0.94)" : "rgba(9,14,28,0.95)");
+          fade.addColorStop(0.55, isCelestia ? "rgba(255,255,255,0.68)" : "rgba(9,14,28,0.72)");
+          fade.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = fade;
+          ctx.fillRect(0, y0, W, rowH);
+
+          ctx.fillStyle = m.elem.color;
+          ctx.fillRect(24, y0 + 26, 5, rowH - 52);
+
+          ctx.fillStyle = m.elem.color;
+          ctx.font = "700 13px 'Montserrat', sans-serif";
+          ctx.fillText(
+            `${m.elem.en}  •  Lv.${m.char.level}  •  ${m.char.constellation}凸`,
+            42,
+            y0 + 52
+          );
+          ctx.fillStyle = isCelestia ? "#1e293b" : "#ffffff";
+          ctx.font = "800 32px 'Noto Sans JP', sans-serif";
+          ctx.fillText(m.char.name, 42, y0 + 96);
+
+          ctx.fillStyle = isCelestia ? "#9a6b1c" : "#f6df9d";
+          ctx.font = "800 18px 'Montserrat', sans-serif";
+          ctx.fillText(
+            `SCORE ${m.score.toFixed(1)} pt  (${m.rank.rank})`,
+            42,
+            y0 + 132
+          );
+          ctx.restore();
+
+          if (i > 0) {
+            ctx.fillStyle = "rgba(229, 201, 133, 0.58)";
+            ctx.fillRect(0, y0, W, 2);
+          }
+        });
+
+        // 上部バー
+        ctx.fillStyle = isCelestia ? "#ffffff" : "#0b1122";
+        ctx.fillRect(0, 0, W, topH);
+        ctx.fillStyle = "#c59b48";
+        ctx.fillRect(0, topH - 2, W, 2);
+
+        ctx.fillStyle = "#c59b48";
+        ctx.font = "700 12px 'Montserrat', sans-serif";
+        ctx.fillText(`GENSHIN PARTY CARD  •  ${basisLabel}`, 28, 32);
+        ctx.fillStyle = isCelestia ? "#1e293b" : "#ffffff";
+        ctx.font = "800 28px 'Noto Sans JP', sans-serif";
+        ctx.fillText(truncateText(ctx, displayTitle, 440), 28, 72);
+
+        if (resonances.length > 0) {
+          ctx.fillStyle = isCelestia ? "#475569" : "#cbd5e1";
+          ctx.font = "600 12.5px 'Noto Sans JP', sans-serif";
+          ctx.fillText(
+            truncateText(
+              ctx,
+              resonances.map((r) => `✦ ${r.name}`).join("  "),
+              460
+            ),
+            28,
+            102
+          );
+        }
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "700 11px 'Montserrat', sans-serif";
+        ctx.fillText("PARTY TOTAL", W - 28, 34);
+        ctx.fillStyle = isCelestia ? "#9a6b1c" : "#f6df9d";
+        ctx.font = "800 32px 'Montserrat', sans-serif";
+        ctx.fillText(`${partyTotalScore.toFixed(1)} pt`, W - 28, 76);
+        ctx.textAlign = "left";
+
+        // 下部バー
+        ctx.fillStyle = isCelestia ? "#f8fafc" : "#090e1c";
+        ctx.fillRect(0, H - botH, W, botH);
+        ctx.fillStyle = "rgba(197, 155, 72, 0.45)";
+        ctx.fillRect(0, H - botH, W, 1.5);
+        ctx.fillStyle = isCelestia ? "#475569" : "#94a3b8";
+        ctx.font = "600 13.5px 'Noto Sans JP', sans-serif";
+        ctx.fillText(
+          `${player.nickname}${showUid ? `  |  UID: ${player.uid}` : ""}`,
+          28,
+          H - 20
+        );
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#c59b48";
+        ctx.font = "700 13.5px 'Montserrat', sans-serif";
+        ctx.fillText("lab.nsproduce.com/genshin", W - 28, H - 20);
+        ctx.textAlign = "left";
+
+        const dataUrl = canvas.toDataURL("image/png");
+        const link = document.createElement("a");
+        link.href = dataUrl;
+        link.download = `genshin-party-mobile-${partyTotalScore.toFixed(1)}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        return;
+      }
+
       const W = 1200;
       const H = 675;
       const canvas = document.createElement("canvas");
@@ -226,8 +380,6 @@ export default function PartyShareCardModal({
       canvas.height = H;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
-
-      const isCelestia = cardTheme === "celestia";
       const isPrism = cardTheme === "prism";
 
       const loadedAssets = await Promise.all(
@@ -853,6 +1005,26 @@ export default function PartyShareCardModal({
         {/* コントロールバー */}
         <div className="g-card-controls">
           <div className="g-card-controls__group">
+            <span className="g-card-controls__label">サイズ</span>
+            <div className="g-card-segmented">
+              <button
+                type="button"
+                className={cardSize === "pc" ? "is-active" : ""}
+                onClick={() => setCardSize("pc")}
+              >
+                PC版 (横)
+              </button>
+              <button
+                type="button"
+                className={cardSize === "mobile" ? "is-active" : ""}
+                onClick={() => setCardSize("mobile")}
+              >
+                モバイル版 (縦)
+              </button>
+            </div>
+          </div>
+
+          <div className="g-card-controls__group">
             <span className="g-card-controls__label">レイアウト</span>
             <div className="g-card-segmented">
               <button
@@ -925,7 +1097,7 @@ export default function PartyShareCardModal({
         {/* 4人編成ビルドカード本体（迫力カットイン / 詳細ステータス切替） */}
         <div className="g-card-stage">
           {cardLayout === "cutin" ? (
-            <article className={`g-party-cutin is-${cardTheme}`}>
+            <article className={`g-party-cutin is-${cardTheme} is-size-${cardSize}`}>
               {/* 独立した上部ヘッダー帯（キャラの顔に一切かぶらない） */}
               <header className="g-party-cutin__top-bar">
                 <div>
@@ -1050,7 +1222,7 @@ export default function PartyShareCardModal({
               </div>
             </article>
           ) : (
-          <article className={`g-party-card is-${cardTheme}`}>
+          <article className={`g-party-card is-${cardTheme} is-size-${cardSize}`}>
             <div className="g-party-card__frame">
               <span className="g-share-card__corner is-tl" aria-hidden="true">✦</span>
               <span className="g-share-card__corner is-tr" aria-hidden="true">✦</span>

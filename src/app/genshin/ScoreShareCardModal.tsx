@@ -303,6 +303,9 @@ export default function ScoreShareCardModal({
   artifactScores,
 }: Props) {
   const [cardTheme, setCardTheme] = useState<CardTheme>("splash");
+  const [cardSize, setCardSize] = useState<"pc" | "mobile">(() =>
+    typeof window !== "undefined" && window.innerWidth <= 768 ? "mobile" : "pc"
+  );
   const [showUid, setShowUid] = useState(true);
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -397,14 +400,6 @@ export default function ScoreShareCardModal({
   const handleDownloadPng = async () => {
     setSaving(true);
     try {
-      const W = 1200;
-      const H = 675;
-      const canvas = document.createElement("canvas");
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
-
       const isCelestia = cardTheme === "celestia";
       const isPrism = cardTheme === "prism";
 
@@ -418,6 +413,236 @@ export default function ScoreShareCardModal({
             .map(({ artifact }) => loadProxyImage(artifact.iconUrl)),
         ]);
       const bgArtImg = rawSplashImg ?? charImg;
+
+      // ===== モバイル版（縦長 750×1260）PNG出力 =====
+      if (cardSize === "mobile") {
+        const W = 750;
+        const H = 1260;
+        const canvas = document.createElement("canvas");
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        if (activeRankTier === "ss") {
+          bgGrad.addColorStop(0, "#120926");
+          bgGrad.addColorStop(0.5, "#1b1438");
+          bgGrad.addColorStop(1, "#0d1b33");
+        } else if (activeRankTier === "s") {
+          bgGrad.addColorStop(0, elemMeta.sGrad[0]);
+          bgGrad.addColorStop(0.55, elemMeta.sGrad[1]);
+          bgGrad.addColorStop(1, elemMeta.sGrad[2]);
+        } else if (isCelestia) {
+          bgGrad.addColorStop(0, "#e5f2ff");
+          bgGrad.addColorStop(0.5, "#fbf9f2");
+          bgGrad.addColorStop(1, "#e7f6f8");
+        } else if (isPrism) {
+          bgGrad.addColorStop(0, "#140b29");
+          bgGrad.addColorStop(0.5, "#1f1142");
+          bgGrad.addColorStop(1, "#0b1a2e");
+        } else {
+          bgGrad.addColorStop(0, "#0b1020");
+          bgGrad.addColorStop(0.55, "#131b31");
+          bgGrad.addColorStop(1, "#0c1322");
+        }
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        const textMain = isCelestia && activeRankTier === "normal" ? "#1e293b" : "#ffffff";
+        const textMuted = isCelestia && activeRankTier === "normal" ? "#475569" : "#cbd5e1";
+        const panelFill = isCelestia && activeRankTier === "normal"
+          ? "rgba(255, 255, 255, 0.86)"
+          : "rgba(11, 16, 32, 0.84)";
+        const borderCol = activeRankTier === "ss"
+          ? "rgba(250, 204, 21, 0.85)"
+          : "rgba(229, 201, 133, 0.45)";
+
+        // 上部立ち絵（顔が見切れない上寄せ配置）
+        const heroH = 420;
+        if (bgArtImg) {
+          const scale = Math.max((W * 0.96) / bgArtImg.width, (heroH * 1.1) / bgArtImg.height);
+          const dw = bgArtImg.width * scale;
+          const dh = bgArtImg.height * scale;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, 0, W, heroH);
+          ctx.clip();
+          ctx.drawImage(bgArtImg, W * 0.56 - dw / 2, 14, dw, dh);
+          ctx.restore();
+
+          const botFade = ctx.createLinearGradient(0, 230, 0, heroH);
+          botFade.addColorStop(0, "rgba(11, 16, 32, 0)");
+          botFade.addColorStop(1, isCelestia && activeRankTier === "normal" ? "rgba(245, 249, 255, 0.96)" : "rgba(11, 16, 32, 0.98)");
+          ctx.fillStyle = botFade;
+          ctx.fillRect(0, 230, W, heroH - 230);
+        }
+
+        // 上部キャラ名
+        ctx.fillStyle = accentColor;
+        ctx.fillRect(28, 28, 5, 64);
+        ctx.fillStyle = activeRankTier === "ss" ? "#fde047" : "#f6df9d";
+        ctx.font = "700 13px 'Montserrat', sans-serif";
+        ctx.fillText(`GENSHIN IMPACT  •  ${elemMeta.en}`, 44, 44);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 38px 'Noto Sans JP', sans-serif";
+        ctx.fillText(character.name, 44, 88);
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "700 15px 'Noto Sans JP', sans-serif";
+        ctx.fillText(
+          `Lv.${character.level}  /  ${character.constellation}凸  /  天賦 ${character.talents.join("/")}`,
+          44,
+          118
+        );
+
+        // スコア＆ランクボックス
+        drawRoundedRect(ctx, 26, 340, W - 52, 132, 16);
+        ctx.fillStyle = panelFill;
+        ctx.fill();
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = activeRankTier === "ss" ? 2 : 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = activeRankTier === "ss" ? "#facc15" : "#d9a441";
+        ctx.font = "700 12px 'Montserrat', sans-serif";
+        ctx.fillText(`ARTIFACT TOTAL SCORE (${basisLabel})`, 46, 368);
+
+        ctx.fillStyle = textMain;
+        ctx.font = "800 60px 'Montserrat', sans-serif";
+        const sTxt = totalScore.toFixed(1);
+        ctx.fillText(sTxt, 46, 442);
+        const sW = ctx.measureText(sTxt).width;
+        ctx.fillStyle = "#d9a441";
+        ctx.font = "700 22px 'Montserrat', sans-serif";
+        ctx.fillText("pt", 54 + sW, 440);
+
+        drawRoundedRect(ctx, W - 134, 376, 88, 66, 12);
+        ctx.fillStyle = activeRankTier === "ss" ? "#facc15" : accentColor;
+        ctx.fill();
+        ctx.fillStyle = activeRankTier === "ss" ? "#1a1204" : "#ffffff";
+        ctx.font = "800 32px 'Montserrat', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(totalRank.rank, W - 90, 420);
+        ctx.textAlign = "left";
+
+        // ステータス＆武器ボックス
+        drawRoundedRect(ctx, 26, 486, W - 52, 186, 16);
+        ctx.fillStyle = panelFill;
+        ctx.fill();
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        const mStats: [string, string][] = [
+          ["HP上限", character.stats.maxHp.toLocaleString()],
+          ["攻撃力", character.stats.atk.toLocaleString()],
+          ["防御力", character.stats.def.toLocaleString()],
+          ["会心率 / ダメ", `${character.stats.critRate.toFixed(1)}% / ${character.stats.critDmg.toFixed(1)}%`],
+          ["元素熟知", character.stats.em.toLocaleString()],
+          ["元チャ効率", `${character.stats.er.toFixed(1)}%`],
+        ];
+        mStats.forEach(([k, v], i) => {
+          const col = i % 3;
+          const row = Math.floor(i / 3);
+          const sx = 46 + col * 224;
+          const sy = 514 + row * 48;
+          ctx.fillStyle = textMuted;
+          ctx.font = "600 11.5px 'Noto Sans JP', sans-serif";
+          ctx.fillText(k, sx, sy);
+          ctx.fillStyle = textMain;
+          ctx.font = "800 16.5px 'Montserrat', sans-serif";
+          ctx.fillText(v, sx, sy + 21);
+        });
+
+        if (character.weapon) {
+          ctx.strokeStyle = "rgba(186, 150, 82, 0.25)";
+          ctx.beginPath();
+          ctx.moveTo(44, 608);
+          ctx.lineTo(W - 44, 608);
+          ctx.stroke();
+          if (weaponImg) ctx.drawImage(weaponImg, 44, 616, 46, 46);
+          ctx.fillStyle = "#d9a441";
+          ctx.font = "700 12px 'Montserrat', sans-serif";
+          ctx.fillText(
+            `WEAPON  •  Lv.${character.weapon.level}  •  精錬R${character.weapon.refinement}`,
+            102,
+            634
+          );
+          ctx.fillStyle = textMain;
+          ctx.font = "700 16px 'Noto Sans JP', sans-serif";
+          ctx.fillText(truncateText(ctx, character.weapon.name, W - 160), 102, 657);
+        }
+
+        // 聖遺物5部位リスト（大きく読みやすい縦5段）
+        artifactScores.slice(0, 5).forEach(({ artifact, score }, idx) => {
+          const y = 688 + idx * 102;
+          const pRank = getPieceRank(score);
+          const slotShort = SLOT_SHORT_LABELS[artifact.slot] ?? artifact.slotLabel;
+          const artImg = artifactImgs[idx];
+
+          drawRoundedRect(ctx, 26, y, W - 52, 92, 14);
+          ctx.fillStyle = panelFill;
+          ctx.fill();
+          ctx.strokeStyle = borderCol;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          if (artImg) ctx.drawImage(artImg, 40, y + 18, 56, 56);
+          ctx.fillStyle = textMain;
+          ctx.font = "700 15px 'Noto Sans JP', sans-serif";
+          ctx.fillText(
+            `${slotShort} +${artifact.level}  ${artifact.mainStat.label} ${artifact.mainStat.value}${artifact.mainStat.isPercent ? "%" : ""}`,
+            110,
+            y + 34
+          );
+          ctx.fillStyle = textMuted;
+          ctx.font = "600 12.5px 'Noto Sans JP', sans-serif";
+          const subLine = artifact.substats
+            .map((s) => `${s.label.replace("会心", "率/").replace("率/ダメージ", "会ダメ").replace("率/率", "会率")}+${s.value}${s.isPercent ? "%" : ""}`)
+            .join("  ");
+          ctx.fillText(truncateText(ctx, subLine, W - 260), 110, y + 66);
+
+          ctx.textAlign = "right";
+          ctx.fillStyle = textMain;
+          ctx.font = "800 24px 'Montserrat', sans-serif";
+          ctx.fillText(score.toFixed(1), W - 92, y + 54);
+          ctx.fillStyle = pRank.tone === "ss" ? "#f59e0b" : pRank.tone === "s" ? "#a855f7" : accentColor;
+          ctx.font = "800 18px 'Montserrat', sans-serif";
+          ctx.fillText(pRank.rank, W - 44, y + 54);
+          ctx.textAlign = "left";
+        });
+
+        // フッター
+        ctx.fillStyle = textMuted;
+        ctx.font = "600 13.5px 'Noto Sans JP', sans-serif";
+        ctx.fillText(
+          `${player.nickname}${showUid ? `  |  UID: ${player.uid}` : ""}`,
+          28,
+          H - 26
+        );
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#d9a441";
+        ctx.font = "700 13.5px 'Montserrat', sans-serif";
+        ctx.fillText("lab.nsproduce.com/genshin", W - 28, H - 26);
+        ctx.textAlign = "left";
+
+        const dataUrl = canvas.toDataURL("image/png");
+        const link = document.createElement("a");
+        link.href = dataUrl;
+        link.download = `genshin-card-${character.name}-mobile-${totalScore.toFixed(1)}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        return;
+      }
+
+      const W = 1200;
+      const H = 675;
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
 
       // ===== 1. ベース背景グラデーション（S=各元素グラデ＋紋章 / SS=ビックリマン風放射線ラメ＆プリズムタイル）=====
       const bgGrad = ctx.createLinearGradient(0, 0, W, H);
@@ -1097,6 +1322,26 @@ export default function ScoreShareCardModal({
         {/* コントロールバー */}
         <div className="g-card-controls">
           <div className="g-card-controls__group">
+            <span className="g-card-controls__label">サイズ</span>
+            <div className="g-card-segmented">
+              <button
+                type="button"
+                className={cardSize === "pc" ? "is-active" : ""}
+                onClick={() => setCardSize("pc")}
+              >
+                PC版 (横)
+              </button>
+              <button
+                type="button"
+                className={cardSize === "mobile" ? "is-active" : ""}
+                onClick={() => setCardSize("mobile")}
+              >
+                モバイル版 (縦)
+              </button>
+            </div>
+          </div>
+
+          <div className="g-card-controls__group">
             <span className="g-card-controls__label">カードスタイル</span>
             <div className="g-card-segmented">
               <button
@@ -1137,7 +1382,7 @@ export default function ScoreShareCardModal({
         <div className="g-card-stage g-card-stage--3d">
           <article
             ref={cardRef}
-            className={`g-art-card is-${cardTheme} is-rank-${activeRankTier}`}
+            className={`g-art-card is-${cardTheme} is-rank-${activeRankTier} is-size-${cardSize}`}
             onPointerMove={handleCardPointerMove}
             onPointerLeave={handleCardPointerLeave}
           >

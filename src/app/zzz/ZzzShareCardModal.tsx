@@ -134,22 +134,27 @@ export default function ZzzShareCardModal({
         ctx.fillRect(0, 0, W, heroH + 60);
 
         if (portrait) {
-          const scale = Math.max(W / portrait.width, heroH / portrait.height);
+          // ZZZの立ち絵は全身縦長のため、顔（上部）が切れないよう上寄せ＆横幅基準で配置
+          const scale = Math.max(
+            (W * 0.95) / portrait.width,
+            (heroH * 1.12) / portrait.height
+          );
           const dw = portrait.width * scale;
           const dh = portrait.height * scale;
           ctx.save();
           ctx.beginPath();
           ctx.rect(0, 0, W, heroH);
           ctx.clip();
-          ctx.drawImage(portrait, W / 2 - dw / 2, heroH / 2 - dh / 2 + 12, dw, dh);
+          // 頭頂〜顔が上部タイトルのすぐ下（中央〜やや右寄り）に収まるよう上寄せ配置
+          ctx.drawImage(portrait, W * 0.56 - dw / 2, 16, dw, dh);
           ctx.restore();
 
-          const botFade = ctx.createLinearGradient(0, 210, 0, heroH);
+          const botFade = ctx.createLinearGradient(0, 240, 0, heroH);
           botFade.addColorStop(0, "rgba(11, 12, 16, 0)");
-          botFade.addColorStop(0.6, "rgba(11, 12, 16, 0.72)");
+          botFade.addColorStop(0.65, "rgba(11, 12, 16, 0.75)");
           botFade.addColorStop(1, "rgba(11, 12, 16, 1)");
           ctx.fillStyle = botFade;
-          ctx.fillRect(0, 210, W, heroH - 210);
+          ctx.fillRect(0, 240, W, heroH - 240);
         } else {
           ctx.save();
           ctx.strokeStyle = `${elemColor}66`;
@@ -167,11 +172,11 @@ export default function ZzzShareCardModal({
           ctx.restore();
         }
 
-        const topFade = ctx.createLinearGradient(0, 0, 0, 125);
-        topFade.addColorStop(0, "rgba(11, 12, 16, 0.92)");
+        const topFade = ctx.createLinearGradient(0, 0, 0, 96);
+        topFade.addColorStop(0, "rgba(11, 12, 16, 0.78)");
         topFade.addColorStop(1, "rgba(11, 12, 16, 0)");
         ctx.fillStyle = topFade;
-        ctx.fillRect(0, 0, W, 125);
+        ctx.fillRect(0, 0, W, 96);
 
         ctx.fillStyle = "#d4ff00";
         ctx.fillRect(28, 28, 5, 64);

@@ -105,10 +105,11 @@ export default function ZzzPartyCardModal({
 
           const img = portraits[i];
           if (img) {
-            const scale = Math.max(460 / img.width, (rowH * 1.4) / img.height);
+            // 顔（立ち絵上部）がバナー内に綺麗に収まるよう上寄せ配置
+            const scale = Math.max(420 / img.width, (rowH * 1.25) / img.height);
             const dw = img.width * scale;
             const dh = img.height * scale;
-            ctx.drawImage(img, W - dw * 0.72, y0 + rowH * 0.54 - dh / 2, dw, dh);
+            ctx.drawImage(img, W - dw * 0.76, y0 - dh * 0.04, dw, dh);
           } else {
             ctx.fillStyle = `${elemColor}26`;
             ctx.beginPath();
