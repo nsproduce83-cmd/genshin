@@ -1143,13 +1143,8 @@ export default function ScoreShareCardModal({
       });
 
       // ===== 5. NSproduce Lab オリジナル構成：上段（左:キャラ / 右:上部スコア帯＋下段ステータス＆武器）＋下段5部位ゲージ付き =====
-      // トップ帯（オリジナルブランドヘッダー）
-      ctx.textAlign = "left";
+      // トップ右：プレイヤー情報のみスッキリ配置（ブランド表記は下部フッターに集約）
       ctx.textBaseline = "alphabetic";
-      ctx.fillStyle = goldText;
-      ctx.font = "800 11.5px 'Montserrat', sans-serif";
-      ctx.fillText(`✦ NSproduce Lab  •  ${elemMeta.en} BUILD SHEET`, 32, 42);
-
       ctx.textAlign = "right";
       ctx.fillStyle = textSub;
       ctx.font = "700 12.5px 'Noto Sans JP', sans-serif";
@@ -1965,11 +1960,8 @@ export default function ScoreShareCardModal({
               <span className="g-share-card__corner is-bl" aria-hidden="true">✦</span>
               <span className="g-share-card__corner is-br" aria-hidden="true">✦</span>
 
-              {/* NSproduce Lab オリジナルヘッダー帯 */}
+              {/* トップ右：プレイヤー情報バー */}
               <div className="g-art-card__sheet-head">
-                <span className="g-art-card__sheet-brand">
-                  ✦ NSproduce Lab • {elemMeta.en} BUILD SHEET
-                </span>
                 <span className="g-art-card__sheet-player">
                   {player.nickname}
                   {showUid ? ` ｜ UID: ${player.uid}` : ""}

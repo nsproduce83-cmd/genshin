@@ -7293,11 +7293,9 @@ body:has(.g-char-dock) .lab-footer {
 .g-art-card__sheet-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
   flex-wrap: wrap;
-  padding-bottom: 4px;
-  border-bottom: 1px solid var(--sc-border-soft);
 }
 
 .g-art-card__sheet-brand {
