@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { guardSameOrigin } from "@/libs/security/originGuard";
 
 export type HsrCommentCategory = "review" | "request" | "bug" | "flex";
 
@@ -98,12 +99,16 @@ function getClientIp(req: NextRequest): string {
   return req.headers.get("x-real-ip") || "unknown";
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const blocked = guardSameOrigin(req);
+  if (blocked) return blocked;
   const comments = await readComments();
   return NextResponse.json({ comments });
 }
 
 export async function POST(req: NextRequest) {
+  const blocked = guardSameOrigin(req, { requireHeader: true });
+  if (blocked) return blocked;
   try {
     const ip = getClientIp(req);
     const last = ipLastPostMap.get(ip) ?? 0;
@@ -164,6 +169,8 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
+  const blocked = guardSameOrigin(req, { requireHeader: true });
+  if (blocked) return blocked;
   try {
     const json = (await req.json()) as { id?: string };
     const id = (json.id ?? "").trim();

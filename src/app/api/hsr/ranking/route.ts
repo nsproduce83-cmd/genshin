@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { guardSameOrigin } from "@/libs/security/originGuard";
 import type { HsrElementType, HsrScoreBasis } from "@/libs/hsr/types";
 
 export type HsrCharRankingEntry = {
@@ -140,12 +141,16 @@ function simpleHash(input: string): string {
   return (h >>> 0).toString(36);
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const blocked = guardSameOrigin(req);
+  if (blocked) return blocked;
   const store = await readStore();
   return NextResponse.json(store);
 }
 
 export async function POST(req: NextRequest) {
+  const blocked = guardSameOrigin(req, { requireHeader: true });
+  if (blocked) return blocked;
   try {
     const body = (await req.json()) as {
       type?: "character" | "party";

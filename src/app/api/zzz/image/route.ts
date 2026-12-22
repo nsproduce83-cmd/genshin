@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
+import { guardSameOrigin } from "@/libs/security/originGuard";
 
 export async function GET(request: Request) {
+  const blocked = guardSameOrigin(request);
+  if (blocked) return blocked;
+
   const { searchParams } = new URL(request.url);
   const rawPath = (searchParams.get("path") ?? "").trim().replace(/^\/+/, "");
 

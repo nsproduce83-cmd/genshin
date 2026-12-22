@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { guardSameOrigin } from "@/libs/security/originGuard";
 
 const ALLOWED_PREFIXES = [
   "https://enka.network/ui/",
@@ -20,6 +21,9 @@ function extractSafeFileName(url: string): string | null {
 }
 
 export async function GET(request: NextRequest) {
+  const blocked = guardSameOrigin(request);
+  if (blocked) return blocked;
+
   const targetUrl = request.nextUrl.searchParams.get("url");
 
   if (!targetUrl) {

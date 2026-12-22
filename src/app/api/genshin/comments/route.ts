@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { guardSameOrigin } from "@/libs/security/originGuard";
 
 export type CommentCategory = "review" | "request" | "bug" | "flex";
 
@@ -120,12 +121,16 @@ function containsSpamUrl(text: string): boolean {
   return /(https?:\/\/|www\.)/i.test(text);
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const blocked = guardSameOrigin(req);
+  if (blocked) return blocked;
   const { comments, persistent } = await readComments();
   return NextResponse.json({ comments, persistent });
 }
 
 export async function POST(req: NextRequest) {
+  const blocked = guardSameOrigin(req, { requireHeader: true });
+  if (blocked) return blocked;
   const ip = getClientIp(req);
   const lastPost = ipLastPostMap.get(ip) ?? 0;
   if (Date.now() - lastPost < RATE_LIMIT_MS) {
@@ -196,6 +201,8 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
+  const blocked = guardSameOrigin(req, { requireHeader: true });
+  if (blocked) return blocked;
   try {
     const payload = (await req.json()) as { id?: string };
     const targetId = (payload.id ?? "").trim();
