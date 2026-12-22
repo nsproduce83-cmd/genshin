@@ -24,6 +24,7 @@ type Props = {
   player: GenshinPlayerResponse;
   members: GenshinCharacter[];
   scoreBasis: ScoreBasis;
+  memberScores?: number[];
   initialTitle?: string;
 };
 
@@ -125,6 +126,7 @@ export default function PartyShareCardModal({
   player,
   members,
   scoreBasis,
+  memberScores,
   initialTitle,
 }: Props) {
   const [cardTheme, setCardTheme] = useState<CardTheme>("splash");
@@ -167,14 +169,16 @@ export default function PartyShareCardModal({
     SCORE_BASIS_OPTIONS.find((o) => o.id === scoreBasis)?.label ?? "攻撃力基準";
   const resonances = getElementalResonances(members);
 
-  const memberSummaries = members.map((char) => {
+  const memberSummaries = members.map((char, idx) => {
     const score =
-      Math.round(
-        char.artifacts.reduce(
-          (sum, art) => sum + calcArtifactScore(art, scoreBasis),
-          0
-        ) * 10
-      ) / 10;
+      memberScores && typeof memberScores[idx] === "number"
+        ? Math.round(memberScores[idx] * 10) / 10
+        : Math.round(
+            char.artifacts.reduce(
+              (sum, art) => sum + calcArtifactScore(art, scoreBasis),
+              0
+            ) * 10
+          ) / 10;
     const rank = getTotalRank(score);
     return { char, score, rank, elem: ELEMENT_META[char.element] };
   });

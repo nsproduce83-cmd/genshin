@@ -657,7 +657,9 @@ export default function GenshinCalculator() {
         });
       });
     }
-    for (const entry of savedBuilds) {
+    // 保存済み別キャラは追加順を安定させるため保存日時昇順で末尾に追加（既存選択インデックスがズレないようにする）
+    const extraSaved = [...savedBuilds].reverse();
+    for (const entry of extraSaved) {
       if (seenIds.has(entry.character.avatarId)) continue;
       seenIds.add(entry.character.avatarId);
       list.push({
@@ -682,8 +684,17 @@ export default function GenshinCalculator() {
     [partyMembers]
   );
 
-  const partyTotalScore = useMemo(() => {
-    const sum = partyMembers.reduce((acc, char) => {
+  const partyMemberScores = useMemo(() => {
+    return partyMembers.map((char) => {
+      // 現在選択中のキャラは未保存のカスタム変更も含めてライブ反映
+      if (
+        selectedChar &&
+        char.avatarId === selectedChar.avatarId &&
+        char.name === selectedChar.name &&
+        char.element === selectedChar.element
+      ) {
+        return totalScore;
+      }
       const saved = savedBuilds.find(
         (b) =>
           b.character.avatarId === char.avatarId &&
@@ -696,29 +707,35 @@ export default function GenshinCalculator() {
         saved.customEffectiveStats.length > 0
       ) {
         return (
-          acc +
-          char.artifacts.reduce(
-            (aSum, art) =>
-              aSum +
-              calcCustomArtifactScore(
-                art,
-                saved.customEffectiveStats as EffectiveStatKey[]
-              ),
-            0
-          )
+          Math.round(
+            char.artifacts.reduce(
+              (aSum, art) =>
+                aSum +
+                calcCustomArtifactScore(
+                  art,
+                  saved.customEffectiveStats as EffectiveStatKey[]
+                ),
+              0
+            ) * 10
+          ) / 10
         );
       }
       const basis = saved?.scoreBasis ?? inferCharacterPreset(char).scoreBasis;
       return (
-        acc +
-        char.artifacts.reduce(
-          (aSum, art) => aSum + calcArtifactScore(art, basis),
-          0
-        )
+        Math.round(
+          char.artifacts.reduce(
+            (aSum, art) => aSum + calcArtifactScore(art, basis),
+            0
+          ) * 10
+        ) / 10
       );
-    }, 0);
+    });
+  }, [partyMembers, selectedChar, totalScore, savedBuilds]);
+
+  const partyTotalScore = useMemo(() => {
+    const sum = partyMemberScores.reduce((acc, s) => acc + s, 0);
     return Math.round(sum * 10) / 10;
-  }, [partyMembers, savedBuilds]);
+  }, [partyMemberScores]);
 
   // 1番目キャラに対する編成バフ・デバフ理論値＆現在ステータスとの比較
   const partyMainComparison = useMemo(() => {
@@ -2751,6 +2768,7 @@ export default function GenshinCalculator() {
               player={partyCardOverride?.player ?? player}
               members={partyCardOverride?.members ?? partyMembers}
               scoreBasis={scoreBasis}
+              memberScores={partyCardOverride ? undefined : partyMemberScores}
               initialTitle={
                 partyCardOverride?.title ??
                 (partyNameInput.trim() || undefined)
