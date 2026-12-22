@@ -67,10 +67,10 @@ export default function ZzzPartyCardModal({
       if (cancelled) return;
 
       const isMobile = layout === "mobile";
-      const W = isMobile ? 750 : 1200;
-      const H = isMobile ? 1080 : 675;
-      const topH = isMobile ? 108 : 88;
-      const botH = 52;
+      const W = isMobile ? 820 : 1200;
+      const H = isMobile ? 1260 : 675;
+      const topH = isMobile ? 128 : 94;
+      const botH = isMobile ? 56 : 52;
       const panelH = H - topH - botH;
       canvas.width = W;
       canvas.height = H;
@@ -105,11 +105,11 @@ export default function ZzzPartyCardModal({
 
           const img = portraits[i];
           if (img) {
-            // 顔（立ち絵上部）がバナー内に綺麗に収まるよう上寄せ配置
-            const scale = Math.max(420 / img.width, (rowH * 1.25) / img.height);
+            // 顔（立ち絵上部）がバナー右側に綺麗に収まるよう上寄せ配置
+            const scale = Math.max(460 / img.width, (rowH * 1.24) / img.height);
             const dw = img.width * scale;
             const dh = img.height * scale;
-            ctx.drawImage(img, W - dw * 0.76, y0 - dh * 0.04, dw, dh);
+            ctx.drawImage(img, W - dw * 0.66, y0 + 6, dw, dh);
           } else {
             ctx.fillStyle = `${elemColor}26`;
             ctx.beginPath();
@@ -122,7 +122,7 @@ export default function ZzzPartyCardModal({
             ctx.textAlign = "left";
           }
 
-          const fade = ctx.createLinearGradient(0, 0, W * 0.74, 0);
+          const fade = ctx.createLinearGradient(0, 0, W * 0.7, 0);
           fade.addColorStop(0, "rgba(11, 12, 16, 0.96)");
           fade.addColorStop(0.55, "rgba(11, 12, 16, 0.72)");
           fade.addColorStop(1, "rgba(11, 12, 16, 0)");
@@ -136,22 +136,22 @@ export default function ZzzPartyCardModal({
           );
 
           ctx.fillStyle = "#d4ff00";
-          ctx.fillRect(26, y0 + 34, 5, rowH - 68);
+          ctx.fillRect(28, y0 + 44, 6, rowH - 88);
 
           ctx.fillStyle = elemColor;
-          ctx.font = `700 14px ${JP_FONT}`;
+          ctx.font = `700 17px ${JP_FONT}`;
           ctx.fillText(
             `${m.elementLabel} • ${m.specialtyLabel}  M${m.mindscape}  Lv.${m.level}`,
-            44,
-            y0 + 68
+            50,
+            y0 + 90
           );
           ctx.fillStyle = "#ffffff";
-          ctx.font = `800 36px ${JP_FONT}`;
-          ctx.fillText(m.name, 44, y0 + 118);
+          ctx.font = `900 42px ${JP_FONT}`;
+          ctx.fillText(m.name, 50, y0 + 150);
 
           ctx.fillStyle = "#d4ff00";
-          ctx.font = `800 20px ${NUM_FONT}`;
-          ctx.fillText(`SCORE  ${score.toFixed(1)} pt`, 44, y0 + 158);
+          ctx.font = `900 30px ${NUM_FONT}`;
+          ctx.fillText(`${score.toFixed(1)} pt`, 50, y0 + 206);
           ctx.restore();
 
           if (i > 0) {
@@ -238,10 +238,10 @@ export default function ZzzPartyCardModal({
             topH + panelH - 70
           );
           ctx.fillStyle = "#ffffff";
-          ctx.font = `800 28px ${JP_FONT}`;
-          ctx.fillText(m.name, textX + 14, topH + panelH - 38);
+          ctx.font = `900 30px ${JP_FONT}`;
+          ctx.fillText(m.name, textX + 14, topH + panelH - 42);
           ctx.fillStyle = "#d4ff00";
-          ctx.font = `700 16px ${NUM_FONT}`;
+          ctx.font = `800 20px ${NUM_FONT}`;
           ctx.fillText(`SCORE ${score.toFixed(1)} pt`, textX + 14, topH + panelH - 16);
           ctx.restore();
 
@@ -262,11 +262,11 @@ export default function ZzzPartyCardModal({
       ctx.fillStyle = "#d4ff00";
       ctx.fillRect(0, topH - 2, W, 2);
       ctx.fillStyle = "#d4ff00";
-      ctx.font = `700 11.5px ${NUM_FONT}`;
-      ctx.fillText("ZENLESS ZONE ZERO  •  3-AGENT CUT-IN CARD", 28, 32);
+      ctx.font = `700 ${isMobile ? 13.5 : 12}px ${NUM_FONT}`;
+      ctx.fillText("ZENLESS ZONE ZERO  •  3-AGENT CUT-IN CARD", 28, isMobile ? 38 : 32);
       ctx.fillStyle = "#ffffff";
-      ctx.font = `800 ${isMobile ? 28 : 30}px ${JP_FONT}`;
-      ctx.fillText(title || "ZZZ SQUAD", 28, isMobile ? 74 : 68);
+      ctx.font = `900 ${isMobile ? 34 : 32}px ${JP_FONT}`;
+      ctx.fillText(title || "ZZZ SQUAD", 28, isMobile ? 90 : 72);
 
       const totalPartyScore = members.slice(0, 3).reduce((sum, m) => {
         const preset = inferZzzPreset(m);
@@ -278,11 +278,11 @@ export default function ZzzPartyCardModal({
 
       ctx.textAlign = "right";
       ctx.fillStyle = "#9ca3af";
-      ctx.font = `700 11px ${NUM_FONT}`;
-      ctx.fillText("SQUAD TOTAL", W - 28, 30);
+      ctx.font = `700 ${isMobile ? 13 : 11.5}px ${NUM_FONT}`;
+      ctx.fillText("SQUAD TOTAL", W - 28, isMobile ? 36 : 30);
       ctx.fillStyle = "#d4ff00";
-      ctx.font = `800 ${isMobile ? 32 : 36}px ${NUM_FONT}`;
-      ctx.fillText(`${totalPartyScore.toFixed(1)} pt`, W - 28, isMobile ? 74 : 68);
+      ctx.font = `900 ${isMobile ? 44 : 40}px ${NUM_FONT}`;
+      ctx.fillText(`${totalPartyScore.toFixed(1)} pt`, W - 28, isMobile ? 92 : 74);
       ctx.textAlign = "left";
 
       // 下部バー

@@ -67,10 +67,10 @@ export default function HsrPartyCardModal({
       if (cancelled) return;
 
       const isMobile = layout === "mobile";
-      const W = isMobile ? 750 : 1200;
-      const H = isMobile ? 1160 : 675;
-      const topH = isMobile ? 110 : 88;
-      const botH = 52;
+      const W = isMobile ? 820 : 1200;
+      const H = isMobile ? 1360 : 675;
+      const topH = isMobile ? 128 : 94;
+      const botH = isMobile ? 56 : 52;
       const panelH = H - topH - botH;
       canvas.width = W;
       canvas.height = H;
@@ -105,15 +105,16 @@ export default function HsrPartyCardModal({
 
           const img = portraits[i];
           if (img) {
-            const scale = Math.max(460 / img.width, (rowH * 1.45) / img.height);
+            // 顔が見切れずバナー右側にしっかり収まる上寄り配置
+            const scale = Math.max(480 / img.width, (rowH * 1.42) / img.height);
             const dw = img.width * scale;
             const dh = img.height * scale;
-            ctx.drawImage(img, W - dw * 0.72, y0 + rowH * 0.55 - dh / 2, dw, dh);
+            ctx.drawImage(img, W - dw * 0.64, y0 - dh * 0.08, dw, dh);
           }
 
           // 左から右へ文字が読みやすいグラデーション
-          const fade = ctx.createLinearGradient(0, 0, W * 0.72, 0);
-          fade.addColorStop(0, "rgba(8, 12, 26, 0.94)");
+          const fade = ctx.createLinearGradient(0, 0, W * 0.68, 0);
+          fade.addColorStop(0, "rgba(8, 12, 26, 0.96)");
           fade.addColorStop(0.55, "rgba(8, 12, 26, 0.72)");
           fade.addColorStop(1, "rgba(8, 12, 26, 0)");
           ctx.fillStyle = fade;
@@ -126,26 +127,26 @@ export default function HsrPartyCardModal({
           );
 
           ctx.fillStyle = elemColor;
-          ctx.fillRect(24, y0 + 28, 5, rowH - 56);
+          ctx.fillRect(26, y0 + 34, 6, rowH - 68);
 
           ctx.fillStyle = elemColor;
-          ctx.font = `700 13px ${JP_FONT}`;
+          ctx.font = `700 16px ${JP_FONT}`;
           ctx.fillText(
             `${m.elementLabel} • ${m.pathLabel}  E${m.rank}  Lv.${m.level}`,
-            42,
-            y0 + 52
+            48,
+            y0 + 68
           );
-          ctx.fillStyle = "#fffdf7";
-          ctx.font = `800 32px ${JP_FONT}`;
-          ctx.fillText(m.name, 42, y0 + 96);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `900 38px ${JP_FONT}`;
+          ctx.fillText(m.name, 48, y0 + 122);
 
-          ctx.fillStyle = "#f3dc9b";
-          ctx.font = `700 18px ${NUM_FONT}`;
-          ctx.fillText(
-            `SCORE ${charScore.toFixed(1)} pt   /   SPD ${m.stats.spd.toFixed(1)}`,
-            42,
-            y0 + 132
-          );
+          ctx.fillStyle = "#fde047";
+          ctx.font = `900 28px ${NUM_FONT}`;
+          ctx.fillText(`${charScore.toFixed(1)} pt`, 48, y0 + 170);
+
+          ctx.fillStyle = "#dbe4f5";
+          ctx.font = `700 19px ${NUM_FONT}`;
+          ctx.fillText(`SPD ${m.stats.spd.toFixed(1)}`, 48, y0 + 206);
 
           ctx.restore();
 
@@ -219,19 +220,19 @@ export default function HsrPartyCardModal({
           ctx.fillRect(textX, topH + panelH - 86, 3.5, 68);
 
           ctx.fillStyle = elemColor;
-          ctx.font = `700 12px ${JP_FONT}`;
+          ctx.font = `700 13px ${JP_FONT}`;
           ctx.fillText(
             `${m.elementLabel} • ${m.pathLabel}  E${m.rank}`,
             textX + 12,
-            topH + panelH - 72
+            topH + panelH - 76
           );
-          ctx.fillStyle = "#fffdf7";
-          ctx.font = `800 26px ${JP_FONT}`;
-          ctx.fillText(m.name, textX + 12, topH + panelH - 42);
-          ctx.fillStyle = "#f3dc9b";
-          ctx.font = `700 15px ${NUM_FONT}`;
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `900 28px ${JP_FONT}`;
+          ctx.fillText(m.name, textX + 12, topH + panelH - 44);
+          ctx.fillStyle = "#fde047";
+          ctx.font = `800 18px ${NUM_FONT}`;
           ctx.fillText(
-            `SPD ${m.stats.spd.toFixed(1)}   |   ${charScore.toFixed(1)} pt`,
+            `${charScore.toFixed(1)} pt  /  SPD ${m.stats.spd.toFixed(1)}`,
             textX + 12,
             topH + panelH - 18
           );
@@ -258,11 +259,11 @@ export default function HsrPartyCardModal({
       ctx.fillRect(0, topH - 2, W, 2);
 
       ctx.fillStyle = "#e4c378";
-      ctx.font = `700 11.5px ${NUM_FONT}`;
-      ctx.fillText("HONKAI: STAR RAIL  •  4-PARTY CUT-IN CARD", 28, 32);
-      ctx.fillStyle = "#fffdf7";
-      ctx.font = `800 ${isMobile ? 28 : 30}px ${JP_FONT}`;
-      ctx.fillText(title || "STAR RAIL PARTY", 28, isMobile ? 74 : 68);
+      ctx.font = `700 ${isMobile ? 13.5 : 12}px ${NUM_FONT}`;
+      ctx.fillText("HONKAI: STAR RAIL  •  4-PARTY CUT-IN CARD", 28, isMobile ? 38 : 32);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `900 ${isMobile ? 34 : 32}px ${JP_FONT}`;
+      ctx.fillText(title || "STAR RAIL PARTY", 28, isMobile ? 90 : 72);
 
       const totalPartyScore = members.slice(0, 4).reduce((sum, m) => {
         const preset = inferHsrPreset(m);
@@ -277,14 +278,14 @@ export default function HsrPartyCardModal({
 
       ctx.textAlign = "right";
       ctx.fillStyle = "#9aa7c4";
-      ctx.font = `700 11px ${NUM_FONT}`;
-      ctx.fillText("PARTY TOTAL", W - 28, 30);
-      const scoreGrad = ctx.createLinearGradient(0, 34, 0, 78);
+      ctx.font = `700 ${isMobile ? 13 : 11.5}px ${NUM_FONT}`;
+      ctx.fillText("PARTY TOTAL", W - 28, isMobile ? 36 : 30);
+      const scoreGrad = ctx.createLinearGradient(0, 34, 0, 92);
       scoreGrad.addColorStop(0, "#ffffff");
-      scoreGrad.addColorStop(1, "#f3dc9b");
+      scoreGrad.addColorStop(1, "#fde047");
       ctx.fillStyle = scoreGrad;
-      ctx.font = `800 ${isMobile ? 32 : 36}px ${NUM_FONT}`;
-      ctx.fillText(`${totalPartyScore.toFixed(1)} pt`, W - 28, isMobile ? 74 : 68);
+      ctx.font = `900 ${isMobile ? 44 : 40}px ${NUM_FONT}`;
+      ctx.fillText(`${totalPartyScore.toFixed(1)} pt`, W - 28, isMobile ? 92 : 74);
       ctx.textAlign = "left";
 
       // 下部バー
