@@ -2098,3 +2098,227 @@ body:has(.h-theme) .lab-footer a {
 .h-modal {
   max-width: 1120px;
 }
+
+
+/* =========================================================
+   スクショ・カメラ 遺物スコア判定スキャナー (HSR)
+   ========================================================= */
+.h-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.h-scanner-panel {
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.h-scanner-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.h-scanner-trigger:hover {
+  background: rgba(216, 180, 103, 0.06);
+}
+
+.h-scanner-trigger__left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.h-scanner-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  background: rgba(216, 180, 103, 0.14);
+  border: 1px solid rgba(216, 180, 103, 0.42);
+  color: #f3dc9b;
+}
+
+.h-scanner-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.h-scanner-trigger__titles {
+  min-width: 0;
+}
+
+.h-scanner-trigger__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.h-scanner-badge {
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: rgba(216, 180, 103, 0.14);
+  border: 1px solid rgba(216, 180, 103, 0.38);
+  color: #f3dc9b;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.h-scanner-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(216, 180, 103, 0.3);
+  color: #e4c378;
+  font-size: 14px;
+  transition: transform 0.2s ease;
+}
+
+.h-scanner-chevron.is-open {
+  transform: rotate(180deg);
+  background: rgba(216, 180, 103, 0.2);
+}
+
+.h-scanner-body {
+  padding: 14px 20px 20px;
+  border-top: 1px solid rgba(216, 180, 103, 0.22);
+}
+
+.h-scanner-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.h-scanner-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 14px;
+}
+
+@media (min-width: 680px) {
+  .h-scanner-workspace:has(.h-scanner-preview) {
+    grid-template-columns: 200px minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.h-scanner-preview {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(216, 180, 103, 0.35);
+  background: rgba(6, 9, 20, 0.85);
+}
+
+.h-scanner-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 280px;
+  object-fit: contain;
+}
+
+.h-scanner-editor {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(9, 13, 28, 0.78);
+  border: 1px solid rgba(216, 180, 103, 0.28);
+}
+
+.h-scanner-score-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.h-scanner-score-num {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.h-scanner-score-num strong {
+  font-family: var(--font-outfit, system-ui), sans-serif;
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1;
+  color: #fde047;
+}
+
+.h-scanner-score-num span {
+  font-size: 13px;
+  font-weight: 700;
+  color: #e4c378;
+}
+
+.h-scanner-subs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 560px) {
+  .h-scanner-subs {
+    grid-template-columns: 1fr;
+  }
+  .h-scanner-trigger {
+    padding: 14px 14px;
+  }
+  .h-scanner-body {
+    padding: 12px 14px 16px;
+  }
+}
+
+.h-scanner-sub-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 82px;
+  gap: 6px;
+}
+
+.h-scanner-sub-row select,
+.h-scanner-sub-row input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(216, 180, 103, 0.3);
+  background: rgba(16, 22, 44, 0.92);
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.h-scanner-sub-row input {
+  font-family: var(--font-outfit, system-ui), sans-serif;
+  text-align: right;
+  font-weight: 800;
+}

@@ -1366,3 +1366,228 @@ body:has(.z-theme) .lab-footer a {
 .z-modal {
   max-width: 1120px;
 }
+
+
+/* =========================================================
+   スクショ・カメラ ドライバディスクスコア判定スキャナー (ZZZ)
+   ========================================================= */
+.z-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.z-scanner-panel {
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.z-scanner-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.z-scanner-trigger:hover {
+  background: rgba(212, 255, 0, 0.05);
+}
+
+.z-scanner-trigger__left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.z-scanner-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  background: rgba(212, 255, 0, 0.12);
+  border: 1px solid rgba(212, 255, 0, 0.45);
+  color: #d4ff00;
+}
+
+.z-scanner-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.z-scanner-trigger__titles {
+  min-width: 0;
+}
+
+.z-scanner-trigger__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.z-scanner-badge {
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: rgba(212, 255, 0, 0.12);
+  border: 1px solid rgba(212, 255, 0, 0.42);
+  color: #d4ff00;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.z-scanner-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #d4ff00;
+  font-size: 14px;
+  transition: transform 0.2s ease;
+}
+
+.z-scanner-chevron.is-open {
+  transform: rotate(180deg);
+  background: rgba(212, 255, 0, 0.16);
+  border-color: rgba(212, 255, 0, 0.5);
+}
+
+.z-scanner-body {
+  padding: 14px 20px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.z-scanner-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.z-scanner-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 14px;
+}
+
+@media (min-width: 680px) {
+  .z-scanner-workspace:has(.z-scanner-preview) {
+    grid-template-columns: 200px minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.z-scanner-preview {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(212, 255, 0, 0.4);
+  background: #0b0c10;
+}
+
+.z-scanner-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 280px;
+  object-fit: contain;
+}
+
+.z-scanner-editor {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(15, 17, 24, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.z-scanner-score-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.z-scanner-score-num {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.z-scanner-score-num strong {
+  font-family: var(--font-outfit, system-ui), sans-serif;
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1;
+  color: #d4ff00;
+}
+
+.z-scanner-score-num span {
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.z-scanner-subs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 560px) {
+  .z-scanner-subs {
+    grid-template-columns: 1fr;
+  }
+  .z-scanner-trigger {
+    padding: 14px 14px;
+  }
+  .z-scanner-body {
+    padding: 12px 14px 16px;
+  }
+}
+
+.z-scanner-sub-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 82px;
+  gap: 6px;
+}
+
+.z-scanner-sub-row select,
+.z-scanner-sub-row input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: #141720;
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.z-scanner-sub-row input {
+  font-family: var(--font-outfit, system-ui), sans-serif;
+  text-align: right;
+  font-weight: 800;
+}

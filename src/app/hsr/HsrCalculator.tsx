@@ -21,6 +21,7 @@ import type {
 } from "@/libs/hsr/types";
 import HsrPartyCardModal from "./HsrPartyCardModal";
 import HsrRankingSection from "./HsrRankingSection";
+import HsrRelicScannerSection from "./HsrRelicScannerSection";
 import HsrShareCardModal from "./HsrShareCardModal";
 
 type MainTab = "character" | "party" | "ranking";
@@ -423,6 +424,9 @@ export default function HsrCalculator() {
           </>
         )}
       </section>
+
+      {/* スクショ・カメラAI遺物スキャナー（未装備OK） */}
+      <HsrRelicScannerSection />
 
       {player && (
         <>

@@ -1,0 +1,391 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  HSR_SCORE_BASIS_OPTIONS,
+  calcHsrRelicScore,
+  getHsrPieceRank,
+} from "@/libs/hsr/calculator";
+import type {
+  HsrRelic,
+  HsrScoreBasis,
+  HsrStatItem,
+} from "@/libs/hsr/types";
+
+const HSR_SUBSTAT_CHOICES: {
+  field: string;
+  label: string;
+  isPercent: boolean;
+}[] = [
+  { field: "crit_rate", label: "会心率", isPercent: true },
+  { field: "crit_dmg", label: "会心ダメージ", isPercent: true },
+  { field: "spd", label: "速度", isPercent: false },
+  { field: "atk_pct", label: "攻撃力%", isPercent: true },
+  { field: "hp_pct", label: "HP%", isPercent: true },
+  { field: "def_pct", label: "防御力%", isPercent: true },
+  { field: "break_dmg", label: "撃破特効%", isPercent: true },
+  { field: "effect_hit", label: "効果命中%", isPercent: true },
+  { field: "effect_res", label: "効果抵抗%", isPercent: true },
+  { field: "atk", label: "攻撃力(実数)", isPercent: false },
+  { field: "hp", label: "HP(実数)", isPercent: false },
+  { field: "def", label: "防御力(実数)", isPercent: false },
+];
+
+const DEFAULT_SUBSTATS: HsrStatItem[] = [
+  { field: "crit_rate", label: "会心率", value: 0, display: "0%", isPercent: true },
+  { field: "crit_dmg", label: "会心ダメージ", value: 0, display: "0%", isPercent: true },
+  { field: "spd", label: "速度", value: 0, display: "0", isPercent: false },
+  { field: "atk_pct", label: "攻撃力%", value: 0, display: "0%", isPercent: true },
+];
+
+function compressImageToBase64(
+  file: File
+): Promise<{ base64: string; dataUrl: string; mimeType: string }> {
+  return new Promise((resolve, reject) => {
+    const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+    if (file.type && !allowedTypes.has(file.type)) {
+      return reject(new Error("INVALID_TYPE"));
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      return reject(new Error("TOO_LARGE"));
+    }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("read failed"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("decode failed"));
+      img.onload = () => {
+        if (img.width < 180 || img.height < 180) {
+          return reject(new Error("TOO_SMALL"));
+        }
+        const ratio = Math.max(img.width / img.height, img.height / img.width);
+        if (ratio > 4.2) {
+          return reject(new Error("BAD_ASPECT"));
+        }
+        const maxSide = 960;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return reject(new Error("canvas failed"));
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+        const base64 = dataUrl.split(",")[1] ?? "";
+        resolve({ base64, dataUrl, mimeType: "image/jpeg" });
+      };
+      img.src = String(reader.result ?? "");
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+export default function HsrRelicScannerSection() {
+  const [open, setOpen] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [scanning, setScanning] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [basis, setBasis] = useState<HsrScoreBasis>("crit_atk");
+  const [slotLabel, setSlotLabel] = useState("遺物");
+  const [setName, setSetName] = useState("");
+  const [substats, setSubstats] = useState<HsrStatItem[]>(DEFAULT_SUBSTATS);
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const cameraInputRef = useRef<HTMLInputElement | null>(null);
+
+  const processFile = async (file: File) => {
+    setError(null);
+    setScanning(true);
+    try {
+      const { base64, dataUrl, mimeType } = await compressImageToBase64(file);
+      setPreviewUrl(dataUrl);
+
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 28_000);
+      let res: Response;
+      try {
+        res = await fetch("/api/hsr/scan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ imageBase64: base64, mimeType }),
+          signal: controller.signal,
+        });
+      } finally {
+        window.clearTimeout(timeoutId);
+      }
+      const data = (await res.json()) as {
+        relic?: HsrRelic;
+        error?: string;
+        notRelic?: boolean;
+      };
+
+      if (!res.ok) {
+        if (data.notRelic) {
+          setPreviewUrl(null);
+        }
+        setError(data.error || "画像の読み取りに失敗しました。");
+        return;
+      }
+
+      if (data.relic) {
+        setSlotLabel(data.relic.slotLabel || "遺物");
+        setSetName(data.relic.setName || "");
+        const padded: HsrStatItem[] = [...data.relic.substats];
+        while (padded.length < 4) {
+          padded.push({
+            field: "atk",
+            label: "攻撃力(実数)",
+            value: 0,
+            display: "0",
+            isPercent: false,
+          });
+        }
+        setSubstats(padded.slice(0, 4));
+      }
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setError("解析がタイムアウトしました。時間をおいて再度お試しください。");
+      } else if (err instanceof Error && err.message === "INVALID_TYPE") {
+        setError("JPG / PNG / WebP 形式の画像のみ対応しています。");
+      } else if (err instanceof Error && err.message === "TOO_LARGE") {
+        setError("画像サイズが大きすぎます（15MB以下にしてください）。");
+      } else if (err instanceof Error && err.message === "TOO_SMALL") {
+        setError("画像が小さすぎるため解析を中止しました。");
+      } else if (err instanceof Error && err.message === "BAD_ASPECT") {
+        setError("細長すぎる画像のため解析を中止しました。遺物詳細画面を選択してください。");
+      } else {
+        setError("画像の処理に失敗しました。別の画像でお試しください。");
+      }
+    } finally {
+      setScanning(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const onPaste = (e: ClipboardEvent) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of Array.from(items)) {
+        if (item.type.startsWith("image/")) {
+          const file = item.getAsFile();
+          if (file) {
+            e.preventDefault();
+            processFile(file);
+          }
+          break;
+        }
+      }
+    };
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, [open]);
+
+  const relicForCalc: HsrRelic = useMemo(
+    () => ({
+      id: "scanned-relic",
+      slotIndex: 1,
+      slotLabel,
+      name: setName || slotLabel,
+      setName: setName || slotLabel,
+      rarity: 5,
+      level: 15,
+      iconUrl: "",
+      mainStat: {
+        field: "main",
+        label: "",
+        value: 0,
+        display: "0",
+        isPercent: false,
+      },
+      substats: substats.filter((s) => s.value > 0),
+    }),
+    [slotLabel, setName, substats]
+  );
+
+  const score = useMemo(
+    () => calcHsrRelicScore(relicForCalc, basis),
+    [relicForCalc, basis]
+  );
+  const rank = getHsrPieceRank(score);
+
+  const updateSub = (index: number, patch: Partial<HsrStatItem>) => {
+    setSubstats((prev) =>
+      prev.map((item, i) => (i === index ? { ...item, ...patch } : item))
+    );
+  };
+
+  return (
+    <section className="h-panel h-scanner-panel">
+      <button
+        type="button"
+        className="h-scanner-trigger"
+        aria-expanded={open}
+        onClick={() => setOpen((p) => !p)}
+      >
+        <div className="h-scanner-trigger__left">
+          <span className="h-scanner-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+          </span>
+          <div className="h-scanner-trigger__titles">
+            <span className="h-kicker">SCREENSHOT / CAMERA SCAN</span>
+            <h2 className="h-panel-title">スクショ・カメラで遺物スコア判定</h2>
+          </div>
+        </div>
+        <div className="h-scanner-trigger__right">
+          <span className="h-scanner-badge">未装備OK</span>
+          <span
+            className={`h-scanner-chevron ${open ? "is-open" : ""}`}
+            aria-hidden="true"
+          >
+            ▾
+          </span>
+        </div>
+      </button>
+
+      {open && (
+        <div className="h-scanner-body">
+          <p className="h-note" style={{ marginBottom: 12 }}>
+            遺物・オーナメントのスクショやカメラ写真からAIがサブステを自動読取します（PCは Ctrl+V / Cmd+V 貼付にも対応）。読み取り後の数値微修正も可能です。
+          </p>
+
+          <div className="h-scanner-actions">
+            <input
+              ref={cameraInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="h-sr-only"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) processFile(f);
+                e.currentTarget.value = "";
+              }}
+            />
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="h-sr-only"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) processFile(f);
+                e.currentTarget.value = "";
+              }}
+            />
+            <button
+              type="button"
+              className="h-btn h-btn--primary"
+              disabled={scanning}
+              onClick={() => cameraInputRef.current?.click()}
+            >
+              {scanning ? "解析中..." : "カメラで撮影"}
+            </button>
+            <button
+              type="button"
+              className="h-btn h-btn--mini"
+              disabled={scanning}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              スクショ・画像を選択
+            </button>
+          </div>
+
+          {error && (
+            <p className="h-alert" role="alert" style={{ marginTop: 10 }}>
+              {error}
+            </p>
+          )}
+
+          <div className="h-scanner-workspace">
+            {previewUrl && (
+              <div className="h-scanner-preview">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={previewUrl} alt="読み込んだ遺物画像" />
+              </div>
+            )}
+
+            <div className="h-scanner-editor">
+              <div className="h-scanner-score-row">
+                <div>
+                  <span className="h-note">
+                    {setName ? `${setName}（${slotLabel}）` : "部位スコア判定"}
+                  </span>
+                  <div className="h-scanner-score-num">
+                    <strong>{score.toFixed(1)}</strong>
+                    <span>pt</span>
+                  </div>
+                </div>
+                <span className={`h-rank-badge is-${rank.tone}`}>
+                  {rank.rank}
+                </span>
+              </div>
+
+              <div className="h-basis-pills" style={{ marginBottom: 12 }}>
+                {HSR_SCORE_BASIS_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className={`h-basis-pill ${basis === opt.id ? "is-active" : ""}`}
+                    onClick={() => setBasis(opt.id)}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="h-scanner-subs">
+                {substats.map((sub, idx) => (
+                  <div key={idx} className="h-scanner-sub-row">
+                    <select
+                      value={sub.field}
+                      onChange={(e) => {
+                        const found = HSR_SUBSTAT_CHOICES.find(
+                          (c) => c.field === e.target.value
+                        );
+                        if (found) {
+                          updateSub(idx, {
+                            field: found.field,
+                            label: found.label,
+                            isPercent: found.isPercent,
+                          });
+                        }
+                      }}
+                    >
+                      {HSR_SUBSTAT_CHOICES.map((c) => (
+                        <option key={c.field} value={c.field}>
+                          {c.label}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="number"
+                      step={sub.isPercent || sub.field === "spd" ? "0.1" : "1"}
+                      min="0"
+                      value={sub.value}
+                      onChange={(e) =>
+                        updateSub(idx, { value: Number(e.target.value) || 0 })
+                      }
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

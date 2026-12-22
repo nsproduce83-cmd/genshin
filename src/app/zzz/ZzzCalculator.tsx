@@ -16,6 +16,7 @@ import type {
   ZzzPlayerResponse,
   ZzzScoreBasis,
 } from "@/libs/zzz/types";
+import ZzzDiscScannerSection from "./ZzzDiscScannerSection";
 import ZzzPartyCardModal from "./ZzzPartyCardModal";
 import ZzzRankingSection from "./ZzzRankingSection";
 import ZzzShareCardModal from "./ZzzShareCardModal";
@@ -406,6 +407,9 @@ export default function ZzzCalculator() {
           </>
         )}
       </section>
+
+      {/* スクショ・カメラAIディスクスキャナー（未装備OK） */}
+      <ZzzDiscScannerSection />
 
       {player && (
         <>
