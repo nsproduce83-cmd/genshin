@@ -21,9 +21,11 @@ import type {
 } from "@/libs/hsr/types";
 import {
   HSR_EFFECTIVE_STAT_META,
+  HSR_FLAT_STAT_KEYS,
   type HsrEffectiveStatKey,
   calcHsrCustomRelicScore,
   getHsrEffectiveGuide,
+  getHsrFlatStatWeight,
   getHsrStatsForBasis,
 } from "@/libs/hsr/effectiveStats";
 import HsrPartyCardModal from "./HsrPartyCardModal";
@@ -249,11 +251,21 @@ export default function HsrCalculator() {
   const handleToggleEffectiveStat = (key: HsrEffectiveStatKey) => {
     if (!selectedChar) return;
     setCustomEffectiveStats((prev) => {
-      if (!prev.includes(key) && prev.length >= 4) return prev;
+      let next: HsrEffectiveStatKey[];
+      if (prev.includes(key)) {
+        next = prev.filter((k) => k !== key);
+      } else {
+        if (HSR_FLAT_STAT_KEYS.has(key) && getHsrFlatStatWeight(prev) === 0) {
+          return prev;
+        }
+        const candidate = [...prev, key];
+        next =
+          getHsrFlatStatWeight(candidate) === 0
+            ? candidate.filter((k) => !HSR_FLAT_STAT_KEYS.has(k))
+            : candidate;
+        if (next.length > 4) return prev;
+      }
       setUseCustomEffective(true);
-      const next = prev.includes(key)
-        ? prev.filter((k) => k !== key)
-        : [...prev, key];
       try {
         const raw = window.localStorage.getItem("nsproduce_hsr_custom_stats_v1");
         const map = raw ? (JSON.parse(raw) as Record<string, HsrEffectiveStatKey[]>) : {};
@@ -814,23 +826,36 @@ export default function HsrCalculator() {
                   <p className="h-note" style={{ marginBottom: 12 }}>
                     {useCustomEffective
                       ? `カスタム計算中：${customEffectiveStats
-                          .map(
-                            (k) =>
+                          .map((k) => {
+                            const label =
                               HSR_EFFECTIVE_STAT_META.find((m) => m.key === k)
-                                ?.label ?? k
-                          )
+                                ?.label ?? k;
+                            return HSR_FLAT_STAT_KEYS.has(k) &&
+                              getHsrFlatStatWeight(customEffectiveStats) === 0.5
+                              ? `${label}×0.5`
+                              : label;
+                          })
                           .join(" + ") || "未選択"}`
                       : `式：${HSR_SCORE_BASIS_OPTIONS.find((o) => o.id === scoreBasis)?.formula}`}
                   </p>
 
-                  {effectiveGuide && (
+                  {effectiveGuide && (() => {
+                    const flatWeight = getHsrFlatStatWeight(customEffectiveStats);
+                    return (
                     <div className="h-effective-guide">
                       <div className="h-effective-guide__head">
                         <div className="h-effective-guide__meta">
                           <span className="h-effective-role-badge">
                             ✦ {effectiveGuide.roleLabel}（選択 {customEffectiveStats.length}/4）
                           </span>
-                          <small>{effectiveGuide.mainStatHint}</small>
+                          <small>
+                            {effectiveGuide.mainStatHint}
+                            {flatWeight === 0
+                              ? " ／ 会心構成のため実数値は除外"
+                              : flatWeight === 0.5
+                                ? " ／ 片方会心のため実数値は半減評価（×0.5）"
+                                : ""}
+                          </small>
                         </div>
                         {useCustomEffective && (
                           <button
@@ -848,28 +873,45 @@ export default function HsrCalculator() {
                         aria-label="有効ステータスのカスタムON/OFF"
                       >
                         {HSR_EFFECTIVE_STAT_META.map((stat) => {
-                          const isChecked = customEffectiveStats.includes(stat.key);
+                          const isFlat = HSR_FLAT_STAT_KEYS.has(stat.key);
+                          const isFlatDisabled = isFlat && flatWeight === 0;
+                          const isChecked =
+                            !isFlatDisabled &&
+                            customEffectiveStats.includes(stat.key);
                           const isLimitReached =
                             !isChecked && customEffectiveStats.length >= 4;
-                          const isRec = effectiveGuide.effectiveStats.includes(stat.key);
+                          const isRec =
+                            !isFlatDisabled &&
+                            effectiveGuide.effectiveStats.includes(stat.key);
                           return (
                             <button
                               key={stat.key}
                               type="button"
                               aria-pressed={isChecked}
-                              disabled={isLimitReached}
+                              disabled={isLimitReached || isFlatDisabled}
+                              title={
+                                isFlatDisabled
+                                  ? "会心率・会心ダメの両方選択時は実数値を除外"
+                                  : isFlat && flatWeight === 0.5
+                                    ? "片方会心のため実数値は半減評価（×0.5）"
+                                    : undefined
+                              }
                               className={`h-effective-toggle ${isChecked ? "is-on" : ""}`}
                               onClick={() => handleToggleEffectiveStat(stat.key)}
                             >
                               <span>{isChecked ? "✓" : "+"}</span>
-                              <strong>{stat.label}</strong>
+                              <strong>
+                                {stat.label}
+                                {isFlat && flatWeight === 0.5 ? " ×0.5" : ""}
+                              </strong>
                               {isRec && <em>推奨</em>}
                             </button>
                           );
                         })}
                       </div>
                     </div>
-                  )}
+                    );
+                  })()}
 
                   <button
                     type="button"

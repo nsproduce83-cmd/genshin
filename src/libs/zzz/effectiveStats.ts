@@ -30,6 +30,23 @@ export type ZzzEffectiveStatKey =
   | "hp"
   | "def";
 
+export const ZZZ_FLAT_STAT_KEYS: ReadonlySet<ZzzEffectiveStatKey> = new Set([
+  "atk",
+  "hp",
+  "def",
+]);
+
+/** 会心構成に応じた実数値の評価倍率（両方あり: 0除外 / 片方のみ: 0.5半減 / なし: 1.0通常） */
+export function getZzzFlatStatWeight(
+  activeKeys: ZzzEffectiveStatKey[]
+): 0 | 0.5 | 1 {
+  const hasRate = activeKeys.includes("crit_rate");
+  const hasDmg = activeKeys.includes("crit_dmg");
+  if (hasRate && hasDmg) return 0;
+  if (hasRate || hasDmg) return 0.5;
+  return 1;
+}
+
 export const ZZZ_EFFECTIVE_STAT_META: {
   key: ZzzEffectiveStatKey;
   label: string;
@@ -65,7 +82,7 @@ export function getZzzEffectiveGuide(agent: ZzzAgent): ZzzEffectiveGuide {
       return {
         roleLabel: "鋭御（防御%・多重会心）",
         mainStatHint: "[4]: 会心 ／ [5]: 属性ダメ or 防御% ／ [6]: 防御%",
-        effectiveStats: ["crit_rate", "crit_dmg", "def_pct", "def"],
+        effectiveStats: ["crit_rate", "crit_dmg", "def_pct"],
       };
     case "anomaly":
       return {
@@ -89,7 +106,7 @@ export function getZzzEffectiveGuide(agent: ZzzAgent): ZzzEffectiveGuide {
       return {
         roleLabel: "強攻・会心アタッカー",
         mainStatHint: "[4]: 会心 ／ [5]: 属性ダメ or 貫通率 ／ [6]: 攻撃%",
-        effectiveStats: ["crit_rate", "crit_dmg", "atk_pct", "atk"],
+        effectiveStats: ["crit_rate", "crit_dmg", "atk_pct"],
       };
   }
 }
@@ -102,6 +119,7 @@ export function calcZzzCustomDiscScore(
   const set = new Set(activeKeys);
   const isFullCrit = set.has("crit_rate") && set.has("crit_dmg");
   const isNoCrit = !isFullCrit;
+  const flatWeight = getZzzFlatStatWeight(activeKeys);
   let score = 0;
 
   for (const sub of disc.substats) {
@@ -123,12 +141,12 @@ export function calcZzzCustomDiscScore(
       score += isNoCrit ? v * 0.52 + upgrades * 1.4 : v * 0.52;
     } else if (f === "pen" && set.has("pen")) {
       score += isNoCrit ? v / 3 + upgrades * 1.2 : v / 3;
-    } else if (f === "atk" && set.has("atk")) {
-      score += isNoCrit ? v / 12 + upgrades * 1.0 : v / 15;
-    } else if (f === "hp" && set.has("hp")) {
-      score += isNoCrit ? v / 150 + upgrades * 1.0 : v / 200;
-    } else if (f === "def" && set.has("def")) {
-      score += isNoCrit ? v / 15 + upgrades * 1.0 : v / 18;
+    } else if (f === "atk" && set.has("atk") && flatWeight > 0) {
+      score += (v / 15 + upgrades * 1.0) * flatWeight;
+    } else if (f === "hp" && set.has("hp") && flatWeight > 0) {
+      score += (v / 90 + upgrades * 1.0) * flatWeight;
+    } else if (f === "def" && set.has("def") && flatWeight > 0) {
+      score += (v / 12 + upgrades * 1.0) * flatWeight;
     }
   }
 

@@ -17,10 +17,12 @@ import {
 import { computePartyBuffsForMain } from "@/libs/genshin/partyBuffs";
 import {
   EFFECTIVE_STAT_META,
+  GENSHIN_FLAT_STAT_KEYS,
   type EffectiveStatKey,
   calcCustomArtifactScore,
   getCharacterEffectiveGuide,
   getEffectiveStatsForBasis,
+  getGenshinFlatStatWeight,
 } from "@/libs/genshin/effectiveStats";
 import {
   type SavedBuildEntry,
@@ -616,23 +618,23 @@ export default function GenshinCalculator() {
 
   const handleToggleEffectiveStat = (key: EffectiveStatKey) => {
     setCustomEffectiveStats((prev) => {
+      let next: EffectiveStatKey[];
       if (prev.includes(key)) {
-        const next = prev.filter((k) => k !== key);
-        setUseCustomEffective(true);
-        if (selectedChar && typeof window !== "undefined") {
-          try {
-            const raw = window.localStorage.getItem("nsproduce_genshin_custom_stats_v1");
-            const map = raw ? (JSON.parse(raw) as Record<string, EffectiveStatKey[]>) : {};
-            map[`${selectedChar.avatarId}:${selectedChar.element}`] = next;
-            window.localStorage.setItem("nsproduce_genshin_custom_stats_v1", JSON.stringify(map));
-          } catch {
-            // ignore
-          }
+        next = prev.filter((k) => k !== key);
+      } else {
+        if (
+          GENSHIN_FLAT_STAT_KEYS.has(key) &&
+          getGenshinFlatStatWeight(prev) === 0
+        ) {
+          return prev;
         }
-        return next;
+        const candidate = [...prev, key];
+        next =
+          getGenshinFlatStatWeight(candidate) === 0
+            ? candidate.filter((k) => !GENSHIN_FLAT_STAT_KEYS.has(k))
+            : candidate;
+        if (next.length > 4) return prev;
       }
-      if (prev.length >= 4) return prev;
-      const next = [...prev, key];
       setUseCustomEffective(true);
       if (selectedChar && typeof window !== "undefined") {
         try {
@@ -2035,11 +2037,16 @@ export default function GenshinCalculator() {
                   <p className="g-formula-note">
                     {useCustomEffective
                       ? `カスタム計算中：${customEffectiveStats
-                          .map(
-                            (k) =>
+                          .map((k) => {
+                            const label =
                               EFFECTIVE_STAT_META.find((m) => m.key === k)
-                                ?.label ?? k
-                          )
+                                ?.label ?? k;
+                            return GENSHIN_FLAT_STAT_KEYS.has(k) &&
+                              getGenshinFlatStatWeight(customEffectiveStats) ===
+                                0.5
+                              ? `${label}×0.5`
+                              : label;
+                          })
                           .join(" + ") || "未選択"}`
                       : `計算式：${
                           SCORE_BASIS_OPTIONS.find((o) => o.id === scoreBasis)
@@ -2048,14 +2055,25 @@ export default function GenshinCalculator() {
                   </p>
 
                   {/* キャラ別 有効ステータスガイド ＆ カスタムON/OFF */}
-                  {effectiveGuide && (
+                  {effectiveGuide && (() => {
+                    const flatWeight = getGenshinFlatStatWeight(
+                      customEffectiveStats
+                    );
+                    return (
                     <div className="g-effective-guide">
                       <div className="g-effective-guide__head">
                         <div className="g-effective-guide__meta">
                           <span className="g-effective-role-badge">
                             ✦ {effectiveGuide.roleLabel}（選択 {customEffectiveStats.length}/4）
                           </span>
-                          <small>{effectiveGuide.mainStatHint}</small>
+                          <small>
+                            {effectiveGuide.mainStatHint}
+                            {flatWeight === 0
+                              ? " ／ 会心構成のため実数値は除外"
+                              : flatWeight === 0.5
+                                ? " ／ 片方会心のため実数値は半減評価（×0.5）"
+                                : ""}
+                          </small>
                         </div>
                         {useCustomEffective && (
                           <button
@@ -2078,20 +2096,29 @@ export default function GenshinCalculator() {
                         aria-label="有効ステータスのカスタムON/OFF"
                       >
                         {EFFECTIVE_STAT_META.map((stat) => {
-                          const isChecked = customEffectiveStats.includes(
-                            stat.key
-                          );
+                          const isFlat = GENSHIN_FLAT_STAT_KEYS.has(stat.key);
+                          const isFlatDisabled = isFlat && flatWeight === 0;
+                          const isChecked =
+                            !isFlatDisabled &&
+                            customEffectiveStats.includes(stat.key);
                           const isLimitReached =
                             !isChecked && customEffectiveStats.length >= 4;
-                          const isRec = effectiveGuide.effectiveStats.includes(
-                            stat.key
-                          );
+                          const isRec =
+                            !isFlatDisabled &&
+                            effectiveGuide.effectiveStats.includes(stat.key);
                           return (
                             <button
                               key={stat.key}
                               type="button"
                               aria-pressed={isChecked}
-                              disabled={isLimitReached}
+                              disabled={isLimitReached || isFlatDisabled}
+                              title={
+                                isFlatDisabled
+                                  ? "会心率・会心ダメの両方選択時は実数値を除外"
+                                  : isFlat && flatWeight === 0.5
+                                    ? "片方会心のため実数値は半減評価（×0.5）"
+                                    : undefined
+                              }
                               className={`g-effective-toggle ${
                                 isChecked ? "is-on" : ""
                               }`}
@@ -2100,14 +2127,18 @@ export default function GenshinCalculator() {
                               }
                             >
                               <span>{isChecked ? "✓" : "+"}</span>
-                              <strong>{stat.label}</strong>
+                              <strong>
+                                {stat.label}
+                                {isFlat && flatWeight === 0.5 ? " ×0.5" : ""}
+                              </strong>
                               {isRec && <em title="推奨有効ステ">推奨</em>}
                             </button>
                           );
                         })}
                       </div>
                     </div>
-                  )}
+                    );
+                  })()}
                   <div className="g-score-hero__actions">
                     <button
                       type="button"

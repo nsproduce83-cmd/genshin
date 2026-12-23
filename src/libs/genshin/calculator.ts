@@ -53,7 +53,7 @@ export const SCORE_BASIS_OPTIONS: {
   {
     id: "sup_hp",
     label: "HPサポ（会心なし）",
-    formula: "HP%×1.45 + 元チャ%×1.25 + HP実数÷120 + 必要ステ伸び回数ボーナス + メイン一致補正",
+    formula: "HP%×1.45 + 元チャ%×1.25 + HP実数÷180 + 必要ステ伸び回数ボーナス + メイン一致補正",
     category: "support",
   },
   {
@@ -270,7 +270,7 @@ export function calcArtifactScore(
           break;
         case "FIGHT_PROP_HP":
           if (basis === "sup_hp") {
-            score += sub.value / 120 + getUpgradeCount(sub, 254) * 1.0;
+            score += sub.value / 180 + getUpgradeCount(sub, 254) * 1.0;
           }
           break;
         case "FIGHT_PROP_ELEMENT_MASTERY":

@@ -15,6 +15,23 @@ export type HsrEffectiveStatKey =
   | "hp"
   | "def";
 
+export const HSR_FLAT_STAT_KEYS: ReadonlySet<HsrEffectiveStatKey> = new Set([
+  "atk",
+  "hp",
+  "def",
+]);
+
+/** 会心構成に応じた実数値の評価倍率（両方あり: 0除外 / 片方のみ: 0.5半減 / なし: 1.0通常） */
+export function getHsrFlatStatWeight(
+  activeKeys: HsrEffectiveStatKey[]
+): 0 | 0.5 | 1 {
+  const hasRate = activeKeys.includes("crit_rate");
+  const hasDmg = activeKeys.includes("crit_dmg");
+  if (hasRate && hasDmg) return 0;
+  if (hasRate || hasDmg) return 0.5;
+  return 1;
+}
+
 export const HSR_EFFECTIVE_STAT_META: {
   key: HsrEffectiveStatKey;
   label: string;
@@ -106,6 +123,7 @@ export function calcHsrCustomRelicScore(
   const set = new Set(activeKeys);
   const isFullCrit = set.has("crit_rate") && set.has("crit_dmg");
   const isNoCrit = !isFullCrit;
+  const flatWeight = getHsrFlatStatWeight(activeKeys);
   let score = 0;
 
   for (const sub of relic.substats) {
@@ -131,12 +149,12 @@ export function calcHsrCustomRelicScore(
       score += isNoCrit ? v * 1.05 + upgrades * 1.4 : v;
     } else if (f === "effect_res" && set.has("effect_res")) {
       score += isNoCrit ? v * 1.05 + upgrades * 1.4 : v;
-    } else if (f === "atk" && set.has("atk")) {
-      score += isNoCrit ? v / 15 + upgrades * 1.0 : v / 20;
-    } else if (f === "hp" && set.has("hp")) {
-      score += isNoCrit ? v / 35 + upgrades * 1.0 : v / 45;
-    } else if (f === "def" && set.has("def")) {
-      score += isNoCrit ? v / 15 + upgrades * 1.0 : v / 20;
+    } else if (f === "atk" && set.has("atk") && flatWeight > 0) {
+      score += (v / 15 + upgrades * 1.0) * flatWeight;
+    } else if (f === "hp" && set.has("hp") && flatWeight > 0) {
+      score += (v / 30 + upgrades * 1.0) * flatWeight;
+    } else if (f === "def" && set.has("def") && flatWeight > 0) {
+      score += (v / 15 + upgrades * 1.0) * flatWeight;
     }
   }
 

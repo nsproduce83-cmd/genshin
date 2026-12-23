@@ -40,6 +40,23 @@ export type EffectiveStatKey =
   | "hp_flat"
   | "def_flat";
 
+export const GENSHIN_FLAT_STAT_KEYS: ReadonlySet<EffectiveStatKey> = new Set([
+  "atk_flat",
+  "hp_flat",
+  "def_flat",
+]);
+
+/** 会心構成に応じた実数値の評価倍率（両方あり: 0除外 / 片方のみ: 0.5半減 / なし: 1.0通常） */
+export function getGenshinFlatStatWeight(
+  activeKeys: EffectiveStatKey[]
+): 0 | 0.5 | 1 {
+  const hasRate = activeKeys.includes("crit_rate");
+  const hasDmg = activeKeys.includes("crit_dmg");
+  if (hasRate && hasDmg) return 0;
+  if (hasRate || hasDmg) return 0.5;
+  return 1;
+}
+
 export const EFFECTIVE_STAT_META: {
   key: EffectiveStatKey;
   label: string;
@@ -230,6 +247,7 @@ export function calcCustomArtifactScore(
   // 会心率・会心ダメの両方を選んだ場合のみ会心アタッカー式、それ以外（純サポや西風会心率のみ等）はサポート倍率＋伸び回数・メイン一致補正を維持
   const isFullCritDps = set.has("crit_rate") && set.has("crit_dmg");
   const isSupportWeighted = !isFullCritDps;
+  const flatWeight = getGenshinFlatStatWeight(activeKeys);
 
   const getUpgrades = (sub: GenshinArtifact["substats"][number], avgRoll: number) => {
     if (sub.rolls && sub.rolls.length > 0) return Math.max(0, sub.rolls.length - 1);
@@ -282,24 +300,18 @@ export function calcCustomArtifactScore(
         }
         break;
       case "FIGHT_PROP_ATTACK":
-        if (set.has("atk_flat")) {
-          score += isSupportWeighted
-            ? sub.value / 12 + getUpgrades(sub, 16.5) * 1.0
-            : sub.value / 15;
+        if (set.has("atk_flat") && flatWeight > 0) {
+          score += (sub.value / 12 + getUpgrades(sub, 16.5) * 1.0) * flatWeight;
         }
         break;
       case "FIGHT_PROP_HP":
-        if (set.has("hp_flat")) {
-          score += isSupportWeighted
-            ? sub.value / 120 + getUpgrades(sub, 254) * 1.0
-            : sub.value / 220;
+        if (set.has("hp_flat") && flatWeight > 0) {
+          score += (sub.value / 180 + getUpgrades(sub, 254) * 1.0) * flatWeight;
         }
         break;
       case "FIGHT_PROP_DEFENSE":
-        if (set.has("def_flat")) {
-          score += isSupportWeighted
-            ? sub.value / 15 + getUpgrades(sub, 19.8) * 1.0
-            : sub.value / 18;
+        if (set.has("def_flat") && flatWeight > 0) {
+          score += (sub.value / 15 + getUpgrades(sub, 19.8) * 1.0) * flatWeight;
         }
         break;
     }

@@ -53,7 +53,7 @@ export const ZZZ_SCORE_BASIS_OPTIONS: {
   {
     id: "support",
     label: "支援・防護（会心なし）",
-    formula: "攻撃力%×1.4 + 異常マスタリー×0.35 + HP%×0.9 + 防御力%×0.9",
+    formula: "攻撃力%×1.5 + 異常マスタリー×0.4 + HP%×1.0 + 防御力%×1.0 + 伸び回数ボーナス",
   },
 ];
 

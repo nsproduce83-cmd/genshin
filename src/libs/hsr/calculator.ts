@@ -58,7 +58,7 @@ export const HSR_SCORE_BASIS_OPTIONS: {
   {
     id: "sup_spd",
     label: "サポート・耐久（会心なし）",
-    formula: "速度×2.5 + HP%×0.9 + 防御力%×0.8 + 効果抵抗%×0.9",
+    formula: "速度×2.5 + HP%×1.0 + 防御力%×0.9 + 効果抵抗%×1.0 + 撃破特効×0.45 + 伸び回数ボーナス",
     category: "special",
   },
 ];
