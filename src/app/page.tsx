@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { CSSProperties } from "react";
+import "./home.css";
 
 export const metadata: Metadata = {
   alternates: {
@@ -13,7 +15,7 @@ const WEBSITE_JSON_LD = {
   name: "NSproduce Lab",
   url: "https://lab.nsproduce.com",
   description:
-    "NSproduce が制作・公開している無料Webツール・原神ビルド＆聖遺物スコア計算機の実験室。",
+    "NSproduce が制作・公開している無料Webツール・ゲーム攻略＆スコア計算機の実験室。",
   inLanguage: "ja",
   publisher: {
     "@type": "Organization",
@@ -24,23 +26,104 @@ const WEBSITE_JSON_LD = {
 
 export default function LabHomePage() {
   return (
-    <main className="lab-main">
+    <main className="lab-main lab-home-theme">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBSITE_JSON_LD) }}
       />
+
+      {/* パステルグラデーションの淡いオーラ背景 */}
+      <div className="lab-home-bg" aria-hidden="true">
+        <span className="lab-home-orb lab-home-orb--1" />
+        <span className="lab-home-orb lab-home-orb--2" />
+        <span className="lab-home-orb lab-home-orb--3" />
+      </div>
+
       <div className="lab-container">
-        <header className="lab-hero">
-          <span className="lab-badge">NSPRODUCE LAB</span>
-          <h1 className="lab-hero__title">Webツール＆実験コンテンツ集</h1>
-          <p className="lab-hero__lead">
-            NSproduce が制作した便利な計算機やインタラクティブツールを公開しています。
-          </p>
+        <header className="lab-hero lab-home-hero">
+          <div className="lab-home-hero__text">
+            <span className="lab-badge">
+              <span className="lab-home-badge-dot" aria-hidden="true" />
+              NSPRODUCE LAB
+            </span>
+            <h1 className="lab-hero__title">Webツール＆実験コンテンツ集</h1>
+            <p className="lab-hero__lead">
+              NSproduce が制作・公開しているゲーム計算機や攻略サポートツールの実験室です。
+            </p>
+          </div>
+
+          {/* シンプルなラボ・フラスコのラインアニメーション */}
+          <div className="lab-home-visual" aria-hidden="true">
+            <span className="lab-home-orbit" />
+            <svg
+              className="lab-home-flask"
+              viewBox="0 0 64 64"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <defs>
+                <linearGradient id="lab-pastel-grad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#7dd3fc" />
+                  <stop offset="55%" stopColor="#c4b5fd" />
+                  <stop offset="100%" stopColor="#6ee7b7" />
+                </linearGradient>
+              </defs>
+              {/* 液面 */}
+              <path
+                className="lab-flask-liquid"
+                stroke="none"
+                d="M19 42 C24 39, 40 45, 45 42 L50 51 C51.5 53.8, 49.6 56, 46.5 56 L17.5 56 C14.4 56, 12.5 53.8, 14 51 Z"
+              />
+              {/* フラスコ輪郭 */}
+              <line x1="23" y1="12" x2="41" y2="12" />
+              <path d="M26 12 V25 L13.5 50.5 C12 53.5, 14.1 56, 17.5 56 H46.5 C49.9 56, 52 53.5, 50.5 50.5 L38 25 V12" />
+              {/* 泡アニメーション */}
+              <circle className="lab-bubble lab-bubble--1" cx="27" cy="40" r="2.6" />
+              <circle className="lab-bubble lab-bubble--2" cx="35" cy="36" r="2.1" />
+              <circle className="lab-bubble lab-bubble--3" cx="31" cy="45" r="1.8" />
+            </svg>
+          </div>
         </header>
 
         <section className="lab-cards">
-          <Link href="/genshin" className="lab-card is-active">
-            <span className="lab-card__tag">公開中</span>
+          <Link
+            href="/guide"
+            className="lab-card is-active"
+            style={{ "--card-accent": "#059669" } as CSSProperties}
+          >
+            <div className="lab-card__top">
+              <span className="lab-card__tag">NEW / 公開中</span>
+              <span className="lab-card__icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <polygon points="7 5 19 12 7 19 7 5" />
+                </svg>
+              </span>
+            </div>
+            <h2 className="lab-card__title">
+              攻略動画 横断まとめ＆比較ガイド
+            </h2>
+            <p className="lab-card__desc">
+              原神・スタレ・ZZZ・モンハン等のYouTube攻略動画を自動収集し、複数投稿者の解説を比較表・定石・タイムスタンプ目次で横断整理。気になる箇所は公式プレイヤーで即再生。
+            </p>
+            <span className="lab-card__cta">ツールを開く →</span>
+          </Link>
+
+          <Link
+            href="/genshin"
+            className="lab-card is-active"
+            style={{ "--card-accent": "#0284c7" } as CSSProperties}
+          >
+            <div className="lab-card__top">
+              <span className="lab-card__tag">公開中</span>
+              <span className="lab-card__icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 3l2.2 5.2L19.5 10l-5.3 1.8L12 17l-2.2-5.2L4.5 10l5.3-1.8L12 3z" />
+                </svg>
+              </span>
+            </div>
             <h2 className="lab-card__title">
               原神 ビルド＆スコア・ダメージ計算機
             </h2>
@@ -50,8 +133,21 @@ export default function LabHomePage() {
             <span className="lab-card__cta">ツールを開く →</span>
           </Link>
 
-          <Link href="/hsr" className="lab-card is-active">
-            <span className="lab-card__tag">公開中</span>
+          <Link
+            href="/hsr"
+            className="lab-card is-active"
+            style={{ "--card-accent": "#7c3aed" } as CSSProperties}
+          >
+            <div className="lab-card__top">
+              <span className="lab-card__tag">公開中</span>
+              <span className="lab-card__icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="8" />
+                  <path d="M4.5 12h15" />
+                  <path d="M12 4a11 11 0 0 1 0 16" />
+                </svg>
+              </span>
+            </div>
             <h2 className="lab-card__title">
               崩壊：スターレイル 遺物スコア＆速度計算機
             </h2>
@@ -61,24 +157,25 @@ export default function LabHomePage() {
             <span className="lab-card__cta">ツールを開く →</span>
           </Link>
 
-          <Link href="/zzz" className="lab-card is-active">
-            <span className="lab-card__tag">公開中</span>
+          <Link
+            href="/zzz"
+            className="lab-card is-active"
+            style={{ "--card-accent": "#d97706" } as CSSProperties}
+          >
+            <div className="lab-card__top">
+              <span className="lab-card__tag">公開中</span>
+              <span className="lab-card__icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </span>
+            </div>
             <h2 className="lab-card__title">
               ゼンレスゾーンゼロ ディスクスコア計算機
             </h2>
             <p className="lab-card__desc">
               UID 入力でエージェント・音動機・ドライバディスク6枚を取得。強攻・異常・撃破・支援自動判定、状態異常ダメ計算、3人編成カットインカード作成に対応。
-            </p>
-            <span className="lab-card__cta">ツールを開く →</span>
-          </Link>
-
-          <Link href="/guide" className="lab-card is-active">
-            <span className="lab-card__tag">NEW / 実験中</span>
-            <h2 className="lab-card__title">
-              攻略動画 横断まとめ＆比較ガイド
-            </h2>
-            <p className="lab-card__desc">
-              原神・スタレ・ZZZ・モンハン等のYouTube攻略動画を自動収集し、複数投稿者の解説を比較表・定石・タイムスタンプ目次で横断整理。気になる箇所は公式プレイヤーで即再生。
             </p>
             <span className="lab-card__cta">ツールを開く →</span>
           </Link>
