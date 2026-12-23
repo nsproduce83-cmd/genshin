@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { guardSameOrigin } from "@/libs/security/originGuard";
 import {
+  YOUTUBE_VIDEO_ID_RE,
+  checkAndConsumeAnalyzeRateLimit,
   getCachedVideoAnalysis,
   setCachedVideoAnalysis,
 } from "@/lib/guide/cache";
@@ -29,7 +31,7 @@ export async function POST(req: Request) {
     const query = typeof body.query === "string" ? body.query.trim() : "";
     const candidate = body.candidate;
 
-    if (!query || !candidate?.videoId) {
+    if (!query || query.length > 80 || !candidate?.videoId || !YOUTUBE_VIDEO_ID_RE.test(candidate.videoId)) {
       return NextResponse.json(
         { error: "動画情報が不足しています。" },
         { status: 400 }
@@ -39,6 +41,11 @@ export async function POST(req: Request) {
     const cached = await getCachedVideoAnalysis(gameId, candidate.videoId);
     if (cached) {
       return NextResponse.json({ analysis: cached, cached: true });
+    }
+
+    const rate = await checkAndConsumeAnalyzeRateLimit(req);
+    if (!rate.allowed) {
+      return NextResponse.json({ error: rate.message }, { status: 429 });
     }
 
     const analysis = await analyzeYouTubeVideo({

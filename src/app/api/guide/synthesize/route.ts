@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { guardSameOrigin } from "@/libs/security/originGuard";
-import { setCachedGuide } from "@/lib/guide/cache";
+import {
+  YOUTUBE_VIDEO_ID_RE,
+  checkAndConsumeAnalyzeRateLimit,
+  setCachedGuide,
+} from "@/lib/guide/cache";
 import { synthesizeGuides } from "@/lib/guide/gemini";
 import type {
   GamePresetId,
@@ -39,11 +43,24 @@ export async function POST(req: Request) {
     const candidates = Array.isArray(body.candidates) ? body.candidates : [];
     const analyses = Array.isArray(body.analyses) ? body.analyses : [];
 
-    if (!query || candidates.length === 0 || analyses.length === 0) {
+    if (
+      !query ||
+      query.length > 80 ||
+      candidates.length === 0 ||
+      candidates.length > 6 ||
+      analyses.length === 0 ||
+      analyses.length > 6 ||
+      candidates.some((c) => !c?.videoId || !YOUTUBE_VIDEO_ID_RE.test(c.videoId))
+    ) {
       return NextResponse.json(
         { error: "統合に必要な動画解析データが不足しています。" },
         { status: 400 }
       );
+    }
+
+    const rate = await checkAndConsumeAnalyzeRateLimit(req);
+    if (!rate.allowed) {
+      return NextResponse.json({ error: rate.message }, { status: 429 });
     }
 
     const guide = await synthesizeGuides({

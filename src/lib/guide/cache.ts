@@ -7,7 +7,11 @@ import type {
 const GUIDE_TTL_SECONDS = 60 * 60 * 24; // 24時間
 const VIDEO_TTL_SECONDS = 60 * 60 * 24 * 7; // 7日間
 const DAILY_NEW_SEARCH_LIMIT = 15; // 1IPあたり1日の新規解析上限（キャッシュヒットは無制限）
+const DAILY_ANALYZE_IP_LIMIT = 75; // 1IPあたり1日の動画解析上限
+const DAILY_GLOBAL_ANALYZE_CAP = 300; // サイト全体の1日解析安全キャップ
 const COOLDOWN_SECONDS = 12; // 連続新規解析の最小間隔
+
+export const YOUTUBE_VIDEO_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
 
 interface MemoryEntry<T> {
   value: T;
@@ -222,6 +226,48 @@ export async function checkAndConsumeSearchRateLimit(
     }
 
     await redisCommand(cfg, ["SET", cooldownKey, "1", "EX", COOLDOWN_SECONDS]);
+    return { allowed: true };
+  } catch {
+    return { allowed: true };
+  }
+}
+
+export async function checkAndConsumeAnalyzeRateLimit(
+  req: Request
+): Promise<{ allowed: true } | { allowed: false; message: string }> {
+  if (process.env.NODE_ENV === "development") {
+    return { allowed: true };
+  }
+
+  const cfg = getRedisConfig();
+  if (!cfg) return { allowed: true };
+
+  const ip = extractClientIp(req);
+  const today = new Date().toISOString().slice(0, 10);
+
+  try {
+    const ipKey = `nsproduce:guide:an:v1:${ip}:${today}`;
+    const globalKey = `nsproduce:guide:an_global:v1:${today}`;
+
+    const [ipCount, globalCount] = await Promise.all([
+      redisCommand<number>(cfg, ["INCR", ipKey]),
+      redisCommand<number>(cfg, ["INCR", globalKey]),
+    ]);
+
+    if (ipCount === 1) {
+      await redisCommand(cfg, ["EXPIRE", ipKey, 60 * 60 * 26]);
+    }
+    if (globalCount === 1) {
+      await redisCommand(cfg, ["EXPIRE", globalKey, 60 * 60 * 26]);
+    }
+
+    if (ipCount > DAILY_ANALYZE_IP_LIMIT || globalCount > DAILY_GLOBAL_ANALYZE_CAP) {
+      return {
+        allowed: false,
+        message: "ただいまアクセスが集中しています。少し時間をおいて再度お試しください。",
+      };
+    }
+
     return { allowed: true };
   } catch {
     return { allowed: true };

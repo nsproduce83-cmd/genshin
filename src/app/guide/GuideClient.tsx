@@ -23,11 +23,13 @@ import {
   AwardIcon,
   CheckIcon,
   ClockIcon,
+  CopyIcon,
   ExternalLinkIcon,
   FlameIcon,
   ListOrderedIcon,
   PlayIcon,
   SearchIcon,
+  ShareIcon,
   SparklesIcon,
   StarIcon,
   TableIcon,
@@ -82,6 +84,7 @@ export default function GuideClient() {
   const [selectedCategory, setSelectedCategory] = useState<string>("すべて");
   const [detailTab, setDetailTab] = useState<"compare" | "summary" | "steps">("compare");
   const [activePlayer, setActivePlayer] = useState<ActivePlayerState | null>(null);
+  const [copiedUrl, setCopiedUrl] = useState(false);
   const [trendsByGame, setTrendsByGame] = useState<
     Partial<Record<GamePresetId, { queries: string[]; isLive: boolean }>>
   >({});
@@ -90,6 +93,7 @@ export default function GuideClient() {
     GENSHIN_AFFILIATE_ITEMS[1] ?? GENSHIN_AFFILIATE_ITEMS[0],
   ]);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const initialQueryLoadedRef = useRef(false);
 
   useEffect(() => {
     const picked = pickAffiliateItemsForGame(guide?.gameId ?? gameId, 2);
@@ -177,6 +181,10 @@ export default function GuideClient() {
       // キャッシュヒット時は即表示（YouTube / Gemini API 消費ゼロ）
       if (searchJson.cachedGuide) {
         setGuide(searchJson.cachedGuide);
+        if (typeof window !== "undefined") {
+          const shareUrl = `/guide?game=${encodeURIComponent(targetGameId)}&q=${encodeURIComponent(trimmed)}`;
+          window.history.replaceState(null, "", shareUrl);
+        }
         return;
       }
 
@@ -277,6 +285,10 @@ export default function GuideClient() {
       }
 
       setGuide(synthJson.guide);
+      if (typeof window !== "undefined") {
+        const shareUrl = `/guide?game=${encodeURIComponent(targetGameId)}&q=${encodeURIComponent(trimmed)}`;
+        window.history.replaceState(null, "", shareUrl);
+      }
     } catch (err) {
       const msg = err instanceof Error ? err.message : "";
       const isRawJson = msg.trim().startsWith("{") || msg.includes("\"error\"");
@@ -290,6 +302,56 @@ export default function GuideClient() {
       setPhaseMessage("");
     }
   };
+
+  // シェアURL（?game=...&q=...）で開かれた場合は自動で読み込み（キャッシュがあれば即表示）
+  useEffect(() => {
+    if (initialQueryLoadedRef.current || typeof window === "undefined") return;
+    initialQueryLoadedRef.current = true;
+    const params = new URLSearchParams(window.location.search);
+    const qParam = params.get("q")?.trim();
+    const gParam = params.get("game") as GamePresetId | null;
+    const validGame: GamePresetId =
+      gParam && gParam in GAME_PRESETS ? gParam : "genshin";
+    if (qParam) {
+      setGameId(validGame);
+      setQuery(qParam);
+      void runSearch(qParam, validGame);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const buildSharePayload = () => {
+    const origin =
+      typeof window !== "undefined" ? window.location.origin : "https://lab.nsproduce.com";
+    if (guide) {
+      const url = `${origin}/guide?game=${encodeURIComponent(guide.gameId)}&q=${encodeURIComponent(guide.query)}`;
+      const text = `${guide.gameName}「${guide.query}」の人気攻略動画${guide.videoRankings.length}本を横断まとめ＆比較！ #NSproduceLab`;
+      return { url, text };
+    }
+    return {
+      url: `${origin}/guide`,
+      text: "原神・スタレ・ZZZ・モンハン等のYouTube攻略動画を横断比較＆タイムスタンプ再生できる無料ツール #NSproduceLab",
+    };
+  };
+
+  const handleCopyShareUrl = async () => {
+    const { url } = buildSharePayload();
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedUrl(true);
+      window.setTimeout(() => setCopiedUrl(false), 2200);
+    } catch {
+      // clipboard非対応環境は無視
+    }
+  };
+
+  const sharePayload = buildSharePayload();
+  const xShareHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
+    sharePayload.text
+  )}&url=${encodeURIComponent(sharePayload.url)}`;
+  const lineShareHref = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(
+    sharePayload.url
+  )}`;
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -322,7 +384,36 @@ export default function GuideClient() {
     >
       <div className="guide-container">
         <header className="guide-hero">
-          <span className="guide-hero__eyebrow">AI YOUTUBE GUIDE AGGREGATOR</span>
+          <div className="guide-hero__top-row">
+            <span className="guide-hero__eyebrow">AI YOUTUBE GUIDE AGGREGATOR</span>
+            <div className="guide-share-bar" aria-label="このツールをシェア">
+              <a
+                href={xShareHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="guide-share-btn is-x"
+              >
+                <ShareIcon size={13} />
+                <span>Xでシェア</span>
+              </a>
+              <a
+                href={lineShareHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="guide-share-btn is-line"
+              >
+                <span>LINE</span>
+              </a>
+              <button
+                type="button"
+                className="guide-share-btn"
+                onClick={handleCopyShareUrl}
+              >
+                {copiedUrl ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
+                <span>{copiedUrl ? "コピー済" : "URLコピー"}</span>
+              </button>
+            </div>
+          </div>
           <h1 className="guide-hero__title">攻略動画 横断まとめ＆比較ガイド</h1>
           <p className="guide-hero__lead">
             ゲーム名とキーワードを入れるだけで人気攻略動画を自動収集し、複数投稿者の解説を横断比較。気になるポイントはタイムスタンプから公式プレイヤーで即再生できます。
@@ -626,10 +717,37 @@ export default function GuideClient() {
                     {guide.gameName}「{guide.query}」紹介動画 レーティング＆クリエイター一覧
                   </span>
                 </h2>
-                <span className="guide-section__sub">
-                  再生数・高評価率・鮮度・チャプター整備度と解説の丁寧さから総合評価。役に立ったら本家で高評価・チャンネル登録を！
-                </span>
+                <div className="guide-share-bar" aria-label="この攻略まとめをシェア">
+                  <a
+                    href={xShareHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="guide-share-btn is-x"
+                  >
+                    <ShareIcon size={13} />
+                    <span>このまとめをXでシェア</span>
+                  </a>
+                  <a
+                    href={lineShareHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="guide-share-btn is-line"
+                  >
+                    <span>LINEで送る</span>
+                  </a>
+                  <button
+                    type="button"
+                    className="guide-share-btn"
+                    onClick={handleCopyShareUrl}
+                  >
+                    {copiedUrl ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
+                    <span>{copiedUrl ? "URLをコピーしました" : "URLコピー"}</span>
+                  </button>
+                </div>
               </div>
+              <p className="guide-section__sub guide-section__sub--block">
+                再生数・高評価率・鮮度・チャプター整備度と解説の丁寧さから総合評価。役に立ったら本家で高評価・チャンネル登録を！
+              </p>
 
               <div className="guide-ranking-grid">
                 {guide.videoRankings.map((vr, idx) => (
