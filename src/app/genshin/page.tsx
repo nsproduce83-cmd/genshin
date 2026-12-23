@@ -113,7 +113,7 @@ export default function GenshinPage() {
                 className="g-version-badge"
                 title="更新履歴を見る"
               >
-                v1.4.0
+                v1.5.0
               </Link>
             </h1>
           </div>

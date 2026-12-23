@@ -145,10 +145,19 @@ export default function GenshinFaqPage() {
                 <h2 className="g-panel-title">更新履歴</h2>
               </div>
             </div>
-            <span className="g-acc-summary">最新 v1.4.0</span>
+            <span className="g-acc-summary">最新 v1.5.0</span>
           </div>
 
           <ul className="g-changelog-list">
+            <li className="g-changelog-item">
+              <div className="g-changelog-item__head">
+                <span className="g-changelog-ver">v1.5.0</span>
+                <time>2026-12</time>
+              </div>
+              <p>
+                有効ステータスのカスタム選択（最大3項目）に対応し、会心構成に応じた実数値の3段階評価ルール（会心両方ON時は実数値除外・片方ON時は半減×0.5・会心なし時は通常評価）を導入。HP・攻撃・防御実数の1ロール換算バランスを統一し、キャラ別推奨ガイドも3項目基準に最適化。
+              </p>
+            </li>
             <li className="g-changelog-item">
               <div className="g-changelog-item__head">
                 <span className="g-changelog-ver">v1.4.0</span>

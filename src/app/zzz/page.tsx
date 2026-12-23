@@ -78,7 +78,7 @@ export default function ZzzPage() {
                 className="z-version-pill"
                 title="更新履歴を見る"
               >
-                v1.0.0
+                v1.1.0
               </Link>
             </h1>
           </div>

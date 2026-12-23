@@ -76,9 +76,18 @@ export default function ZzzFaqPage() {
         <section id="changelog" className="z-panel" style={{ marginTop: 16 }}>
           <div className="z-panel-head">
             <h2 className="z-panel-title">更新履歴</h2>
-            <span className="z-note">最新 v1.0.0</span>
+            <span className="z-note">最新 v1.1.0</span>
           </div>
           <div className="z-rank-list">
+            <div className="z-rank-row" style={{ flexDirection: "column", alignItems: "stretch" }}>
+              <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 4 }}>
+                <span className="z-done-badge">v1.1.0</span>
+                <time className="z-note">2026-12</time>
+              </div>
+              <p className="z-note" style={{ color: "#e5e7eb" }}>
+                有効ステータスのカスタム選択（最大3項目）に対応し、会心構成に応じた実数値の3段階評価ルール（会心両方ON時は実数値除外・片方ON時は半減×0.5・会心なし時は通常評価）を導入。攻撃・HP・防御実数の1ロール換算バランスと支援向け計算式表記を統一し、特性別推奨ガイドを3項目基準に最適化。
+              </p>
+            </div>
             <div className="z-rank-row" style={{ flexDirection: "column", alignItems: "stretch" }}>
               <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 4 }}>
                 <span className="z-done-badge">v1.0.0</span>

@@ -101,10 +101,19 @@ export default function HsrFaqPage() {
               <span className="h-kicker">CHANGELOG</span>
               <h2 className="h-panel-title">更新履歴</h2>
             </div>
-            <span className="h-note">最新 v1.1.0</span>
+            <span className="h-note">最新 v1.2.0</span>
           </div>
 
           <ul className="h-changelog-list">
+            <li className="h-changelog-item">
+              <div className="h-changelog-item__head">
+                <span className="h-changelog-ver">v1.2.0</span>
+                <time className="h-note">2026-12</time>
+              </div>
+              <p className="h-note" style={{ color: "#e2e8f0" }}>
+                有効ステータスのカスタム選択（速度込み最大4項目）に対応し、会心構成に応じた実数値の3段階評価ルール（会心両方ON時は実数値除外・片方ON時は半減×0.5・会心なし時は通常評価）を導入。HP・攻撃・防御実数の1ロール換算バランス調整およびサポート向け計算式表記を統一。
+              </p>
+            </li>
             <li className="h-changelog-item">
               <div className="h-changelog-item__head">
                 <span className="h-changelog-ver">v1.1.0</span>

@@ -80,7 +80,7 @@ export default function HsrPage() {
                 className="h-version-pill"
                 title="更新履歴を見る"
               >
-                v1.1.0
+                v1.2.0
               </Link>
             </h1>
           </div>
