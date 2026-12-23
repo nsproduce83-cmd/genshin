@@ -122,31 +122,31 @@ export function calcZzzCustomDiscScore(
   const flatWeight = getZzzFlatStatWeight(activeKeys);
   let score = 0;
 
+  // 非会心時は1ロール固定4.8pt基準の正規化係数に統一（会心型と理論値を一致）
   for (const sub of disc.substats) {
     const f = sub.field;
     const v = sub.value;
-    const upgrades = Math.max(0, (sub.rolls ?? 1) - 1);
 
     if (f === "crit_rate" && set.has("crit_rate")) {
       score += v * 2;
     } else if (f === "crit_dmg" && set.has("crit_dmg")) {
       score += v;
     } else if (f === "atk_pct" && set.has("atk_pct")) {
-      score += isNoCrit ? v * 1.5 + upgrades * 1.6 : v * 1.2;
+      score += isNoCrit ? v * 1.6 : v * 1.2;
     } else if (f === "hp_pct" && set.has("hp_pct")) {
-      score += isNoCrit ? v * 1.05 + upgrades * 1.4 : v * 1.2;
+      score += isNoCrit ? v * 1.6 : v * 1.2;
     } else if (f === "def_pct" && set.has("def_pct")) {
-      score += isNoCrit ? v * 1.0 + upgrades * 1.4 : v * 0.9;
+      score += isNoCrit ? v * 1.0 : v * 0.9;
     } else if (f === "anomaly_prof" && set.has("anomaly_prof")) {
-      score += isNoCrit ? v * 0.52 + upgrades * 1.4 : v * 0.52;
+      score += v * 0.533;
     } else if (f === "pen" && set.has("pen")) {
-      score += isNoCrit ? v / 3 + upgrades * 1.2 : v / 3;
+      score += v * 0.4;
     } else if (f === "atk" && set.has("atk") && flatWeight > 0) {
-      score += (v / 15 + upgrades * 1.0) * flatWeight;
+      score += (v / 15) * flatWeight;
     } else if (f === "hp" && set.has("hp") && flatWeight > 0) {
-      score += (v / 90 + upgrades * 1.0) * flatWeight;
+      score += (v / 90) * flatWeight;
     } else if (f === "def" && set.has("def") && flatWeight > 0) {
-      score += (v / 12 + upgrades * 1.0) * flatWeight;
+      score += (v / 12) * flatWeight;
     }
   }
 

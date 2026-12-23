@@ -126,35 +126,35 @@ export function calcHsrCustomRelicScore(
   const flatWeight = getHsrFlatStatWeight(activeKeys);
   let score = 0;
 
+  // 非会心時は1ロール最大6.48pt基準の正規化係数のみ（伸び回数ボーナスを廃し伸び率を純粋評価）
   for (const sub of relic.substats) {
     const f = sub.field;
     const v = sub.value;
-    const upgrades = Math.max(0, (sub.count ?? 1) - 1);
 
     if (f === "crit_rate" && set.has("crit_rate")) {
       score += v * 2;
     } else if (f === "crit_dmg" && set.has("crit_dmg")) {
       score += v;
     } else if (f === "spd" && set.has("spd")) {
-      score += isNoCrit ? v * 2.5 + upgrades * 1.8 : v * 2;
+      score += isNoCrit ? v * 2.5 : v * 2;
     } else if (f === "atk_pct" && set.has("atk_pct")) {
-      score += isNoCrit ? v * 1.4 + upgrades * 1.5 : v;
+      score += isNoCrit ? v * 1.5 : v;
     } else if (f === "hp_pct" && set.has("hp_pct")) {
-      score += isNoCrit ? v * 1.05 + upgrades * 1.5 : v;
+      score += isNoCrit ? v * 1.5 : v;
     } else if (f === "def_pct" && set.has("def_pct")) {
-      score += isNoCrit ? v * 0.95 + upgrades * 1.5 : v;
+      score += isNoCrit ? v * 1.2 : v;
     } else if (f === "break_dmg" && set.has("break_dmg")) {
-      score += isNoCrit ? v * 1.05 + upgrades * 1.4 : v;
+      score += v;
     } else if (f === "effect_hit" && set.has("effect_hit")) {
-      score += isNoCrit ? v * 1.05 + upgrades * 1.4 : v;
+      score += isNoCrit ? v * 1.5 : v;
     } else if (f === "effect_res" && set.has("effect_res")) {
-      score += isNoCrit ? v * 1.05 + upgrades * 1.4 : v;
+      score += isNoCrit ? v * 1.5 : v;
     } else if (f === "atk" && set.has("atk") && flatWeight > 0) {
-      score += (v / 15 + upgrades * 1.0) * flatWeight;
+      score += (v / 15) * flatWeight;
     } else if (f === "hp" && set.has("hp") && flatWeight > 0) {
-      score += (v / 30 + upgrades * 1.0) * flatWeight;
+      score += (v / 30) * flatWeight;
     } else if (f === "def" && set.has("def") && flatWeight > 0) {
-      score += (v / 15 + upgrades * 1.0) * flatWeight;
+      score += (v / 15) * flatWeight;
     }
   }
 

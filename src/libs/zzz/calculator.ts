@@ -43,17 +43,17 @@ export const ZZZ_SCORE_BASIS_OPTIONS: {
   {
     id: "anomaly",
     label: "異常マスタリー（会心なし）",
-    formula: "異常マスタリー×0.52 + 攻撃力%×1.2 + 貫通値÷3",
+    formula: "異常マスタリー×0.533 + 攻撃力%×1.6 + 貫通値×0.4",
   },
   {
     id: "stun",
     label: "撃破バランス",
-    formula: "会心率×1.6 + 会心ダメ×0.8 + 攻撃力%×1.2",
+    formula: "会心率×2 + 会心ダメ + 攻撃力%×1.2",
   },
   {
     id: "support",
     label: "支援・防護（会心なし）",
-    formula: "攻撃力%×1.5 + 異常マスタリー×0.4 + HP%×1.0 + 防御力%×1.0 + 伸び回数ボーナス",
+    formula: "攻撃力%×1.6 + HP%×1.6 + 防御力%×1.0",
   },
 ];
 
@@ -110,19 +110,17 @@ export function calcZzzDiscScore(disc: ZzzDisc, basis: ZzzScoreBasis): number {
       else if (f === "crit_dmg") score += v;
       else if (f === "def_pct") score += v * 0.9;
     } else if (basis === "anomaly") {
-      if (f === "anomaly_prof") score += v * 0.52;
-      else if (f === "atk_pct") score += v * 1.2;
-      else if (f === "pen") score += v / 3;
+      if (f === "anomaly_prof") score += v * 0.533;
+      else if (f === "atk_pct") score += v * 1.6;
+      else if (f === "pen") score += v * 0.4;
     } else if (basis === "stun") {
-      if (f === "crit_rate") score += v * 1.6;
-      else if (f === "crit_dmg") score += v * 0.8;
+      if (f === "crit_rate") score += v * 2;
+      else if (f === "crit_dmg") score += v;
       else if (f === "atk_pct") score += v * 1.2;
     } else if (basis === "support") {
-      const upgrades = Math.max(0, (sub.rolls ?? 1) - 1);
-      if (f === "atk_pct") score += v * 1.5 + upgrades * 1.6;
-      else if (f === "anomaly_prof") score += v * 0.4 + upgrades * 1.4;
-      else if (f === "hp_pct") score += v * 1.0 + upgrades * 1.4;
-      else if (f === "def_pct") score += v * 1.0 + upgrades * 1.4;
+      if (f === "atk_pct") score += v * 1.6;
+      else if (f === "hp_pct") score += v * 1.6;
+      else if (f === "def_pct") score += v * 1.0;
     }
   }
   return Math.round(score * 10) / 10;

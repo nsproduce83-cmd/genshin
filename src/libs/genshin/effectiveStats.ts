@@ -236,7 +236,7 @@ export function getCharacterEffectiveGuide(
 
 /**
  * ユーザーが選択した有効ステータス（チェックON/OFF）に基づくカスタム部位スコア算出。
- * 会心を含まない構成（純サポート）時は伸び回数ボーナス＆メインステ一致補正も適用。
+ * 一律の伸び回数ボーナスを廃し、実測値×正規化係数で伸び率（高伸び・低伸び）を純粋に反映する。
  */
 export function calcCustomArtifactScore(
   artifact: GenshinArtifact,
@@ -244,15 +244,10 @@ export function calcCustomArtifactScore(
 ): number {
   if (activeKeys.length === 0) return 0;
   const set = new Set(activeKeys);
-  // 会心率・会心ダメの両方を選んだ場合のみ会心アタッカー式、それ以外（純サポや西風会心率のみ等）はサポート倍率＋伸び回数・メイン一致補正を維持
+  // 会心率・会心ダメの両方を選んだ場合のみ会心アタッカー式、それ以外は1ロール最大7.8pt基準の正規化係数を使用
   const isFullCritDps = set.has("crit_rate") && set.has("crit_dmg");
   const isSupportWeighted = !isFullCritDps;
   const flatWeight = getGenshinFlatStatWeight(activeKeys);
-
-  const getUpgrades = (sub: GenshinArtifact["substats"][number], avgRoll: number) => {
-    if (sub.rolls && sub.rolls.length > 0) return Math.max(0, sub.rolls.length - 1);
-    return Math.max(0, Math.round(sub.value / avgRoll) - 1);
-  };
 
   let score = 0;
 
@@ -266,52 +261,42 @@ export function calcCustomArtifactScore(
         break;
       case "FIGHT_PROP_ATTACK_PERCENT":
         if (set.has("atk_pct")) {
-          score += isSupportWeighted
-            ? sub.value * 1.45 + getUpgrades(sub, 4.95) * 2.0
-            : sub.value;
+          score += isSupportWeighted ? sub.value * 1.35 : sub.value;
         }
         break;
       case "FIGHT_PROP_HP_PERCENT":
         if (set.has("hp_pct")) {
-          score += isSupportWeighted
-            ? sub.value * 1.45 + getUpgrades(sub, 4.95) * 2.0
-            : sub.value;
+          score += isSupportWeighted ? sub.value * 1.35 : sub.value;
         }
         break;
       case "FIGHT_PROP_DEFENSE_PERCENT":
         if (set.has("def_pct")) {
-          score += isSupportWeighted
-            ? sub.value * 1.18 + getUpgrades(sub, 6.2) * 2.0
-            : sub.value;
+          score += isSupportWeighted ? sub.value * 1.07 : sub.value;
         }
         break;
       case "FIGHT_PROP_ELEMENT_MASTERY":
         if (set.has("em")) {
-          score += isSupportWeighted
-            ? sub.value * 0.36 + getUpgrades(sub, 19.8) * 2.0
-            : sub.value / 4;
+          score += isSupportWeighted ? sub.value * 0.335 : sub.value / 4;
         }
         break;
       case "FIGHT_PROP_CHARGE_EFFICIENCY":
         if (set.has("er")) {
-          score += isSupportWeighted
-            ? sub.value * 1.25 + getUpgrades(sub, 5.5) * 2.0
-            : sub.value;
+          score += isSupportWeighted ? sub.value * 1.2 : sub.value;
         }
         break;
       case "FIGHT_PROP_ATTACK":
         if (set.has("atk_flat") && flatWeight > 0) {
-          score += (sub.value / 12 + getUpgrades(sub, 16.5) * 1.0) * flatWeight;
+          score += (sub.value / 12) * flatWeight;
         }
         break;
       case "FIGHT_PROP_HP":
         if (set.has("hp_flat") && flatWeight > 0) {
-          score += (sub.value / 180 + getUpgrades(sub, 254) * 1.0) * flatWeight;
+          score += (sub.value / 180) * flatWeight;
         }
         break;
       case "FIGHT_PROP_DEFENSE":
         if (set.has("def_flat") && flatWeight > 0) {
-          score += (sub.value / 15 + getUpgrades(sub, 19.8) * 1.0) * flatWeight;
+          score += (sub.value / 15) * flatWeight;
         }
         break;
     }
@@ -331,7 +316,7 @@ export function calcCustomArtifactScore(
         (set.has("em") && mp === "FIGHT_PROP_ELEMENT_MASTERY") ||
         (set.has("atk_pct") && mp === "FIGHT_PROP_ATTACK_PERCENT") ||
         (set.has("def_pct") && mp === "FIGHT_PROP_DEFENSE_PERCENT");
-      if (matched) score += 10;
+      if (matched) score += 7;
     }
   }
 

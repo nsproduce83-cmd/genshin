@@ -46,19 +46,19 @@ export const HSR_SCORE_BASIS_OPTIONS: {
   {
     id: "break",
     label: "撃破特効（会心なし）",
-    formula: "撃破特効%×1.0 + 速度×2.5 + 攻撃力%×0.5",
+    formula: "撃破特効%×1.0 + 速度×2.5 + 攻撃力%×1.0",
     category: "special",
   },
   {
     id: "dot",
     label: "持続ダメ（会心なし）",
-    formula: "攻撃力%×1.5 + 速度×2.5 + 効果命中%×1.0",
+    formula: "攻撃力%×1.5 + 速度×2.5 + 効果命中%×1.2",
     category: "special",
   },
   {
     id: "sup_spd",
     label: "サポート・耐久（会心なし）",
-    formula: "速度×2.5 + HP%×1.0 + 防御力%×0.9 + 効果抵抗%×1.0 + 撃破特効×0.45 + 伸び回数ボーナス",
+    formula: "速度×2.5 + HP%×1.5 + 防御力%×1.2 + 効果抵抗%×1.5",
     category: "special",
   },
 ];
@@ -140,18 +140,16 @@ export function calcHsrRelicScore(
     } else if (basis === "break") {
       if (f === "break_dmg") score += v;
       else if (f === "spd") score += v * 2.5;
-      else if (f === "atk_pct") score += v * 0.5;
+      else if (f === "atk_pct") score += v * 1.0;
     } else if (basis === "dot") {
       if (f === "atk_pct") score += v * 1.5;
       else if (f === "spd") score += v * 2.5;
-      else if (f === "effect_hit") score += v;
+      else if (f === "effect_hit") score += v * 1.2;
     } else if (basis === "sup_spd") {
-      const upgrades = Math.max(0, (sub.count ?? 1) - 1);
-      if (f === "spd") score += v * 2.5 + upgrades * 1.8;
-      else if (f === "hp_pct") score += v * 1.0 + upgrades * 1.5;
-      else if (f === "def_pct") score += v * 0.9 + upgrades * 1.5;
-      else if (f === "effect_res") score += v * 1.0 + upgrades * 1.5;
-      else if (f === "break_dmg") score += v * 0.45 + upgrades * 0.8;
+      if (f === "spd") score += v * 2.5;
+      else if (f === "hp_pct") score += v * 1.5;
+      else if (f === "def_pct") score += v * 1.2;
+      else if (f === "effect_res") score += v * 1.5;
     }
   }
   return Math.round(score * 10) / 10;

@@ -53,25 +53,25 @@ export const SCORE_BASIS_OPTIONS: {
   {
     id: "sup_hp",
     label: "HPサポ（会心なし）",
-    formula: "HP%×1.45 + 元チャ%×1.25 + HP実数÷180 + 必要ステ伸び回数ボーナス + メイン一致補正",
+    formula: "HP%×1.35 + 元チャ%×1.2 + HP実数÷180 + メイン一致補正(+7)",
     category: "support",
   },
   {
     id: "sup_em",
     label: "熟知サポ（会心なし）",
-    formula: "元素熟知×0.36 + 元チャ%×1.25 + 必要ステ伸び回数ボーナス + メイン一致補正",
+    formula: "元素熟知×0.335 + 元チャ%×1.2 + メイン一致補正(+7)",
     category: "support",
   },
   {
     id: "sup_atk",
     label: "攻撃サポ（会心なし）",
-    formula: "攻撃力%×1.45 + 元チャ%×1.25 + 攻撃実数÷12 + 必要ステ伸び回数ボーナス + メイン一致補正",
+    formula: "攻撃力%×1.35 + 元チャ%×1.2 + 攻撃実数÷12 + メイン一致補正(+7)",
     category: "support",
   },
   {
     id: "sup_def",
     label: "防御サポ（会心なし）",
-    formula: "防御力%×1.18 + 元チャ%×1.25 + 防御実数÷15 + 必要ステ伸び回数ボーナス + メイン一致補正",
+    formula: "防御力%×1.07 + 元チャ%×1.2 + 防御実数÷15 + メイン一致補正(+7)",
     category: "support",
   },
 ];
@@ -247,64 +247,43 @@ export function calcArtifactScore(
 ): number {
   let score = 0;
 
-  // サポート向け（会心除外・必要ステータス＋伸び回数ボーナス＋メインステ一致補正で適正評価）
+  // サポート向け（会心除外・1ロール最大7.8pt基準の正規化係数＋メインステ一致補正で伸び率を純粋評価）
   if (
     basis === "sup_hp" ||
     basis === "sup_em" ||
     basis === "sup_atk" ||
     basis === "sup_def"
   ) {
-    const getUpgradeCount = (sub: GenshinArtifact["substats"][number], avgRoll: number) => {
-      if (sub.rolls && sub.rolls.length > 0) {
-        return Math.max(0, sub.rolls.length - 1);
-      }
-      return Math.max(0, Math.round(sub.value / avgRoll) - 1);
-    };
-
     for (const sub of artifact.substats) {
       switch (sub.propId) {
         case "FIGHT_PROP_HP_PERCENT":
-          if (basis === "sup_hp") {
-            score += sub.value * 1.45 + getUpgradeCount(sub, 4.95) * 2.0;
-          }
+          if (basis === "sup_hp") score += sub.value * 1.35;
           break;
         case "FIGHT_PROP_HP":
-          if (basis === "sup_hp") {
-            score += sub.value / 180 + getUpgradeCount(sub, 254) * 1.0;
-          }
+          if (basis === "sup_hp") score += sub.value / 180;
           break;
         case "FIGHT_PROP_ELEMENT_MASTERY":
-          if (basis === "sup_em") {
-            score += sub.value * 0.36 + getUpgradeCount(sub, 19.8) * 2.0;
-          }
+          if (basis === "sup_em") score += sub.value * 0.335;
           break;
         case "FIGHT_PROP_ATTACK_PERCENT":
-          if (basis === "sup_atk") {
-            score += sub.value * 1.45 + getUpgradeCount(sub, 4.95) * 2.0;
-          }
+          if (basis === "sup_atk") score += sub.value * 1.35;
           break;
         case "FIGHT_PROP_ATTACK":
-          if (basis === "sup_atk") {
-            score += sub.value / 12 + getUpgradeCount(sub, 16.5) * 1.0;
-          }
+          if (basis === "sup_atk") score += sub.value / 12;
           break;
         case "FIGHT_PROP_DEFENSE_PERCENT":
-          if (basis === "sup_def") {
-            score += sub.value * 1.18 + getUpgradeCount(sub, 6.2) * 2.0;
-          }
+          if (basis === "sup_def") score += sub.value * 1.07;
           break;
         case "FIGHT_PROP_DEFENSE":
-          if (basis === "sup_def") {
-            score += sub.value / 15 + getUpgradeCount(sub, 19.8) * 1.0;
-          }
+          if (basis === "sup_def") score += sub.value / 15;
           break;
         case "FIGHT_PROP_CHARGE_EFFICIENCY":
-          score += sub.value * 1.25 + getUpgradeCount(sub, 5.5) * 2.0;
+          score += sub.value * 1.2;
           break;
       }
     }
 
-    // 時計・杯・冠はメインステが必要ステ（または元チャ・治療効果）と一致すると同サブステが出現不可になるため補正を加算
+    // 時計・杯・冠はメインステが必要ステ（または元チャ・治療効果）と一致すると同サブステが出現不可になるため約1ロール分を補填
     const isVariableMainSlot =
       artifact.slot === "EQUIP_SHOES" ||
       artifact.slot === "EQUIP_RING" ||
@@ -319,7 +298,7 @@ export function calcArtifactScore(
         (basis === "sup_atk" && mp === "FIGHT_PROP_ATTACK_PERCENT") ||
         (basis === "sup_def" && mp === "FIGHT_PROP_DEFENSE_PERCENT");
       if (isMatchedMain) {
-        score += 10;
+        score += 7;
       }
     }
 
@@ -393,11 +372,11 @@ export function getTheoreticalMaxScore(basis: ScoreBasis): {
     basis === "sup_atk" ||
     basis === "sup_def"
   ) {
-    // サポート（会心なし）: サブ2項目最大伸び換算（花/羽 54.6pt、時計/杯/冠 46.8pt 想定）
+    // サポート（会心なし）: 1ロール最大7.8pt基準（花/羽 56.5pt、時計/杯/冠 55.5pt 想定）
     return {
-      normalPieceMax: 54.6,
-      circletMax: 46.8,
-      totalMax: 249.6,
+      normalPieceMax: 56.5,
+      circletMax: 55.5,
+      totalMax: 279.5,
     };
   }
   if (basis === "crit") {

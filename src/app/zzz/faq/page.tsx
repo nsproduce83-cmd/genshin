@@ -85,7 +85,7 @@ export default function ZzzFaqPage() {
                 <time className="z-note">2026-12</time>
               </div>
               <p className="z-note" style={{ color: "#e5e7eb" }}>
-                有効ステータスのカスタム選択（最大3項目）に対応し、会心構成に応じた実数値の3段階評価ルール（会心両方ON時は実数値除外・片方ON時は半減×0.5・会心なし時は通常評価）を導入。攻撃・HP・防御実数の1ロール換算バランスと支援向け計算式表記を統一し、特性別推奨ガイドを3項目基準に最適化。
+                有効ステータスのカスタム選択（最大3項目）に対応し、会心構成に応じた実数値の3段階評価ルール（会心両方ON時は実数値除外・片方ON時は半減×0.5・会心なし時は通常評価）を導入。一律の伸び回数ボーナスを廃して1ロール4.8pt基準の正規化係数へ統一し、会心型・異常型・支援型・撃破型の理論値を揃えました。
               </p>
             </div>
             <div className="z-rank-row" style={{ flexDirection: "column", alignItems: "stretch" }}>
