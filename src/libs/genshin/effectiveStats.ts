@@ -89,7 +89,7 @@ const CHAR_GUIDE_MAP: Array<{
     guide: {
       roleLabel: "HP参照 会心アタッカー",
       mainStatHint: "時計: HP% ／ 杯: 元素ダメ or HP% ／ 冠: 会心",
-      effectiveStats: ["crit_rate", "crit_dmg", "hp_pct", "er"],
+      effectiveStats: ["crit_rate", "crit_dmg", "hp_pct"],
     },
   },
   {
@@ -97,7 +97,7 @@ const CHAR_GUIDE_MAP: Array<{
     guide: {
       roleLabel: "HP・熟知 蒸発アタッカー",
       mainStatHint: "時計: HP% or 熟知 ／ 杯: 炎ダメ ／ 冠: 会心",
-      effectiveStats: ["crit_rate", "crit_dmg", "hp_pct", "em"],
+      effectiveStats: ["crit_rate", "crit_dmg", "hp_pct"],
     },
   },
   {
@@ -105,7 +105,7 @@ const CHAR_GUIDE_MAP: Array<{
     guide: {
       roleLabel: "元チャ参照 爆発アタッカー",
       mainStatHint: "時計: 元チャ or 攻撃% ／ 杯: 雷ダメ or 攻撃% ／ 冠: 会心",
-      effectiveStats: ["crit_rate", "crit_dmg", "er", "atk_pct"],
+      effectiveStats: ["crit_rate", "crit_dmg", "er"],
     },
   },
   {
@@ -121,7 +121,7 @@ const CHAR_GUIDE_MAP: Array<{
     guide: {
       roleLabel: "熟知・会心 反応アタッカー",
       mainStatHint: "時計: 熟知 ／ 杯: 元素ダメ or 熟知 ／ 冠: 会心 or 熟知",
-      effectiveStats: ["crit_rate", "crit_dmg", "em", "er"],
+      effectiveStats: ["crit_rate", "crit_dmg", "em"],
     },
   },
   {
@@ -129,7 +129,7 @@ const CHAR_GUIDE_MAP: Array<{
     guide: {
       roleLabel: "防御参照 会心アタッカー",
       mainStatHint: "時計: 防御% ／ 杯: 岩ダメ ／ 冠: 会心",
-      effectiveStats: ["crit_rate", "crit_dmg", "def_pct", "er"],
+      effectiveStats: ["crit_rate", "crit_dmg", "def_pct"],
     },
   },
   {
@@ -199,7 +199,7 @@ export function getCharacterEffectiveGuide(
       return {
         roleLabel: "元チャ参照 会心型",
         mainStatHint: "時計: 元チャ ／ 杯: 元素ダメ ／ 冠: 会心",
-        effectiveStats: ["crit_rate", "crit_dmg", "er", "atk_pct"],
+        effectiveStats: ["crit_rate", "crit_dmg", "er"],
       };
     case "sup_hp":
       return {

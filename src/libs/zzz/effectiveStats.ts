@@ -4,7 +4,7 @@ import type { ZzzAgent, ZzzDisc, ZzzScoreBasis } from "./types";
 export function getZzzStatsForBasis(basis: ZzzScoreBasis): ZzzEffectiveStatKey[] {
   switch (basis) {
     case "rupture":
-      return ["crit_rate", "crit_dmg", "hp_pct", "atk_pct"];
+      return ["crit_rate", "crit_dmg", "hp_pct"];
     case "sharp":
       return ["crit_rate", "crit_dmg", "def_pct"];
     case "anomaly":
@@ -12,7 +12,7 @@ export function getZzzStatsForBasis(basis: ZzzScoreBasis): ZzzEffectiveStatKey[]
     case "stun":
       return ["crit_rate", "crit_dmg", "atk_pct"];
     case "support":
-      return ["atk_pct", "hp_pct", "def_pct", "anomaly_prof"];
+      return ["atk_pct", "hp_pct", "def_pct"];
     default:
       return ["crit_rate", "crit_dmg", "atk_pct"];
   }
@@ -76,7 +76,7 @@ export function getZzzEffectiveGuide(agent: ZzzAgent): ZzzEffectiveGuide {
       return {
         roleLabel: "命破（HP・会心・透徹）",
         mainStatHint: "[4]: 会心 ／ [5]: 属性ダメ or HP% ／ [6]: HP%",
-        effectiveStats: ["crit_rate", "crit_dmg", "hp_pct", "atk_pct"],
+        effectiveStats: ["crit_rate", "crit_dmg", "hp_pct"],
       };
     case "sharp":
       return {
@@ -88,7 +88,7 @@ export function getZzzEffectiveGuide(agent: ZzzAgent): ZzzEffectiveGuide {
       return {
         roleLabel: "異常アタッカー（会心なし）",
         mainStatHint: "[4]: 異常マスタリー ／ [5]: 属性ダメ or 貫通率 ／ [6]: 異常掌握 or 攻撃%",
-        effectiveStats: ["anomaly_prof", "atk_pct", "pen", "atk"],
+        effectiveStats: ["anomaly_prof", "atk_pct", "pen"],
       };
     case "stun":
       return {
@@ -100,7 +100,7 @@ export function getZzzEffectiveGuide(agent: ZzzAgent): ZzzEffectiveGuide {
       return {
         roleLabel: "支援・防護サポート（会心なし）",
         mainStatHint: "[4]: 攻撃% or HP%/防御% ／ [5]: 攻撃% or HP%/防御% ／ [6]: エネ自動回復",
-        effectiveStats: ["atk_pct", "hp_pct", "def_pct", "anomaly_prof"],
+        effectiveStats: ["atk_pct", "hp_pct", "def_pct"],
       };
     default:
       return {

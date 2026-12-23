@@ -579,7 +579,9 @@ export default function GenshinCalculator() {
         Array.isArray(saved.customEffectiveStats) &&
         saved.customEffectiveStats.length > 0
       ) {
-        setCustomEffectiveStats(saved.customEffectiveStats as EffectiveStatKey[]);
+        setCustomEffectiveStats(
+          (saved.customEffectiveStats as EffectiveStatKey[]).slice(0, 3)
+        );
         setUseCustomEffective(true);
       } else {
         setCustomEffectiveStats(guide.effectiveStats);
@@ -633,7 +635,7 @@ export default function GenshinCalculator() {
           getGenshinFlatStatWeight(candidate) === 0
             ? candidate.filter((k) => !GENSHIN_FLAT_STAT_KEYS.has(k))
             : candidate;
-        if (next.length > 4) return prev;
+        if (next.length > 3) return prev;
       }
       setUseCustomEffective(true);
       if (selectedChar && typeof window !== "undefined") {
@@ -2064,7 +2066,7 @@ export default function GenshinCalculator() {
                       <div className="g-effective-guide__head">
                         <div className="g-effective-guide__meta">
                           <span className="g-effective-role-badge">
-                            ✦ {effectiveGuide.roleLabel}（選択 {customEffectiveStats.length}/4）
+                            ✦ {effectiveGuide.roleLabel}（選択 {customEffectiveStats.length}/3）
                           </span>
                           <small>
                             {effectiveGuide.mainStatHint}
@@ -2102,7 +2104,7 @@ export default function GenshinCalculator() {
                             !isFlatDisabled &&
                             customEffectiveStats.includes(stat.key);
                           const isLimitReached =
-                            !isChecked && customEffectiveStats.length >= 4;
+                            !isChecked && customEffectiveStats.length >= 3;
                           const isRec =
                             !isFlatDisabled &&
                             effectiveGuide.effectiveStats.includes(stat.key);

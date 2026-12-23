@@ -245,7 +245,7 @@ export default function ZzzCalculator() {
       const map = raw ? (JSON.parse(raw) as Record<string, ZzzEffectiveStatKey[]>) : {};
       const saved = map[String(selectedAgent.id)];
       if (Array.isArray(saved) && saved.length > 0) {
-        setCustomEffectiveStats(saved);
+        setCustomEffectiveStats(saved.slice(0, 3));
         setUseCustomEffective(true);
         return;
       }
@@ -271,7 +271,7 @@ export default function ZzzCalculator() {
           getZzzFlatStatWeight(candidate) === 0
             ? candidate.filter((k) => !ZZZ_FLAT_STAT_KEYS.has(k))
             : candidate;
-        if (next.length > 4) return prev;
+        if (next.length > 3) return prev;
       }
       setUseCustomEffective(true);
       try {
@@ -806,7 +806,7 @@ export default function ZzzCalculator() {
                       <div className="z-effective-guide__head">
                         <div className="z-effective-guide__meta">
                           <span className="z-effective-role-badge">
-                            ✦ {effectiveGuide.roleLabel}（選択 {customEffectiveStats.length}/4）
+                            ✦ {effectiveGuide.roleLabel}（選択 {customEffectiveStats.length}/3）
                           </span>
                           <small>
                             {effectiveGuide.mainStatHint}
@@ -839,7 +839,7 @@ export default function ZzzCalculator() {
                             !isFlatDisabled &&
                             customEffectiveStats.includes(stat.key);
                           const isLimitReached =
-                            !isChecked && customEffectiveStats.length >= 4;
+                            !isChecked && customEffectiveStats.length >= 3;
                           const isRec =
                             !isFlatDisabled &&
                             effectiveGuide.effectiveStats.includes(stat.key);
