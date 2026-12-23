@@ -5,7 +5,6 @@ import {
   type AffiliateItem,
   GENSHIN_AFFILIATE_ITEMS,
   buildAmazonAffiliateUrl,
-  buildRakutenAffiliateUrl,
 } from "@/libs/genshin/affiliates";
 
 function pickRandomItems(
@@ -106,14 +105,6 @@ export default function HsrPrBanner() {
                     className="h-pr-link is-amazon"
                   >
                     Amazonで見る ↗
-                  </a>
-                  <a
-                    href={buildRakutenAffiliateUrl(item.rakutenQuery)}
-                    target="_blank"
-                    rel="noopener noreferrer sponsored"
-                    className="h-pr-link is-rakuten"
-                  >
-                    楽天市場で見る ↗
                   </a>
                 </div>
               </article>

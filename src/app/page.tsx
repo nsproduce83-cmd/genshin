@@ -62,12 +62,23 @@ export default function LabHomePage() {
           </Link>
 
           <Link href="/zzz" className="lab-card is-active">
-            <span className="lab-card__tag">NEW / 公開中</span>
+            <span className="lab-card__tag">公開中</span>
             <h2 className="lab-card__title">
               ゼンレスゾーンゼロ ディスクスコア計算機
             </h2>
             <p className="lab-card__desc">
               UID 入力でエージェント・音動機・ドライバディスク6枚を取得。強攻・異常・撃破・支援自動判定、状態異常ダメ計算、3人編成カットインカード作成に対応。
+            </p>
+            <span className="lab-card__cta">ツールを開く →</span>
+          </Link>
+
+          <Link href="/guide" className="lab-card is-active">
+            <span className="lab-card__tag">NEW / 実験中</span>
+            <h2 className="lab-card__title">
+              攻略動画 横断まとめ＆比較ガイド
+            </h2>
+            <p className="lab-card__desc">
+              原神・スタレ・ZZZ・モンハン等のYouTube攻略動画を自動収集し、複数投稿者の解説を比較表・定石・タイムスタンプ目次で横断整理。気になる箇所は公式プレイヤーで即再生。
             </p>
             <span className="lab-card__cta">ツールを開く →</span>
           </Link>

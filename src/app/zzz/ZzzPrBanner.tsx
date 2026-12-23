@@ -5,7 +5,6 @@ import {
   type AffiliateItem,
   GENSHIN_AFFILIATE_ITEMS,
   buildAmazonAffiliateUrl,
-  buildRakutenAffiliateUrl,
 } from "@/libs/genshin/affiliates";
 
 function pickRandom(pool: AffiliateItem[], count: number, exclude: string[] = []) {
@@ -117,7 +116,7 @@ export default function ZzzPrBanner() {
                     <p className="z-note" style={{ fontSize: 11.5 }}>{item.desc}</p>
                   </div>
                 </div>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 8 }}>
                   <a
                     href={buildAmazonAffiliateUrl(item.amazonQuery)}
                     target="_blank"
@@ -133,24 +132,7 @@ export default function ZzzPrBanner() {
                       textDecoration: "none",
                     }}
                   >
-                    Amazon ↗
-                  </a>
-                  <a
-                    href={buildRakutenAffiliateUrl(item.rakutenQuery)}
-                    target="_blank"
-                    rel="noopener noreferrer sponsored"
-                    style={{
-                      padding: "7px 8px",
-                      borderRadius: 8,
-                      background: "#bf2828",
-                      color: "#ffffff",
-                      fontSize: 11.5,
-                      fontWeight: 700,
-                      textAlign: "center",
-                      textDecoration: "none",
-                    }}
-                  >
-                    楽天市場 ↗
+                    Amazonで見る ↗
                   </a>
                 </div>
               </article>

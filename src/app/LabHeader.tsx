@@ -9,6 +9,7 @@ export default function LabHeader() {
   const isGenshin = pathname?.startsWith("/genshin");
   const isHsr = pathname?.startsWith("/hsr");
   const isZzz = pathname?.startsWith("/zzz");
+  const isGuide = pathname?.startsWith("/guide");
   const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const lastScrollY = useRef(0);
@@ -125,11 +126,26 @@ export default function LabHeader() {
                 チャージ ↗
               </a>
             </>
+          ) : isGuide ? (
+            <>
+              <Link href="/genshin">原神</Link>
+              <Link href="/hsr">スタレ</Link>
+              <Link href="/zzz">ZZZ</Link>
+              <a
+                href="https://www.nsproduce.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="lab-header__main-site"
+              >
+                NSproduce ↗
+              </a>
+            </>
           ) : (
             <>
               <Link href="/genshin">原神</Link>
               <Link href="/hsr">スタレ</Link>
               <Link href="/zzz">ZZZ</Link>
+              <Link href="/guide">攻略まとめ</Link>
               <a
                 href="https://www.nsproduce.com/"
                 target="_blank"
@@ -175,6 +191,9 @@ export default function LabHeader() {
             </Link>
             <Link href="/zzz" onClick={() => setMenuOpen(false)}>
               ゼンレスゾーンゼロ ディスクスコア計算機
+            </Link>
+            <Link href="/guide" onClick={() => setMenuOpen(false)}>
+              攻略動画 横断まとめ＆比較ガイド
             </Link>
           </div>
 
