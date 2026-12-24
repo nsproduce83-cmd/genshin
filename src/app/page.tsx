@@ -66,24 +66,29 @@ export default function LabHomePage() {
             >
               <defs>
                 <linearGradient id="lab-pastel-grad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#7dd3fc" />
-                  <stop offset="55%" stopColor="#c4b5fd" />
-                  <stop offset="100%" stopColor="#6ee7b7" />
+                  <stop offset="0%" stopColor="#38bdf8" />
+                  <stop offset="52%" stopColor="#a78bfa" />
+                  <stop offset="100%" stopColor="#34d399" />
                 </linearGradient>
+                <clipPath id="lab-flask-clip">
+                  <path d="M26 12 V25 L13.5 50.5 C12 53.5, 14.1 56, 17.5 56 H46.5 C49.9 56, 52 53.5, 50.5 50.5 L38 25 V12 Z" />
+                </clipPath>
               </defs>
-              {/* 液面 */}
-              <path
-                className="lab-flask-liquid"
-                stroke="none"
-                d="M19 42 C24 39, 40 45, 45 42 L50 51 C51.5 53.8, 49.6 56, 46.5 56 L17.5 56 C14.4 56, 12.5 53.8, 14 51 Z"
-              />
+              {/* 液面（フラスコ内クリップ付きでゆらゆら揺れる） */}
+              <g clipPath="url(#lab-flask-clip)">
+                <path
+                  className="lab-flask-liquid"
+                  stroke="none"
+                  d="M6 40 C16 34, 28 45, 38 39 C46 34, 54 42, 60 39 L60 62 L6 62 Z"
+                />
+                {/* 泡アニメーション */}
+                <circle className="lab-bubble lab-bubble--1" cx="25" cy="46" r="3.1" />
+                <circle className="lab-bubble lab-bubble--2" cx="37" cy="43" r="2.6" />
+                <circle className="lab-bubble lab-bubble--3" cx="31" cy="50" r="2.2" />
+              </g>
               {/* フラスコ輪郭 */}
               <line x1="23" y1="12" x2="41" y2="12" />
               <path d="M26 12 V25 L13.5 50.5 C12 53.5, 14.1 56, 17.5 56 H46.5 C49.9 56, 52 53.5, 50.5 50.5 L38 25 V12" />
-              {/* 泡アニメーション */}
-              <circle className="lab-bubble lab-bubble--1" cx="27" cy="40" r="2.6" />
-              <circle className="lab-bubble lab-bubble--2" cx="35" cy="36" r="2.1" />
-              <circle className="lab-bubble lab-bubble--3" cx="31" cy="45" r="1.8" />
             </svg>
           </div>
         </header>
