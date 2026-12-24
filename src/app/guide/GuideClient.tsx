@@ -555,9 +555,9 @@ export default function GuideClient() {
               <button
                 type="submit"
                 className="guide-form__submit"
-                disabled={isLoading}
+                disabled={isLoading || !query.trim()}
               >
-                <SearchIcon size={16} />
+                <SearchIcon size={17} />
                 <span>
                   {isLoading
                     ? "解析中..."
