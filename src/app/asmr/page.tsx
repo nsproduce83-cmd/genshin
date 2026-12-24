@@ -29,10 +29,11 @@ export async function generateMetadata({
   });
 
   const queryString = ogQuery.toString();
+  const siteBase = "https://lab.nsproduce.com";
   const ogImageUrl = queryString
-    ? `/api/asmr/og?${queryString}`
-    : "/api/asmr/og";
-  const pageUrl = queryString ? `/asmr?${queryString}` : "/asmr";
+    ? `${siteBase}/asmr/og?${queryString}`
+    : `${siteBase}/asmr/og`;
+  const pageUrl = queryString ? `${siteBase}/asmr?${queryString}` : `${siteBase}/asmr`;
 
   const title =
     activeLabels.length > 0
