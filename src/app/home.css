@@ -243,6 +243,7 @@ body:has(.lab-home-theme) .lab-footer a {
   inset: 4px;
   border-radius: 50%;
   border: 1.5px dashed rgba(99, 102, 241, 0.34);
+  will-change: transform;
   animation: lab-orbit-spin 8s cubic-bezier(0.65, 0.05, 0.36, 1) infinite;
 }
 
@@ -279,6 +280,7 @@ body:has(.lab-home-theme) .lab-footer a {
   opacity: 0.88;
   transform-box: fill-box;
   transform-origin: 50% 45%;
+  will-change: transform;
   animation: lab-liquid-sway 3.2s ease-in-out infinite;
 }
 
@@ -472,11 +474,7 @@ body:has(.lab-home-theme) .lab-footer a {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lab-home-orb,
-  .lab-home-orbit,
-  .lab-flask-liquid,
-  .lab-bubble,
-  .lab-home-badge-dot {
+  .lab-home-orb {
     animation: none;
   }
 }
