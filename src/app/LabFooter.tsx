@@ -12,7 +12,9 @@ export default function LabFooter() {
       <div className="lab-footer__inner">
         {isGuide ? (
           <p className="lab-footer__disclaimer">
-            ※本ツールは各ゲームタイトル公式とは無関係の非公式攻略サポートツールです。動画の検索・メタ情報取得には{" "}
+            ※本ツールは各ゲームタイトル公式とは無関係の非公式攻略サポートツールです。
+            <br />
+            動画の検索・メタ情報取得には{" "}
             <a
               href="https://www.youtube.com/t/terms"
               target="_blank"
