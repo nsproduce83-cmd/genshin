@@ -19,6 +19,7 @@ import AsmrPrSection from "./AsmrPrSection";
 const PRESETS_STORAGE_KEY = "nsproduce_lab_asmr_presets_v1";
 const SLEEP_OPTIONS_MINUTES = [15, 30, 60] as const;
 const FADE_OUT_DURATION_SECONDS = 15;
+const MASTER_GAIN_BOOST = 2.2; // スマホでも十分聴こえるマスター出力ブースト（後ろのリミッターで音割れ防止）
 const RING_RADIUS_PERCENT = 41.2;
 const KNOB_RADIUS = 28;
 const KNOB_CIRCUMFERENCE = 2 * Math.PI * KNOB_RADIUS;
@@ -453,7 +454,7 @@ export default function AsmrMixerClient() {
     audioCtxRef.current = ctx;
 
     const master = ctx.createGain();
-    master.gain.value = latestMasterRef.current;
+    master.gain.value = latestMasterRef.current * MASTER_GAIN_BOOST;
 
     // 1) 3バンド・イコライザー（低音・中音・高音）
     const curFx = latestFxRef.current;
@@ -501,11 +502,11 @@ export default function AsmrMixerClient() {
 
     // 4) ソフトリミッター & アナライザー
     const compressor = ctx.createDynamicsCompressor();
-    compressor.threshold.value = -10;
-    compressor.knee.value = 18;
-    compressor.ratio.value = 4;
-    compressor.attack.value = 0.005;
-    compressor.release.value = 0.18;
+    compressor.threshold.value = -6;
+    compressor.knee.value = 12;
+    compressor.ratio.value = 6;
+    compressor.attack.value = 0.004;
+    compressor.release.value = 0.16;
 
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 128;
@@ -743,7 +744,10 @@ export default function AsmrMixerClient() {
     const master = masterGainRef.current;
     if (ctx && master) {
       master.gain.cancelScheduledValues(ctx.currentTime);
-      master.gain.setValueAtTime(latestMasterRef.current, ctx.currentTime);
+      master.gain.setValueAtTime(
+        latestMasterRef.current * MASTER_GAIN_BOOST,
+        ctx.currentTime
+      );
     }
 
     isFadingOutRef.current = false;
@@ -762,7 +766,7 @@ export default function AsmrMixerClient() {
       if (master) {
         master.gain.cancelScheduledValues(ctx.currentTime);
         master.gain.setTargetAtTime(
-          latestMasterRef.current,
+          latestMasterRef.current * MASTER_GAIN_BOOST,
           ctx.currentTime,
           0.05
         );
@@ -823,7 +827,11 @@ export default function AsmrMixerClient() {
     const master = masterGainRef.current;
     if (ctx && master && !isFadingOutRef.current) {
       master.gain.cancelScheduledValues(ctx.currentTime);
-      master.gain.setTargetAtTime(nextVal, ctx.currentTime, 0.04);
+      master.gain.setTargetAtTime(
+        nextVal * MASTER_GAIN_BOOST,
+        ctx.currentTime,
+        0.04
+      );
     }
   };
 
@@ -962,7 +970,7 @@ export default function AsmrMixerClient() {
     if (isFadingOutRef.current && ctx && master) {
       master.gain.cancelScheduledValues(ctx.currentTime);
       master.gain.setTargetAtTime(
-        latestMasterRef.current,
+        latestMasterRef.current * MASTER_GAIN_BOOST,
         ctx.currentTime,
         0.1
       );
@@ -1004,7 +1012,10 @@ export default function AsmrMixerClient() {
         if (ctx && master) {
           isFadingOutRef.current = true;
           master.gain.cancelScheduledValues(ctx.currentTime);
-          master.gain.setValueAtTime(latestMasterRef.current, ctx.currentTime);
+          master.gain.setValueAtTime(
+            latestMasterRef.current * MASTER_GAIN_BOOST,
+            ctx.currentTime
+          );
           master.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + diffSec);
         }
       }
