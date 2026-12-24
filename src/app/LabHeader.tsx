@@ -67,6 +67,7 @@ export default function LabHeader() {
             <>
               <Link href="/hsr">スタレ</Link>
               <Link href="/zzz">ZZZ</Link>
+              <Link href="/guide">攻略まとめ</Link>
               <a
                 href="https://genshin.hoyoverse.com/ja/"
                 target="_blank"
@@ -88,6 +89,7 @@ export default function LabHeader() {
             <>
               <Link href="/genshin">原神</Link>
               <Link href="/zzz">ZZZ</Link>
+              <Link href="/guide">攻略まとめ</Link>
               <a
                 href="https://hsr.hoyoverse.com/ja-jp/home"
                 target="_blank"
@@ -109,6 +111,7 @@ export default function LabHeader() {
             <>
               <Link href="/genshin">原神</Link>
               <Link href="/hsr">スタレ</Link>
+              <Link href="/guide">攻略まとめ</Link>
               <a
                 href="https://zenless.hoyoverse.com/ja-jp/main"
                 target="_blank"
