@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Montserrat, Noto_Sans_JP } from "next/font/google";
 import LabHeader from "./LabHeader";
+import LabFooter from "./LabFooter";
 import "./globals.css";
 
 const GA_ID = (process.env.NEXT_PUBLIC_GA_ID ?? "G-M9E8QFHCDF").trim();
@@ -99,35 +100,7 @@ gtag('config', '${GA_ID}');`}
 
         {children}
 
-        <footer className="lab-footer">
-          <div className="lab-footer__inner">
-            <p className="lab-footer__disclaimer">
-              ※原神・崩壊：スターレイル・ゼンレスゾーンゼロ関連ツールは HoYoverse（COGNOSPHERE）非公式のファンメイドツールです。
-              <br />
-              キャラクター・装備データの取得には{" "}
-              <a
-                href="https://enka.network/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Enka.Network
-              </a>{" "}
-              および Mihomo API（StarRailRes）を利用しています。
-            </p>
-            <p className="lab-footer__copy">
-              &copy; {new Date().getFullYear()}{" "}
-              <a
-                href="https://www.nsproduce.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                NSproduce
-              </a>
-              {" ／ "}
-              <a href="/privacy">プライバシーポリシー・免責事項</a>
-            </p>
-          </div>
-        </footer>
+        <LabFooter />
       </body>
     </html>
   );
