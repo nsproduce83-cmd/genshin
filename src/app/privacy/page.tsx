@@ -14,13 +14,14 @@ export default function PrivacyPage() {
   return (
     <main className="lab-main">
       <div className="lab-container">
-        <div className="lab-breadcrumb">
-          <Link href="/">← NSproduce Lab トップへ</Link>
-          {" ／ "}
-          <Link href="/genshin">原神ビルド計算機へ</Link>
-        </div>
+        <div className="lab-policy-wrap">
+          <div className="lab-breadcrumb">
+            <Link href="/">← NSproduce Lab トップへ</Link>
+            {" ／ "}
+            <Link href="/genshin">原神ビルド計算機へ</Link>
+          </div>
 
-        <article className="lab-policy">
+          <article className="lab-policy">
           <span className="lab-badge">PRIVACY &amp; DISCLAIMER</span>
           <h1 className="lab-hero__title">プライバシーポリシー・免責事項</h1>
           <p className="lab-policy__lead">
@@ -127,6 +128,7 @@ export default function PrivacyPage() {
             </p>
           </section>
         </article>
+        </div>
       </div>
     </main>
   );
