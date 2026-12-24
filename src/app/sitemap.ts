@@ -34,6 +34,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1.0,
     },
     {
+      url: "https://lab.nsproduce.com/asmr",
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.95,
+    },
+    {
       url: "https://lab.nsproduce.com/guide",
       lastModified: now,
       changeFrequency: "daily",

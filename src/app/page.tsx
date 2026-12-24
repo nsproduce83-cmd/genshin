@@ -90,12 +90,34 @@ export default function LabHomePage() {
 
         <section className="lab-cards">
           <Link
+            href="/asmr"
+            className="lab-card is-active"
+            style={{ "--card-accent": "#6366f1" } as CSSProperties}
+          >
+            <div className="lab-card__top">
+              <span className="lab-card__tag">NEW / 公開中</span>
+              <span className="lab-card__icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" />
+                </svg>
+              </span>
+            </div>
+            <h2 className="lab-card__title">
+              ASMR サウンドミキサー
+            </h2>
+            <p className="lab-card__desc">
+              雨音・焚き火・温泉・深海・電車・氷グラスなど全16種類の環境音を虹色リングで自由にブレンド。イコライザー＆リバーブ調整・おまかせ調合・スリープタイマー・動的OGPシェア対応。
+            </p>
+            <span className="lab-card__cta">ツールを開く →</span>
+          </Link>
+
+          <Link
             href="/guide"
             className="lab-card is-active"
             style={{ "--card-accent": "#059669" } as CSSProperties}
           >
             <div className="lab-card__top">
-              <span className="lab-card__tag">NEW / 公開中</span>
+              <span className="lab-card__tag">公開中</span>
               <span className="lab-card__icon" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
                   <polygon points="7 5 19 12 7 19 7 5" />

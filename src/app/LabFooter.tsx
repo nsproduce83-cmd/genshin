@@ -6,11 +6,18 @@ import { usePathname } from "next/navigation";
 export default function LabFooter() {
   const pathname = usePathname();
   const isGuide = pathname?.startsWith("/guide");
+  const isAsmr = pathname?.startsWith("/asmr");
 
   return (
-    <footer className="lab-footer">
+    <footer className={`lab-footer ${isAsmr ? "lab-footer--asmr" : ""}`}>
       <div className="lab-footer__inner">
-        {isGuide ? (
+        {isAsmr ? (
+          <p className="lab-footer__disclaimer">
+            ※ASMR サウンドミキサーはリラクゼーション・作業集中を目的とした無料Webツールであり、医療効果・治療効果を保証するものではありません。
+            <br />
+            聴覚保護のため過度な大音量での長時間再生はお控えください。また、使用音源の単独抽出・再配布は禁止しています。
+          </p>
+        ) : isGuide ? (
           <p className="lab-footer__disclaimer">
             ※本ツールは各ゲームタイトル公式とは無関係の非公式攻略サポートツールです。
             <br />
