@@ -95,12 +95,36 @@ export default function LabHomePage() {
 
         <section className="lab-cards">
           <Link
+            href="/trend"
+            className="lab-card is-active"
+            style={{ "--card-accent": "#ec4899" } as CSSProperties}
+          >
+            <div className="lab-card__top">
+              <span className="lab-card__tag">NEW / DEMO</span>
+              <span className="lab-card__icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="9" cy="12" r="5" />
+                  <circle cx="17" cy="8" r="3" />
+                  <circle cx="17" cy="16" r="2.5" />
+                </svg>
+              </span>
+            </div>
+            <h2 className="lab-card__title">
+              オシトレ・クロニクル
+            </h2>
+            <p className="lab-card__desc">
+              アイドル・K-POP・VTuber・俳優などの注目トレンドを見出しストリーム＆関連ワードで視覚化。タイムマシンで過去の盛り上がり推移も振り返れます。
+            </p>
+            <span className="lab-card__cta">ツールを開く →</span>
+          </Link>
+
+          <Link
             href="/asmr"
             className="lab-card is-active"
             style={{ "--card-accent": "#6366f1" } as CSSProperties}
           >
             <div className="lab-card__top">
-              <span className="lab-card__tag">NEW / 公開中</span>
+              <span className="lab-card__tag">公開中</span>
               <span className="lab-card__icon" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" />

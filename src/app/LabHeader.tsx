@@ -11,6 +11,7 @@ export default function LabHeader() {
   const isZzz = pathname?.startsWith("/zzz");
   const isGuide = pathname?.startsWith("/guide");
   const isAsmr = pathname?.startsWith("/asmr");
+  const isTrend = pathname?.startsWith("/trend");
   const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const lastScrollY = useRef(0);
@@ -147,6 +148,24 @@ export default function LabHeader() {
             </>
           ) : isAsmr ? (
             <>
+              <Link href="/trend">トレンド</Link>
+              <Link href="/guide">攻略まとめ</Link>
+              <Link href="/genshin">原神</Link>
+              <Link href="/hsr">スタレ</Link>
+              <Link href="/zzz">ZZZ</Link>
+              <a
+                href="https://www.nsproduce.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="lab-header__main-site"
+              >
+                NSproduce ↗
+              </a>
+            </>
+          ) : isTrend ? (
+            <>
+              <Link href="/trend">トレンドトップ</Link>
+              <Link href="/asmr">ASMR</Link>
               <Link href="/guide">攻略まとめ</Link>
               <Link href="/genshin">原神</Link>
               <Link href="/hsr">スタレ</Link>
@@ -162,6 +181,7 @@ export default function LabHeader() {
             </>
           ) : (
             <>
+              <Link href="/trend">トレンド</Link>
               <Link href="/asmr">ASMR</Link>
               <Link href="/genshin">原神</Link>
               <Link href="/hsr">スタレ</Link>
@@ -218,6 +238,9 @@ export default function LabHeader() {
             </Link>
             <Link href="/asmr" onClick={() => setMenuOpen(false)}>
               ASMR サウンドミキサー
+            </Link>
+            <Link href="/trend" onClick={() => setMenuOpen(false)}>
+              オシトレ・クロニクル
             </Link>
           </div>
 

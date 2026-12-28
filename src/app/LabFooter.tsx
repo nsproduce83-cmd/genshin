@@ -7,11 +7,26 @@ export default function LabFooter() {
   const pathname = usePathname();
   const isGuide = pathname?.startsWith("/guide");
   const isAsmr = pathname?.startsWith("/asmr");
+  const isTrend = pathname?.startsWith("/trend");
 
   return (
     <footer className={`lab-footer ${isAsmr ? "lab-footer--asmr" : ""}`}>
       <div className="lab-footer__inner">
-        {isAsmr ? (
+        {isTrend ? (
+          <p className="lab-footer__disclaimer">
+            ※オシトレ・クロニクルは、各事務所・タレント・グループ・配信プラットフォーム公式とは無関係の非公式エンタメトレンド可視化ツールです。
+            <br />
+            トレンド・動画情報の取得には{" "}
+            <a
+              href="https://www.youtube.com/t/terms"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              YouTube Data API（YouTube 利用規約）
+            </a>
+            および公開RSSを利用しています。各名称・商標・動画等の権利はすべて各権利者に帰属します。
+          </p>
+        ) : isAsmr ? (
           <p className="lab-footer__disclaimer">
             ※ASMR サウンドミキサーはリラクゼーション・作業集中を目的とした無料Webツールであり、医療効果・治療効果を保証するものではありません。
             <br />
