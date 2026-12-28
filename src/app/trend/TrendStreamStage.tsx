@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CONTEXT_META } from "@/lib/trend/mockData";
 import { TREND_PR_ITEMS, type TrendPrItem } from "@/lib/trend/prItems";
 import { buildAmazonAffiliateUrl } from "@/libs/genshin/affiliates";
@@ -111,6 +111,18 @@ export default function TrendStreamStage({
   const [hoveredEntityId, setHoveredEntityId] = useState<string | null>(null);
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const [viewMode, setViewMode] = useState<"stream" | "marquee">("stream");
+  const [isMobile, setIsMobile] = useState<boolean>(false);
+
+  // モバイル幅では視認性重視で常に無限横スクロールのみを表示
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 640px)");
+    const sync = () => setIsMobile(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  const effectiveMode = isMobile ? "marquee" : viewMode;
 
   const ranked = useMemo(
     () =>
@@ -206,7 +218,7 @@ export default function TrendStreamStage({
       </div>
 
       {/* メイン表示エリア */}
-      {viewMode === "stream" ? (
+      {effectiveMode === "stream" ? (
         <div
           className={`tr-depth-stage ${isPaused ? "is-paused" : ""}`}
           role="region"

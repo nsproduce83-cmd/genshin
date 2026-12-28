@@ -1636,8 +1636,16 @@ body:has(.tr-pop-theme) .lab-footer a {
   display: flex;
   align-items: center;
   gap: 7px;
+  flex: 1;
+  min-width: 0;
   overflow-x: auto;
   padding-bottom: 2px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.tr-quick-jump__chips::-webkit-scrollbar {
+  display: none;
 }
 
 .tr-jump-chip {
@@ -2482,8 +2490,12 @@ body:has(.tr-pop-theme) .lab-footer a {
     font-size: 11px;
   }
 
-  .tr-stage-btn,
-  .tr-mode-btn {
+  /* モバイルは横スクロール専用にするためモード切替タブを非表示 */
+  .tr-mode-switch {
+    display: none;
+  }
+
+  .tr-stage-btn {
     font-size: 11px;
     padding: 4px 10px;
   }
@@ -2584,8 +2596,14 @@ body:has(.tr-pop-theme) .lab-footer a {
   }
 
   .tr-chronicle__topbar-right {
-    justify-content: space-between;
-    gap: 6px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .tr-chronicle__slot-pill {
+    font-size: 11px;
+    padding: 4px 10px;
   }
 
   .tr-back-btn {
@@ -2599,32 +2617,86 @@ body:has(.tr-pop-theme) .lab-footer a {
     gap: 8px;
   }
 
+  .tr-quick-jump__label {
+    font-size: 10.5px;
+  }
+
   .tr-entity-hero__inner {
+    flex-direction: column;
+    align-items: flex-start;
     padding: 18px 16px;
     gap: 12px;
   }
 
   .tr-entity-avatar {
-    width: 56px;
-    height: 56px;
-    border-radius: 18px;
-    font-size: 20px;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    font-size: 18px;
   }
 
   .tr-entity-hero__body {
+    width: 100%;
     min-width: 0;
+  }
+
+  .tr-entity-hero__badges {
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .tr-cat-badge,
+  .tr-ctx-badge {
+    font-size: 10.5px;
+    padding: 2px 9px;
+  }
+
+  .tr-entity-hero__name {
+    font-size: 22px;
+  }
+
+  .tr-entity-hero__summary {
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+
+  .tr-entity-hero__aliases {
+    gap: 5px;
+  }
+
+  .tr-alias-tag {
+    font-size: 10.5px;
+    padding: 2px 8px;
   }
 
   .tr-entity-hero__scorebox {
     width: 100%;
     flex-direction: row;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     padding: 10px 14px;
   }
 
   .tr-entity-hero__scoreval {
-    font-size: 28px;
+    font-size: 26px;
+  }
+
+  .tr-kw-detail__head {
+    gap: 6px;
+  }
+
+  .tr-kw-detail__weight {
+    margin-left: 0;
+  }
+
+  .tr-heat-row__top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .tr-heat-row__nums {
+    align-self: flex-end;
   }
 
   .tr-chronicle-pr-inline {
