@@ -22,6 +22,7 @@ import type {
 } from "@/lib/trend/types";
 import TrendStreamStage from "./TrendStreamStage";
 import ChronicleView from "./ChronicleView";
+import TrendShareButtons from "./TrendShareButtons";
 
 type ListCardNode =
   | { kind: "trend"; entity: TrendEntity; rank: number }
@@ -422,6 +423,24 @@ export default function TrendClient() {
                   ? "◌ LIVE取得中…"
                   : "DEMO"}
               </span>
+              <TrendShareButtons
+                variant="hero"
+                shareUrl={
+                  selectedEntity
+                    ? `https://lab.nsproduce.com/trend?q=${encodeURIComponent(
+                        selectedEntity.name
+                      )}`
+                    : "https://lab.nsproduce.com/trend"
+                }
+                shareText={
+                  selectedEntity
+                    ? `「${selectedEntity.name}」の最新トレンドをチェック！🔥 #${
+                        selectedEntity.snapshots[timeSlot].relatedKeywords[0]
+                          ?.keyword ?? "推し活"
+                      }｜オシトレ・クロニクル`
+                    : "今だれが・なんでアツい？芸能・推し活トレンドを視覚化！✨｜オシトレ・クロニクル #推し活"
+                }
+              />
               <button
                 type="button"
                 className="tr-help-trigger"

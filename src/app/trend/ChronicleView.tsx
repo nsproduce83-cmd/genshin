@@ -9,6 +9,7 @@ import {
 } from "@/lib/trend/prItems";
 import { buildAmazonAffiliateUrl } from "@/libs/genshin/affiliates";
 import type { RelatedKeyword, TimeSlotId, TrendEntity } from "@/lib/trend/types";
+import TrendShareButtons from "./TrendShareButtons";
 
 interface ChronicleViewProps {
   entity: TrendEntity;
@@ -188,9 +189,20 @@ export default function ChronicleView({
         <button type="button" className="tr-back-btn" onClick={onBack}>
           ← トレンドマップに戻る
         </button>
-        <span className="tr-chronicle__slot-pill">
-          ⏱ 表示時点：{slotMeta.label}（{slotMeta.dateLabel}）
-        </span>
+        <div className="tr-chronicle__topbar-right">
+          <TrendShareButtons
+            variant="chronicle"
+            shareUrl={`https://lab.nsproduce.com/trend?q=${encodeURIComponent(
+              entity.name
+            )}`}
+            shareText={`「${entity.name}」が熱量${snap.score}ptで話題！🔥 #${
+              snap.relatedKeywords[0]?.keyword ?? "推し活"
+            }｜オシトレ・クロニクル`}
+          />
+          <span className="tr-chronicle__slot-pill">
+            ⏱ {slotMeta.label}（{slotMeta.dateLabel}）
+          </span>
+        </div>
       </div>
 
       {/* 横断クイック切り替えバー */}
