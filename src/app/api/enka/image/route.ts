@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { guardSameOrigin } from "@/libs/security/originGuard";
+import { safeRasterImageContentType } from "@/libs/security/apiHelpers";
 
 const ALLOWED_PREFIXES = [
   "https://enka.network/ui/",
@@ -11,7 +12,10 @@ function extractSafeFileName(url: string): string | null {
   for (const prefix of ALLOWED_PREFIXES) {
     if (url.startsWith(prefix)) {
       const rest = url.slice(prefix.length);
-      if (/^[A-Za-z0-9_.\-/]+\.(png|webp|jpg|jpeg)$/.test(rest)) {
+      if (
+        !rest.includes("..") &&
+        /^[A-Za-z0-9_.\-/]+\.(png|webp|jpg|jpeg)$/.test(rest)
+      ) {
         return rest;
       }
       return null;
@@ -62,8 +66,10 @@ export async function GET(request: NextRequest) {
       });
 
       if (upstream.ok) {
-        const contentType =
-          upstream.headers.get("content-type") || "image/png";
+        const contentType = safeRasterImageContentType(
+          upstream.headers.get("content-type")
+        );
+        if (!contentType) continue;
         const buffer = await upstream.arrayBuffer();
 
         return new NextResponse(buffer, {

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { guardSameOrigin } from "@/libs/security/originGuard";
+import { safeRasterImageContentType } from "@/libs/security/apiHelpers";
 
 const ALLOWED_PREFIXES = ["icon/", "image/"];
 
@@ -30,7 +31,10 @@ export async function GET(request: Request) {
         next: { revalidate: 86400 },
       });
       if (!upstream.ok) continue;
-      const contentType = upstream.headers.get("content-type") || "image/png";
+      const contentType = safeRasterImageContentType(
+        upstream.headers.get("content-type")
+      );
+      if (!contentType) continue;
       const buf = await upstream.arrayBuffer();
       return new NextResponse(buf, {
         status: 200,

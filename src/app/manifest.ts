@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "NSproduce Lab｜原神・スタレ ビルド＆スコア計算機",
+    name: "NSproduce Lab｜無料Webツール・ゲーム計算機・実験室",
     short_name: "NSproduce Lab",
     description:
-      "UID入力だけで原神・崩壊：スターレイルの聖遺物／遺物スコア判定・ダメージ計算・立ち絵ビルドカード＆4人編成カードを作成できる無料Webアプリ。",
+      "原神・崩壊：スターレイル・ZZZのビルド＆スコア計算機、攻略動画まとめ、ASMRサウンドミキサー、オシトレ・クロニクルが使える無料Webアプリ。",
     start_url: "/",
     scope: "/",
     display: "standalone",

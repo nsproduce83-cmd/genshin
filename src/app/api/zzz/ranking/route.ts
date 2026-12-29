@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { guardSameOrigin } from "@/libs/security/originGuard";
+import {
+  checkMemoryRateLimit,
+  getClientIp,
+  sanitizeIconUrl,
+} from "@/libs/security/apiHelpers";
 import type { ZzzElementType, ZzzScoreBasis } from "@/libs/zzz/types";
 
 export type ZzzAgentRankingEntry = {
@@ -47,6 +52,8 @@ type ZzzRankingStore = {
 const REDIS_KEY = "nsproduce:zzz:ranking:v1";
 const MAX_AGENTS = 30;
 const MAX_SQUADS = 20;
+const RATE_LIMIT_MS = 10_000;
+const ipLastSubmitMap = new Map<string, number>();
 
 const memoryStore: ZzzRankingStore = { agents: [], squads: [] };
 
@@ -132,6 +139,12 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const blocked = guardSameOrigin(req, { requireHeader: true });
   if (blocked) return blocked;
+  if (!checkMemoryRateLimit(ipLastSubmitMap, getClientIp(req), RATE_LIMIT_MS)) {
+    return NextResponse.json(
+      { error: "連続登録は少し時間を空けてからお試しください。" },
+      { status: 429 }
+    );
+  }
   try {
     const body = (await req.json()) as {
       type?: "agent" | "squad";
@@ -195,7 +208,7 @@ export async function POST(req: NextRequest) {
         agentName,
         element: body.element ?? "Unknown",
         specialtyLabel: (body.specialtyLabel ?? "").slice(0, 12),
-        iconUrl: (body.iconUrl ?? "").slice(0, 220),
+        iconUrl: sanitizeIconUrl(body.iconUrl),
         level: Math.min(60, Math.max(1, Number(body.level ?? 60))),
         mindscape: Math.min(6, Math.max(0, Number(body.mindscape ?? 0))),
         weaponName: (body.weaponName ?? "").slice(0, 32),
@@ -224,7 +237,7 @@ export async function POST(req: NextRequest) {
         id: Number(m.id ?? 0),
         name: String(m.name ?? "").slice(0, 20),
         element: m.element ?? ("Unknown" as ZzzElementType),
-        iconUrl: String(m.iconUrl ?? "").slice(0, 220),
+        iconUrl: sanitizeIconUrl(m.iconUrl),
         score: Math.min(380, Math.max(0, Math.round(Number(m.score ?? 0) * 10) / 10)),
       }));
       const totalScore =

@@ -18,6 +18,8 @@ export default function PrivacyPage() {
           <div className="lab-breadcrumb">
             <Link href="/">← NSproduce Lab トップへ</Link>
             {" ／ "}
+            <Link href="/trend">オシトレ・クロニクルへ</Link>
+            {" ／ "}
             <Link href="/asmr">ASMR サウンドミキサーへ</Link>
             {" ／ "}
             <Link href="/guide">攻略動画まとめへ</Link>
@@ -74,7 +76,7 @@ export default function PrivacyPage() {
             <section className="lab-policy__section">
               <h2>3. YouTube API サービスおよび外部AIサービスの利用について</h2>
               <p>
-                当サイトの「攻略動画 横断まとめ＆比較ガイド（/guide）」では、公開されているゲーム攻略動画の検索・メタ情報取得・公式埋め込み再生のために YouTube API サービス（YouTube Data API）を利用しています。
+                当サイトの「攻略動画 横断まとめ＆比較ガイド（/guide）」および「オシトレ・クロニクル（/trend）」では、公開されている動画・トレンド情報の検索、メタ情報取得、公式埋め込み再生のために YouTube API サービス（YouTube Data API）および公開RSSを利用しています。
               </p>
               <p>
                 本ツールをご利用いただくことにより、利用者は{" "}
@@ -96,7 +98,7 @@ export default function PrivacyPage() {
                 をご確認ください。
               </p>
               <p>
-                また、検索された公開動画の内容整理・要約・比較表生成および「ASMR サウンドミキサー（/asmr）」のAIおまかせブレンド機能のために Google の AI API（Gemini API）を利用しています。AI入力欄には氏名・住所・電話番号などの個人情報を入力しないようお願いいたします。各動画の著作権および広告収益はすべて元の投稿者・権利者に帰属します。
+                また、検索された公開動画の内容整理・要約・比較表生成、「オシトレ・クロニクル（/trend）」のトレンド分析、および「ASMR サウンドミキサー（/asmr）」のAIおまかせブレンド機能のために Google の AI API（Gemini API）を利用しています。AI入力欄には氏名・住所・電話番号などの個人情報を入力しないようお願いいたします。各動画の著作権および広告収益はすべて元の投稿者・権利者に帰属します。
               </p>
             </section>
 

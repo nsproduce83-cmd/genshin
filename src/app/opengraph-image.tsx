@@ -89,7 +89,7 @@ export default function OpenGraphImage() {
               color: "#94a3b8",
             }}
           >
-            Genshin Build &amp; Artifact Score Calculator / Web Experiments
+            Game Build Calculators / Video Guide / ASMR Mixer / Oshi-Tre Chronicle
           </span>
         </div>
 

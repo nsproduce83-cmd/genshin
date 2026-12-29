@@ -133,6 +133,7 @@ export default function LabHeader() {
             </>
           ) : isGuide ? (
             <>
+              <Link href="/trend">トレンド</Link>
               <Link href="/asmr">ASMR</Link>
               <Link href="/genshin">原神</Link>
               <Link href="/hsr">スタレ</Link>
@@ -164,7 +165,6 @@ export default function LabHeader() {
             </>
           ) : isTrend ? (
             <>
-              <Link href="/trend">トレンドトップ</Link>
               <Link href="/asmr">ASMR</Link>
               <Link href="/guide">攻略まとめ</Link>
               <Link href="/genshin">原神</Link>

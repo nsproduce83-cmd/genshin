@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { guardSameOrigin } from "@/libs/security/originGuard";
+import { checkMemoryRateLimit, getClientIp } from "@/libs/security/apiHelpers";
 
 export type ZzzCommentCategory = "review" | "request" | "bug" | "flex";
 
@@ -15,6 +16,7 @@ export type ZzzComment = {
 const REDIS_KEY = "nsproduce:zzz:comments:v1";
 const MAX_COMMENTS = 50;
 const RATE_LIMIT_MS = 15_000;
+const LIKE_RATE_LIMIT_MS = 3_000;
 const VALID_CATEGORIES: ZzzCommentCategory[] = [
   "review",
   "request",
@@ -34,6 +36,7 @@ const memoryStore: ZzzComment[] = [
 ];
 
 const ipLastPostMap = new Map<string, number>();
+const ipLastLikeMap = new Map<string, number>();
 
 function getRedisConfig(): { url: string; token: string } | null {
   const url =
@@ -91,12 +94,6 @@ async function writeComments(comments: ZzzComment[]): Promise<void> {
     memoryStore.length = 0;
     memoryStore.push(...trimmed);
   }
-}
-
-function getClientIp(req: NextRequest): string {
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]?.trim() || "unknown";
-  return req.headers.get("x-real-ip") || "unknown";
 }
 
 export async function GET(req: NextRequest) {
@@ -165,6 +162,12 @@ export async function POST(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   const blocked = guardSameOrigin(req, { requireHeader: true });
   if (blocked) return blocked;
+  if (!checkMemoryRateLimit(ipLastLikeMap, getClientIp(req), LIKE_RATE_LIMIT_MS)) {
+    return NextResponse.json(
+      { error: "連続操作は少し時間を空けてからお試しください。" },
+      { status: 429 }
+    );
+  }
   try {
     const json = (await req.json()) as { id?: string };
     const id = (json.id ?? "").trim();

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { guardSameOrigin } from "@/libs/security/originGuard";
+import { checkMemoryRateLimit, getClientIp } from "@/libs/security/apiHelpers";
 
 export type CommentCategory = "review" | "request" | "bug" | "flex";
 
@@ -15,6 +16,7 @@ export type GenshinComment = {
 const REDIS_KEY = "nsproduce:genshin:comments:v1";
 const MAX_COMMENTS = 50;
 const RATE_LIMIT_MS = 15_000;
+const LIKE_RATE_LIMIT_MS = 3_000;
 
 const VALID_CATEGORIES: CommentCategory[] = [
   "review",
@@ -36,6 +38,7 @@ const memoryStore: GenshinComment[] = [
 ];
 
 const ipLastPostMap = new Map<string, number>();
+const ipLastLikeMap = new Map<string, number>();
 
 function getRedisConfig(): { url: string; token: string } | null {
   const url =
@@ -109,12 +112,6 @@ async function writeComments(comments: GenshinComment[]): Promise<boolean> {
     memoryStore.push(...trimmed);
     return false;
   }
-}
-
-function getClientIp(req: NextRequest): string {
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]?.trim() || "unknown";
-  return req.headers.get("x-real-ip") || "unknown";
 }
 
 function containsSpamUrl(text: string): boolean {
@@ -203,6 +200,12 @@ export async function POST(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   const blocked = guardSameOrigin(req, { requireHeader: true });
   if (blocked) return blocked;
+  if (!checkMemoryRateLimit(ipLastLikeMap, getClientIp(req), LIKE_RATE_LIMIT_MS)) {
+    return NextResponse.json(
+      { error: "連続操作は少し時間を空けてからお試しください。" },
+      { status: 429 }
+    );
+  }
   try {
     const payload = (await req.json()) as { id?: string };
     const targetId = (payload.id ?? "").trim();

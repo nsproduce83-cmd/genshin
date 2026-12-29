@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { guardSameOrigin } from "@/libs/security/originGuard";
+import {
+  checkMemoryRateLimit,
+  getClientIp,
+  sanitizeIconUrl,
+} from "@/libs/security/apiHelpers";
 import type { HsrElementType, HsrScoreBasis } from "@/libs/hsr/types";
 
 export type HsrCharRankingEntry = {
@@ -49,6 +54,8 @@ type HsrRankingStore = {
 const REDIS_KEY = "nsproduce:hsr:ranking:v1";
 const MAX_CHAR_ENTRIES = 30;
 const MAX_PARTY_ENTRIES = 20;
+const RATE_LIMIT_MS = 10_000;
+const ipLastSubmitMap = new Map<string, number>();
 
 const memoryStore: HsrRankingStore = {
   characters: [],
@@ -151,6 +158,12 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const blocked = guardSameOrigin(req, { requireHeader: true });
   if (blocked) return blocked;
+  if (!checkMemoryRateLimit(ipLastSubmitMap, getClientIp(req), RATE_LIMIT_MS)) {
+    return NextResponse.json(
+      { error: "連続登録は少し時間を空けてからお試しください。" },
+      { status: 429 }
+    );
+  }
   try {
     const body = (await req.json()) as {
       type?: "character" | "party";
@@ -225,7 +238,7 @@ export async function POST(req: NextRequest) {
         charName,
         element: body.element ?? "Unknown",
         pathLabel: (body.pathLabel ?? "").slice(0, 12),
-        iconUrl: (body.iconUrl ?? "").slice(0, 220),
+        iconUrl: sanitizeIconUrl(body.iconUrl),
         level: Math.min(80, Math.max(1, Number(body.level ?? 80))),
         rankNum: Math.min(6, Math.max(0, Number(body.rankNum ?? 0))),
         lightConeName: (body.lightConeName ?? "").slice(0, 32),
@@ -260,7 +273,7 @@ export async function POST(req: NextRequest) {
         id: String(m.id ?? ""),
         name: String(m.name ?? "").slice(0, 20),
         element: m.element ?? ("Unknown" as HsrElementType),
-        iconUrl: String(m.iconUrl ?? "").slice(0, 220),
+        iconUrl: sanitizeIconUrl(m.iconUrl),
         spd: Math.round(Number(m.spd ?? 100) * 10) / 10,
         score: Math.min(450, Math.max(0, Math.round(Number(m.score ?? 0) * 10) / 10)),
       }));

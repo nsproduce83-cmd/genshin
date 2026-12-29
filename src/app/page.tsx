@@ -100,7 +100,7 @@ export default function LabHomePage() {
             style={{ "--card-accent": "#ec4899" } as CSSProperties}
           >
             <div className="lab-card__top">
-              <span className="lab-card__tag">NEW / DEMO</span>
+              <span className="lab-card__tag">NEW</span>
               <span className="lab-card__icon" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="9" cy="12" r="5" />

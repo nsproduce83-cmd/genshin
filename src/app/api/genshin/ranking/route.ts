@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { guardSameOrigin } from "@/libs/security/originGuard";
+import {
+  checkMemoryRateLimit,
+  getClientIp,
+  sanitizeIconUrl,
+} from "@/libs/security/apiHelpers";
 import type { ElementType, ScoreBasis } from "@/libs/genshin/types";
 
 export type CharacterRankingEntry = {
@@ -47,6 +52,8 @@ type RankingStore = {
 const REDIS_KEY = "nsproduce:genshin:ranking:v1";
 const MAX_CHAR_ENTRIES = 30;
 const MAX_PARTY_ENTRIES = 20;
+const RATE_LIMIT_MS = 10_000;
+const ipLastSubmitMap = new Map<string, number>();
 
 const memoryStore: RankingStore = {
   characters: [],
@@ -170,6 +177,12 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const blocked = guardSameOrigin(req, { requireHeader: true });
   if (blocked) return blocked;
+  if (!checkMemoryRateLimit(ipLastSubmitMap, getClientIp(req), RATE_LIMIT_MS)) {
+    return NextResponse.json(
+      { error: "連続登録は少し時間を空けてからお試しください。" },
+      { status: 429 }
+    );
+  }
   try {
     const body = (await req.json()) as {
       type?: "character" | "party";
@@ -241,7 +254,7 @@ export async function POST(req: NextRequest) {
         avatarId,
         charName,
         element: body.element ?? "Unknown",
-        iconUrl: String(body.iconUrl ?? "").slice(0, 220),
+        iconUrl: sanitizeIconUrl(body.iconUrl),
         level: Math.min(100, Math.max(1, Number(body.level ?? 90))),
         constellation: Math.min(6, Math.max(0, Number(body.constellation ?? 0))),
         weaponName: String(body.weaponName ?? "").slice(0, 32),
@@ -307,7 +320,7 @@ export async function POST(req: NextRequest) {
           avatarId: Number(m.avatarId),
           name: String(m.name).slice(0, 20),
           element: m.element ?? "Unknown",
-          iconUrl: String(m.iconUrl ?? "").slice(0, 220),
+          iconUrl: sanitizeIconUrl(m.iconUrl),
           score: Math.round(Number(m.score ?? 0) * 10) / 10,
         })),
         resonances: Array.isArray(body.resonances)
