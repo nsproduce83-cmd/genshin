@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  buildTimeSlots,
   CONTEXT_META,
   TIME_SLOTS,
   TREND_CATEGORIES,
@@ -127,6 +128,7 @@ export default function TrendClient() {
   const [customEntities, setCustomEntities] = useState<Record<string, TrendEntity>>({});
   const [dataSource, setDataSource] = useState<"loading" | "live" | "mock_fallback">("loading");
   const [liveUpdatedAt, setLiveUpdatedAt] = useState<string | null>(null);
+  const [clientNow, setClientNow] = useState<string | null>(null);
 
   const [category, setCategory] = useState<TrendCategoryId>("all");
   const [timeSlotIdx, setTimeSlotIdx] = useState<number>(TIME_SLOTS.length - 1);
@@ -149,10 +151,17 @@ export default function TrendClient() {
 
   useEffect(() => {
     setPlaceholderExamples(pickRandomExamples(3));
+    setClientNow(new Date().toISOString());
   }, []);
 
+  const effectiveUpdatedAt = liveUpdatedAt ?? clientNow;
+  const timeSlots = useMemo(
+    () => buildTimeSlots(effectiveUpdatedAt),
+    [effectiveUpdatedAt]
+  );
+
   const currentSlot =
-    TIME_SLOTS[timeSlotIdx] ?? TIME_SLOTS[TIME_SLOTS.length - 1];
+    timeSlots[timeSlotIdx] ?? timeSlots[timeSlots.length - 1];
   const timeSlot: TimeSlotId = currentSlot.id;
 
   // 1. 起動時に実データ（YouTube急上昇＋GoogleトレンドJP＋ニュースRSS）を非同期取得
@@ -351,9 +360,13 @@ export default function TrendClient() {
     if (!liveUpdatedAt) return null;
     try {
       const d = new Date(liveUpdatedAt);
-      return `${String(d.getHours()).padStart(2, "0")}:${String(
-        d.getMinutes()
-      ).padStart(2, "0")}`;
+      if (Number.isNaN(d.getTime())) return null;
+      return new Intl.DateTimeFormat("ja-JP", {
+        timeZone: "Asia/Tokyo",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+      }).format(d);
     } catch {
       return null;
     }
@@ -602,10 +615,12 @@ export default function TrendClient() {
                 <div className="tr-timemachine__title">
                   <span className="tr-tm-icon" aria-hidden="true">⏱</span>
                   <strong>{currentSlot.label}</strong>
-                  <span className="tr-tm-date">{currentSlot.dateLabel}</span>
+                  {currentSlot.dateLabel && (
+                    <span className="tr-tm-date">{currentSlot.dateLabel}</span>
+                  )}
                 </div>
                 <div className="tr-tm-pills" role="tablist" aria-label="時点プリセット">
-                  {TIME_SLOTS.map((slot, idx) => (
+                  {timeSlots.map((slot, idx) => (
                     <button
                       key={slot.id}
                       type="button"
@@ -654,6 +669,7 @@ export default function TrendClient() {
             entity={selectedEntity}
             allEntities={allKnownEntities}
             timeSlot={timeSlot}
+            liveUpdatedAt={effectiveUpdatedAt}
             onSelectEntity={handleSelectEntity}
             onBack={goToTrendTop}
           />

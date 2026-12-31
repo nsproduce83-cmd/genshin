@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CONTEXT_META, TIME_SLOTS, TREND_CATEGORIES } from "@/lib/trend/mockData";
+import {
+  buildTimeSlots,
+  CONTEXT_META,
+  TREND_CATEGORIES,
+} from "@/lib/trend/mockData";
 import {
   CATEGORY_COVER_IMAGES,
   pickContextualTrendPrLinks,
@@ -15,6 +19,7 @@ interface ChronicleViewProps {
   entity: TrendEntity;
   allEntities: TrendEntity[];
   timeSlot: TimeSlotId;
+  liveUpdatedAt?: string | null;
   onSelectEntity: (entity: TrendEntity) => void;
   onBack: () => void;
 }
@@ -101,12 +106,18 @@ export default function ChronicleView({
   entity,
   allEntities,
   timeSlot,
+  liveUpdatedAt,
   onSelectEntity,
   onBack,
 }: ChronicleViewProps) {
   const snap = entity.snapshots[timeSlot];
   const ctx = CONTEXT_META[snap.primaryContext];
-  const slotMeta = TIME_SLOTS.find((s) => s.id === timeSlot) ?? TIME_SLOTS[TIME_SLOTS.length - 1];
+  const timeSlots = useMemo(
+    () => buildTimeSlots(entity.updatedAt ?? liveUpdatedAt),
+    [entity.updatedAt, liveUpdatedAt]
+  );
+  const slotMeta =
+    timeSlots.find((s) => s.id === timeSlot) ?? timeSlots[timeSlots.length - 1];
   const catMeta = TREND_CATEGORIES.find((c) => c.id === entity.category);
 
   const quickSwitchList = useMemo(() => {
@@ -200,7 +211,8 @@ export default function ChronicleView({
             }｜オシトレ・クロニクル`}
           />
           <span className="tr-chronicle__slot-pill">
-            ⏱ {slotMeta.label}（{slotMeta.dateLabel}）
+            ⏱ {slotMeta.label}
+            {slotMeta.dateLabel ? `（${slotMeta.dateLabel}）` : ""}
           </span>
         </div>
       </div>

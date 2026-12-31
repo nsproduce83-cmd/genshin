@@ -58,34 +58,115 @@ export const TIME_SLOTS: TimeSlotMeta[] = [
   {
     id: "quarter_ago",
     label: "3ヶ月前",
-    dateLabel: "2026/09/28",
-    subtitle: "秋クール改編＆大型フェス期",
+    dateLabel: "",
+    subtitle: "3ヶ月前のスナップショット",
   },
   {
     id: "month_ago",
     label: "1ヶ月前",
-    dateLabel: "2026/11/28",
-    subtitle: "ベストアーティスト＆年末特番発表期",
+    dateLabel: "",
+    subtitle: "1ヶ月前のスナップショット",
   },
   {
     id: "week_ago",
     label: "1週間前",
-    dateLabel: "2026/12/21",
-    subtitle: "クリスマスSP＆M-1直後",
+    dateLabel: "",
+    subtitle: "1週間前のスナップショット",
   },
   {
     id: "yesterday",
     label: "昨日",
-    dateLabel: "2026/12/27",
-    subtitle: "年末音楽特番＆カウントダウン前夜",
+    dateLabel: "",
+    subtitle: "昨日のスナップショット",
   },
   {
     id: "now",
     label: "現在 (LIVE)",
-    dateLabel: "2026/12/28 17:00",
-    subtitle: "最新スナップショット（デモデータ）",
+    dateLabel: "",
+    subtitle: "最新スナップショット",
   },
 ];
+
+function formatJstParts(date: Date): {
+  year: string;
+  month: string;
+  day: string;
+  hour: string;
+  minute: string;
+} {
+  const parts = new Intl.DateTimeFormat("ja-JP", {
+    timeZone: "Asia/Tokyo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value ?? "";
+
+  return {
+    year: get("year"),
+    month: get("month"),
+    day: get("day"),
+    hour: get("hour"),
+    minute: get("minute"),
+  };
+}
+
+function formatJstDate(date: Date): string {
+  const p = formatJstParts(date);
+  return `${p.year}/${p.month}/${p.day}`;
+}
+
+function formatJstDateTime(date: Date): string {
+  const p = formatJstParts(date);
+  return `${p.year}/${p.month}/${p.day} ${p.hour}:${p.minute}`;
+}
+
+function subtractJstMonths(base: Date, months: number): string {
+  const p = formatJstParts(base);
+  const year = Number(p.year);
+  const month = Number(p.month);
+  const day = Number(p.day);
+  const totalMonths = year * 12 + (month - 1) - months;
+  const targetYear = Math.floor(totalMonths / 12);
+  const targetMonthIndex = ((totalMonths % 12) + 12) % 12;
+  const lastDay = new Date(
+    Date.UTC(targetYear, targetMonthIndex + 1, 0)
+  ).getUTCDate();
+  const clampedDay = Math.min(day, lastDay);
+  return `${targetYear}/${String(targetMonthIndex + 1).padStart(2, "0")}/${String(
+    clampedDay
+  ).padStart(2, "0")}`;
+}
+
+export function buildTimeSlots(
+  baseInput?: string | Date | null
+): TimeSlotMeta[] {
+  if (!baseInput) return TIME_SLOTS;
+  const base = baseInput instanceof Date ? baseInput : new Date(baseInput);
+  if (Number.isNaN(base.getTime())) return TIME_SLOTS;
+
+  const dayMs = 24 * 60 * 60 * 1000;
+  const yesterday = new Date(base.getTime() - dayMs);
+  const weekAgo = new Date(base.getTime() - 7 * dayMs);
+
+  const dateMap: Record<TimeSlotMeta["id"], string> = {
+    quarter_ago: subtractJstMonths(base, 3),
+    month_ago: subtractJstMonths(base, 1),
+    week_ago: formatJstDate(weekAgo),
+    yesterday: formatJstDate(yesterday),
+    now: formatJstDateTime(base),
+  };
+
+  return TIME_SLOTS.map((slot) => ({
+    ...slot,
+    dateLabel: dateMap[slot.id],
+  }));
+}
 
 export const TREND_ENTITIES: TrendEntity[] = [
   {
