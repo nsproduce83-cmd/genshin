@@ -256,7 +256,7 @@ body.vrm-stream-mode .vrm-stage {
 .vrm-stage.is-ui-hidden .vrm-panel,
 .vrm-stage.is-ui-hidden .vrm-cam-preview-wrap,
 .vrm-stage.is-ui-hidden .vrm-mobile-panel-toggle,
-.vrm-stage.is-ui-hidden .vrm-help-btn {
+.vrm-stage.is-ui-hidden .vrm-top-actions {
   opacity: 0;
   pointer-events: none;
   transform: translateX(-16px);
@@ -728,12 +728,23 @@ body.vrm-stream-mode .vrm-stage {
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
 }
 
-/* Help Button (Top-Right of Stage) */
-.vrm-help-btn {
+/* Top-Right Action Buttons (Share & Help) */
+.vrm-top-actions {
   position: absolute;
   top: 16px;
   right: 16px;
   z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.vrm-share-wrap {
+  position: relative;
+}
+
+.vrm-circle-btn {
   width: 40px;
   height: 40px;
   border-radius: 999px;
@@ -746,14 +757,59 @@ body.vrm-stream-mode .vrm-stage {
   align-items: center;
   justify-content: center;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
-  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.2s ease;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.vrm-help-btn:hover {
+.vrm-circle-btn:hover,
+.vrm-circle-btn.is-active {
   transform: translateY(-1px);
   background: rgba(79, 70, 229, 0.85);
   border-color: #a5b4fc;
   color: #ffffff;
+}
+
+.vrm-share-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 168px;
+  padding: 6px;
+  border-radius: 13px;
+  background: rgba(20, 22, 32, 0.95);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.vrm-share-item {
+  width: 100%;
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #e2e8f0;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.vrm-share-item:hover {
+  background: rgba(99, 102, 241, 0.24);
+  color: #ffffff;
+}
+
+.vrm-share-item.is-copied {
+  color: #6ee7b7;
 }
 
 /* Help Modal */
