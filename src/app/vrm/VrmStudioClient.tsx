@@ -829,7 +829,7 @@ export default function VrmStudioClient() {
         tmpEuler.setFromRotationMatrix(tmpMat, "YXZ");
         rawPose.pitch = -tmpEuler.x * 0.85;
         rawPose.yaw = -tmpEuler.y * 0.9;
-        rawPose.roll = -tmpEuler.z * 0.8;
+        rawPose.roll = tmpEuler.z * 0.8;
         rawPose.leanX = -m[12] * 0.012;
         rawPose.leanY = m[13] * 0.01;
 
@@ -905,7 +905,7 @@ export default function VrmStudioClient() {
         const lookUp = ((bs.eyeLookUpLeft || 0) + (bs.eyeLookUpRight || 0)) * 0.5;
         const lookDown = ((bs.eyeLookDownLeft || 0) + (bs.eyeLookDownRight || 0)) * 0.5;
         rawPose.gazeX = (lookRight - lookLeft) * 0.24;
-        rawPose.gazeY = (lookDown - lookUp) * 0.2;
+        rawPose.gazeY = (lookUp - lookDown) * 0.2;
 
         const tGazeX = THREE.MathUtils.clamp(rawPose.gazeX - calib.gazeX, -0.14, 0.14);
         const tGazeY = THREE.MathUtils.clamp(rawPose.gazeY - calib.gazeY, -0.11, 0.11);
