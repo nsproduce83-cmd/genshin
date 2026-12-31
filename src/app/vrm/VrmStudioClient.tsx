@@ -158,6 +158,33 @@ const IconHelp = ({ size = 18, className }: IconProps) => (
   </svg>
 );
 
+const IconShare = ({ size = 17, className }: IconProps) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <circle cx="18" cy="5" r="3" />
+    <circle cx="6" cy="12" r="3" />
+    <circle cx="18" cy="19" r="3" />
+    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+  </svg>
+);
+
+const IconLink = ({ size = 14, className }: IconProps) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+  </svg>
+);
+
+const IconCheck = ({ size = 14, className }: IconProps) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <polyline points="20 6 9 17 4 12" />
+  </svg>
+);
+
+const VRM_SHARE_URL = "https://lab.nsproduce.com/vrm";
+const VRM_SHARE_TEXT =
+  "VRMファイルをドロップするだけで即動く無料ブラウザVTuberスタジオ「VRM Web Studio」｜顔・視線・口パク・腕連動＆OBSクロマキー対応（完全ブラウザ内処理） #VRM #VTuber #NSproduceLab";
+
 function findExprName(vrm: VRM | null, list: string[]): string | null {
   const map = vrm?.expressionManager?.expressionMap;
   if (!map) return null;
@@ -230,6 +257,9 @@ export default function VrmStudioClient() {
   const [uiHidden, setUiHidden] = useState(false);
   const [mobilePanelOpen, setMobilePanelOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
+  const shareMenuRef = useRef<HTMLDivElement | null>(null);
 
   const [trackingActive, setTrackingActive] = useState(false);
   const [camPreviewVisible, setCamPreviewVisible] = useState(true);
@@ -1199,6 +1229,21 @@ export default function VrmStudioClient() {
     };
   }, [loadVRMFromFile]);
 
+  // Close share menu on outside click
+  useEffect(() => {
+    if (!shareOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (
+        shareMenuRef.current &&
+        !shareMenuRef.current.contains(e.target as Node)
+      ) {
+        setShareOpen(false);
+      }
+    };
+    window.addEventListener("mousedown", onPointerDown);
+    return () => window.removeEventListener("mousedown", onPointerDown);
+  }, [shareOpen]);
+
   // Keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -1217,6 +1262,7 @@ export default function VrmStudioClient() {
       const k = e.key.toLowerCase();
       if (e.key === "Escape") {
         setHelpOpen(false);
+        setShareOpen(false);
         return;
       }
       if (e.key === "1") setActiveExpr("neutral");
@@ -1248,6 +1294,24 @@ export default function VrmStudioClient() {
     if (!fileInputRef.current) return;
     fileInputRef.current.value = "";
     fileInputRef.current.click();
+  };
+
+  const xShareHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
+    VRM_SHARE_TEXT
+  )}&url=${encodeURIComponent(VRM_SHARE_URL)}`;
+
+  const lineShareHref = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(
+    VRM_SHARE_URL
+  )}&text=${encodeURIComponent(VRM_SHARE_TEXT)}`;
+
+  const handleCopyShareUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(`${VRM_SHARE_TEXT}\n${VRM_SHARE_URL}`);
+      setShareCopied(true);
+      window.setTimeout(() => setShareCopied(false), 2000);
+    } catch {
+      window.prompt("シェア用URLをコピーしてください", VRM_SHARE_URL);
+    }
   };
 
   return (
@@ -1318,16 +1382,74 @@ export default function VrmStudioClient() {
           </div>
         </div>
 
-        {/* Help Button (Top-Right) */}
-        <button
-          type="button"
-          className="vrm-help-btn"
-          onClick={() => setHelpOpen(true)}
-          aria-label="使い方・ショートカットキーを表示"
-          title="使い方・ショートカットキー"
-        >
-          <IconHelp size={20} />
-        </button>
+        {/* Top-Right Action Buttons (Share & Help) */}
+        <div className="vrm-top-actions" ref={shareMenuRef}>
+          <div className="vrm-share-wrap">
+            <button
+              type="button"
+              className={`vrm-circle-btn ${shareOpen ? "is-active" : ""}`}
+              onClick={() => setShareOpen((prev) => !prev)}
+              aria-expanded={shareOpen}
+              aria-label="このツールをシェア"
+              title="シェア"
+            >
+              <IconShare size={17} />
+            </button>
+
+            {shareOpen && (
+              <div className="vrm-share-popover" role="menu" aria-label="SNSシェア">
+                <a
+                  href={xShareHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="vrm-share-item"
+                  role="menuitem"
+                  onClick={() => setShareOpen(false)}
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                  </svg>
+                  <span>X でシェア</span>
+                </a>
+                <a
+                  href={lineShareHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="vrm-share-item"
+                  role="menuitem"
+                  onClick={() => setShareOpen(false)}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                  </svg>
+                  <span>LINE でシェア</span>
+                </a>
+                <button
+                  type="button"
+                  className={`vrm-share-item ${shareCopied ? "is-copied" : ""}`}
+                  role="menuitem"
+                  onClick={() => void handleCopyShareUrl()}
+                >
+                  {shareCopied ? <IconCheck size={14} /> : <IconLink size={14} />}
+                  <span>{shareCopied ? "コピーしました" : "URLをコピー"}</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            className="vrm-circle-btn"
+            onClick={() => {
+              setShareOpen(false);
+              setHelpOpen(true);
+            }}
+            aria-label="使い方・ショートカットキーを表示"
+            title="使い方・ショートカットキー"
+          >
+            <IconHelp size={19} />
+          </button>
+        </div>
 
         {/* Mobile Panel Toggle */}
         <button
