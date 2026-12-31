@@ -9,6 +9,13 @@ import type {
   FaceLandmarker,
   PoseLandmarker,
 } from "@mediapipe/tasks-vision";
+import {
+  deleteSavedVrm,
+  listSavedVrmMetas,
+  loadSavedVrmBuffer,
+  saveVrmToStorage,
+  type SavedVrmMeta,
+} from "@/lib/vrm/storage";
 import VrmPrToast from "./VrmPrToast";
 
 type ExprKey = "neutral" | "happy" | "angry" | "sad" | "surprised" | "relaxed";
@@ -181,6 +188,30 @@ const IconCheck = ({ size = 14, className }: IconProps) => (
   </svg>
 );
 
+const IconHistory = ({ size = 13, className }: IconProps) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+    <path d="M3 3v5h5" />
+    <path d="M12 7v5l3 2" />
+  </svg>
+);
+
+const IconTrash = ({ size = 13, className }: IconProps) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <polyline points="3 6 5 6 21 6" />
+    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+    <path d="M10 11v6" />
+    <path d="M14 11v6" />
+    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+  </svg>
+);
+
+const IconChevronDown = ({ size = 13, className }: IconProps) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <polyline points="6 9 12 15 18 9" />
+  </svg>
+);
+
 const VRM_SHARE_URL = "https://lab.nsproduce.com/vrm";
 const VRM_SHARE_TEXT =
   "VRMファイルをドロップするだけで即動く無料ブラウザVTuberスタジオ「VRM Web Studio」｜顔・視線・口パク・腕連動＆OBSクロマキー対応（完全ブラウザ内処理） #VRM #VTuber #NSproduceLab";
@@ -260,6 +291,8 @@ export default function VrmStudioClient() {
   const [shareOpen, setShareOpen] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
   const shareMenuRef = useRef<HTMLDivElement | null>(null);
+  const [savedModels, setSavedModels] = useState<SavedVrmMeta[]>([]);
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   const [trackingActive, setTrackingActive] = useState(false);
   const [camPreviewVisible, setCamPreviewVisible] = useState(true);
@@ -417,6 +450,17 @@ export default function VrmStudioClient() {
     engineRef.current.bgClass = bgClass;
   }, [bgClass]);
 
+  // Load saved VRM history metadata from IndexedDB on mount
+  useEffect(() => {
+    let active = true;
+    void listSavedVrmMetas().then((metas) => {
+      if (active) setSavedModels(metas);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // Toggle body stream mode class for clean OBS capture
   useEffect(() => {
     document.body.classList.toggle("vrm-stream-mode", uiHidden);
@@ -466,50 +510,10 @@ export default function VrmStudioClient() {
     setStatus("キャラの位置・向きを真正面にリセットしました（カメラ画角は維持）");
   }, []);
 
-  const loadVRMFromFile = useCallback(
-    async (file: File) => {
-      if (!file || !file.name.toLowerCase().endsWith(".vrm")) {
-        setStatus("エラー: .vrm ファイルを選択してください");
-        return;
-      }
-
-      const MAX_VRM_BYTES = 200 * 1024 * 1024;
-      if (file.size > MAX_VRM_BYTES) {
-        setStatus("エラー: ファイルサイズが大きすぎます（上限 200MB）");
-        return;
-      }
-
+  const loadVRMFromBuffer = useCallback(
+    async (fileName: string, arrayBuffer: ArrayBuffer) => {
       const eng = engineRef.current;
       if (!eng.loader || !eng.scene) return;
-
-      setLoadingShow(true);
-      setProgress(
-        5,
-        `ファイル準備中 (${(file.size / 1e6).toFixed(1)} MB)`,
-        `${file.name} を読み込み中...`
-      );
-
-      let arrayBuffer: ArrayBuffer;
-      try {
-        arrayBuffer = await new Promise<ArrayBuffer>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onprogress = (ev) => {
-            if (ev.lengthComputable) {
-              setProgress(5 + (ev.loaded / ev.total) * 50, "ファイル読込中...");
-            }
-          };
-          reader.onload = () => resolve(reader.result as ArrayBuffer);
-          reader.onerror = () =>
-            reject(new Error("ファイルの読み込みに失敗しました"));
-          reader.readAsArrayBuffer(file);
-        });
-      } catch (err) {
-        setLoadingShow(false);
-        setStatus(
-          `読込エラー: ${err instanceof Error ? err.message : "不明なエラー"}`
-        );
-        return;
-      }
 
       // Verify GLB magic bytes ("glTF" = 0x46546C67)
       if (arrayBuffer.byteLength < 12) {
@@ -529,12 +533,14 @@ export default function VrmStudioClient() {
       try {
         await new Promise<void>((r) => requestAnimationFrame(() => r()));
 
+        // Parse a slice so original buffer stays intact for IndexedDB saving
+        const parseBuffer = arrayBuffer.slice(0);
         const gltf = await new Promise<{
           scene: THREE.Group;
           userData: { vrm?: VRM };
         }>((resolve, reject) => {
           eng.loader!.parse(
-            arrayBuffer,
+            parseBuffer,
             "",
             (res) => resolve(res as { scene: THREE.Group; userData: { vrm?: VRM } }),
             (err) => reject(err)
@@ -548,16 +554,7 @@ export default function VrmStudioClient() {
         }
 
         // Cleanly dispose previous VRM to prevent WebGL memory leaks
-        if (eng.faceLandmarker) {
-        eng.faceLandmarker.close();
-        eng.faceLandmarker = null;
-      }
-      if (eng.poseLandmarker) {
-        eng.poseLandmarker.close();
-        eng.poseLandmarker = null;
-      }
-
-      if (eng.currentVrm) {
+        if (eng.currentVrm) {
           eng.scene.remove(eng.currentVrm.scene);
           VRMUtils.deepDispose(eng.currentVrm.scene);
           eng.currentVrm = null;
@@ -621,12 +618,18 @@ export default function VrmStudioClient() {
         eng.lowerLashMeshes = lowerLashMeshes;
 
         setProgress(100, "完了！");
-        setModelName(file.name);
+        setModelName(fileName);
         setWelcomeVisible(false);
+        setHistoryOpen(false);
         setStatus(
-          `読込完了: ${file.name} / [1〜6]表情・[Q〜R]腕アクション`
+          `読込完了: ${fileName} / [1〜6]表情・[Q〜R]腕アクション`
         );
         setTimeout(() => setLoadingShow(false), 260);
+
+        // Persist model in browser-local IndexedDB for instant one-click reload
+        void saveVrmToStorage(fileName, arrayBuffer).then((metas) => {
+          setSavedModels(metas);
+        });
       } catch (err) {
         console.error(err);
         setLoadingShow(false);
@@ -637,6 +640,82 @@ export default function VrmStudioClient() {
     },
     [applyCameraPreset, setProgress]
   );
+
+  const loadVRMFromFile = useCallback(
+    async (file: File) => {
+      if (!file || !file.name.toLowerCase().endsWith(".vrm")) {
+        setStatus("エラー: .vrm ファイルを選択してください");
+        return;
+      }
+
+      const MAX_VRM_BYTES = 200 * 1024 * 1024;
+      if (file.size > MAX_VRM_BYTES) {
+        setStatus("エラー: ファイルサイズが大きすぎます（上限 200MB）");
+        return;
+      }
+
+      setLoadingShow(true);
+      setProgress(
+        5,
+        `ファイル準備中 (${(file.size / 1e6).toFixed(1)} MB)`,
+        `${file.name} を読み込み中...`
+      );
+
+      let arrayBuffer: ArrayBuffer;
+      try {
+        arrayBuffer = await new Promise<ArrayBuffer>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onprogress = (ev) => {
+            if (ev.lengthComputable) {
+              setProgress(5 + (ev.loaded / ev.total) * 50, "ファイル読込中...");
+            }
+          };
+          reader.onload = () => resolve(reader.result as ArrayBuffer);
+          reader.onerror = () =>
+            reject(new Error("ファイルの読み込みに失敗しました"));
+          reader.readAsArrayBuffer(file);
+        });
+      } catch (err) {
+        setLoadingShow(false);
+        setStatus(
+          `読込エラー: ${err instanceof Error ? err.message : "不明なエラー"}`
+        );
+        return;
+      }
+
+      await loadVRMFromBuffer(file.name, arrayBuffer);
+    },
+    [loadVRMFromBuffer, setProgress]
+  );
+
+  const handleLoadSavedModel = useCallback(
+    async (meta: SavedVrmMeta) => {
+      setLoadingShow(true);
+      setProgress(
+        20,
+        `ブラウザ内キャッシュから読込中 (${(meta.size / 1e6).toFixed(1)} MB)`,
+        `${meta.name} を読み込み中...`
+      );
+
+      const rec = await loadSavedVrmBuffer(meta.id);
+      if (!rec) {
+        setLoadingShow(false);
+        setStatus("保存データが見つかりませんでした。再度VRMを選択してください");
+        const metas = await listSavedVrmMetas();
+        setSavedModels(metas);
+        return;
+      }
+
+      setProgress(55, "キャッシュ読込完了...");
+      await loadVRMFromBuffer(rec.name, rec.buffer);
+    },
+    [loadVRMFromBuffer, setProgress]
+  );
+
+  const handleDeleteSavedModel = useCallback(async (id: string) => {
+    const metas = await deleteSavedVrm(id);
+    setSavedModels(metas);
+  }, []);
 
   const handleToggleCamera = useCallback(async () => {
     const eng = engineRef.current;
@@ -1358,6 +1437,42 @@ export default function VrmStudioClient() {
               <IconUpload size={17} />
               <span>VRMファイルを選択</span>
             </button>
+
+            {savedModels.length > 0 && (
+              <div className="vrm-saved-section">
+                <div className="vrm-saved-section__head">
+                  <IconHistory size={13} />
+                  <span>最近読み込んだVRM（ブラウザ内保存）</span>
+                </div>
+                <ul className="vrm-saved-list">
+                  {savedModels.map((item) => (
+                    <li key={item.id} className="vrm-saved-item">
+                      <button
+                        type="button"
+                        className="vrm-saved-item__load"
+                        onClick={() => void handleLoadSavedModel(item)}
+                        title={`${item.name} を読み込む`}
+                      >
+                        <span className="vrm-saved-item__name">{item.name}</span>
+                        <span className="vrm-saved-item__size">
+                          {(item.size / 1e6).toFixed(1)} MB
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        className="vrm-saved-item__del"
+                        onClick={() => void handleDeleteSavedModel(item.id)}
+                        aria-label={`${item.name} を履歴から削除`}
+                        title="履歴から削除"
+                      >
+                        <IconTrash size={13} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             <p className="vrm-welcome-note">
               <IconLock size={13} />
               <span>モデル・カメラ映像はブラウザ内のみで処理され、外部サーバーへ送信されません</span>
@@ -1494,6 +1609,55 @@ export default function VrmStudioClient() {
               <span>VRM切替</span>
             </button>
           </div>
+
+          {savedModels.length > 0 && (
+            <div className="vrm-panel-history">
+              <button
+                type="button"
+                className="vrm-panel-history__toggle"
+                onClick={() => setHistoryOpen((prev) => !prev)}
+                aria-expanded={historyOpen}
+              >
+                <span className="vrm-panel-history__label">
+                  <IconHistory size={12} />
+                  <span>保存済みVRM（{savedModels.length}）</span>
+                </span>
+                <IconChevronDown
+                  size={13}
+                  className={historyOpen ? "vrm-rot-180" : ""}
+                />
+              </button>
+
+              {historyOpen && (
+                <ul className="vrm-panel-history__list">
+                  {savedModels.map((item) => (
+                    <li key={item.id} className="vrm-panel-history__item">
+                      <button
+                        type="button"
+                        className={`vrm-panel-history__load ${modelName === item.name ? "is-current" : ""}`}
+                        onClick={() => void handleLoadSavedModel(item)}
+                        title={`${item.name} (${(item.size / 1e6).toFixed(1)} MB)`}
+                      >
+                        <span className="vrm-panel-history__name">{item.name}</span>
+                        <span className="vrm-panel-history__size">
+                          {(item.size / 1e6).toFixed(1)}MB
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        className="vrm-panel-history__del"
+                        onClick={() => void handleDeleteSavedModel(item.id)}
+                        aria-label={`${item.name} を履歴から削除`}
+                        title="削除"
+                      >
+                        <IconTrash size={12} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
 
           <button
             type="button"
