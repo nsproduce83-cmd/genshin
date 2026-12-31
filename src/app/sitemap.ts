@@ -40,6 +40,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.95,
     },
     {
+      url: "https://lab.nsproduce.com/vrm",
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.95,
+    },
+    {
       url: "https://lab.nsproduce.com/trend",
       lastModified: now,
       changeFrequency: "daily",

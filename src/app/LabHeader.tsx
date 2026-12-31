@@ -12,6 +12,7 @@ export default function LabHeader() {
   const isGuide = pathname?.startsWith("/guide");
   const isAsmr = pathname?.startsWith("/asmr");
   const isTrend = pathname?.startsWith("/trend");
+  const isVrm = pathname?.startsWith("/vrm");
   const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const lastScrollY = useRef(0);
@@ -133,6 +134,7 @@ export default function LabHeader() {
             </>
           ) : isGuide ? (
             <>
+              <Link href="/vrm">VRM</Link>
               <Link href="/trend">トレンド</Link>
               <Link href="/asmr">ASMR</Link>
               <Link href="/genshin">原神</Link>
@@ -149,6 +151,7 @@ export default function LabHeader() {
             </>
           ) : isAsmr ? (
             <>
+              <Link href="/vrm">VRM</Link>
               <Link href="/trend">トレンド</Link>
               <Link href="/guide">攻略まとめ</Link>
               <Link href="/genshin">原神</Link>
@@ -165,6 +168,24 @@ export default function LabHeader() {
             </>
           ) : isTrend ? (
             <>
+              <Link href="/vrm">VRM</Link>
+              <Link href="/asmr">ASMR</Link>
+              <Link href="/guide">攻略まとめ</Link>
+              <Link href="/genshin">原神</Link>
+              <Link href="/hsr">スタレ</Link>
+              <Link href="/zzz">ZZZ</Link>
+              <a
+                href="https://www.nsproduce.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="lab-header__main-site"
+              >
+                NSproduce ↗
+              </a>
+            </>
+          ) : isVrm ? (
+            <>
+              <Link href="/trend">トレンド</Link>
               <Link href="/asmr">ASMR</Link>
               <Link href="/guide">攻略まとめ</Link>
               <Link href="/genshin">原神</Link>
@@ -181,6 +202,7 @@ export default function LabHeader() {
             </>
           ) : (
             <>
+              <Link href="/vrm">VRM</Link>
               <Link href="/trend">トレンド</Link>
               <Link href="/asmr">ASMR</Link>
               <Link href="/genshin">原神</Link>
@@ -241,6 +263,9 @@ export default function LabHeader() {
             </Link>
             <Link href="/trend" onClick={() => setMenuOpen(false)}>
               オシトレ・クロニクル
+            </Link>
+            <Link href="/vrm" onClick={() => setMenuOpen(false)}>
+              VRM Web Studio
             </Link>
           </div>
 

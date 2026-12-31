@@ -18,6 +18,8 @@ export default function PrivacyPage() {
           <div className="lab-breadcrumb">
             <Link href="/">← NSproduce Lab トップへ</Link>
             {" ／ "}
+            <Link href="/vrm">VRM Web Studioへ</Link>
+            {" ／ "}
             <Link href="/trend">オシトレ・クロニクルへ</Link>
             {" ／ "}
             <Link href="/asmr">ASMR サウンドミキサーへ</Link>
@@ -106,6 +108,9 @@ export default function PrivacyPage() {
               <h2>4. ブラウザ内保存（localStorage）・コメント投稿・レート制限について</h2>
               <p>
                 当サイトのゲーム計算機ツール（原神・崩壊：スターレイル・ゼンレスゾーンゼロ等）および「ASMR サウンドミキサー（/asmr）」では、利便性向上のため、マイUID履歴・保存ビルド・お気に入り編成・ASMRマイプリセットをお使いの端末のブラウザ（localStorage）内に保存します。これらのデータが運営者へ自動送信されることはありません。
+              </p>
+              <p>
+                当サイトの「VRM Web Studio（/vrm）」で読み込む VRM モデルファイルおよび Web カメラ映像は、すべてお使いの端末のブラウザ内（WebGL / MediaPipe WASM）のみで処理され、当サイトや第三者のサーバーへ送信・保存されることはありません（AIトラッキング用の学習済みモデルファイルのみ公開 CDN からブラウザへ読み込まれます）。
               </p>
               <p>
                 ページ内のコメント欄に投稿されたニックネーム・コメント本文はページ上に公開されます。個人情報や秘匿情報は入力しないでください。スパム対策およびAPIの不正利用・連打防止のため、投稿時や新規解析時にIPアドレスを一時的な回数制限（レート制限）にのみ使用し、個人を特定する目的での永続保存は行いません。

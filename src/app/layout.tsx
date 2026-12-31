@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     template: "%s | NSproduce Lab",
   },
   description:
-    "NSproduce が制作・公開している無料Webツールの実験室。原神・スターレイル・ZZZのビルド＆スコア計算機、攻略動画まとめ、ASMRサウンドミキサー、推し活トレンド視覚化ツールを公開しています。",
+    "NSproduce が制作・公開している無料Webツールの実験室。VRM Web Studio、原神・スターレイル・ZZZのビルド＆スコア計算機、攻略動画まとめ、ASMRサウンドミキサー、推し活トレンド視覚化ツールを公開しています。",
   robots: {
     index: true,
     follow: true,
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
     siteName: "NSproduce Lab",
     title: "NSproduce Lab｜無料Webツール・ゲーム計算機・実験室",
     description:
-      "NSproduce が制作・公開している無料Webツール集。原神・スタレ・ZZZビルド計算機、攻略動画比較、ASMRミキサー、推し活トレンドを公開中。",
+      "NSproduce が制作・公開している無料Webツール集。VRM Web Studio、原神・スタレ・ZZZビルド計算機、攻略動画比較、ASMRミキサー、推し活トレンドを公開中。",
     url: "https://lab.nsproduce.com",
   },
   twitter: {

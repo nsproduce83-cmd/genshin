@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "NSproduce Lab｜無料Webツール・ゲーム計算機・実験室",
     short_name: "NSproduce Lab",
     description:
-      "原神・崩壊：スターレイル・ZZZのビルド＆スコア計算機、攻略動画まとめ、ASMRサウンドミキサー、オシトレ・クロニクルが使える無料Webアプリ。",
+      "VRM Web Studio、原神・崩壊：スターレイル・ZZZのビルド＆スコア計算機、攻略動画まとめ、ASMRサウンドミキサー、オシトレ・クロニクルが使える無料Webアプリ。",
     start_url: "/",
     scope: "/",
     display: "standalone",

@@ -8,11 +8,18 @@ export default function LabFooter() {
   const isGuide = pathname?.startsWith("/guide");
   const isAsmr = pathname?.startsWith("/asmr");
   const isTrend = pathname?.startsWith("/trend");
+  const isVrm = pathname?.startsWith("/vrm");
 
   return (
     <footer className={`lab-footer ${isAsmr ? "lab-footer--asmr" : ""}`}>
       <div className="lab-footer__inner">
-        {isTrend ? (
+        {isVrm ? (
+          <p className="lab-footer__disclaimer">
+            ※VRM Web Studio はブラウザ内のみで動作する無料VRMビューワー＆VTuberトラッキングツールです。
+            <br />
+            読み込んだVRMモデルデータおよびWebカメラ映像は一切外部サーバーへ送信・保存されません。
+          </p>
+        ) : isTrend ? (
           <p className="lab-footer__disclaimer">
             ※オシトレ・クロニクルは、各事務所・タレント・グループ・配信プラットフォーム公式とは無関係の非公式エンタメトレンド可視化ツールです。
             <br />

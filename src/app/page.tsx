@@ -95,12 +95,36 @@ export default function LabHomePage() {
 
         <section className="lab-cards">
           <Link
+            href="/vrm"
+            className="lab-card is-active"
+            style={{ "--card-accent": "#818cf8" } as CSSProperties}
+          >
+            <div className="lab-card__top">
+              <span className="lab-card__tag">NEW</span>
+              <span className="lab-card__icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 2L4 6.5v11L12 22l8-4.5v-11L12 2z" />
+                  <path d="M12 22V12" />
+                  <path d="M20 6.5L12 12 4 6.5" />
+                </svg>
+              </span>
+            </div>
+            <h2 className="lab-card__title">
+              VRM Web Studio
+            </h2>
+            <p className="lab-card__desc">
+              VRM 0.x / 1.0 をドラッグ＆ドロップするだけで即起動する無料VTuberスタジオ。身長自動フィット、Webカメラ顔・視線・口パク・腕連動、OBSクロマキー配信に完全ブラウザ内処理で対応。
+            </p>
+            <span className="lab-card__cta">ツールを開く →</span>
+          </Link>
+
+          <Link
             href="/trend"
             className="lab-card is-active"
             style={{ "--card-accent": "#ec4899" } as CSSProperties}
           >
             <div className="lab-card__top">
-              <span className="lab-card__tag">NEW</span>
+              <span className="lab-card__tag">公開中</span>
               <span className="lab-card__icon" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="9" cy="12" r="5" />
